@@ -168,7 +168,7 @@ cite, .tiny {
 .circle-icon.mid, .square-icon.mid {
 	flex: 1 0 calc(var(--md-mid) + var(--md-small));
 	height: calc(var(--md-mid) + var(--md-small));
-	font-size: <?php echo $h3['font_size']['mobile']; ?>px;
+	font-size: <?php echo $icon_mid_size; ?>;
 	width: calc(var(--md-mid) + var(--md-small));
 }
 
@@ -302,10 +302,9 @@ cite, .tiny {
 }
 
 <?php for ( $g = 2; $g <= 6; $g++ ) {
-	$col_min = max( 150, round( ( 800 - $single * ( $g - 1 ) ) / $g ) );
 	$col_gap = $g - 1;
 
-	echo ".columns-fluid-$g { grid-template-columns: repeat(auto-fit, minmax(min(100%, max({$col_min}px, calc((100% - ($col_gap * var(--md-single))) / $g))), 1fr)); }\n";
+	echo ".columns-fluid-$g { grid-template-columns: repeat(auto-fit, minmax(min(100%, max(150px, calc((800px - $col_gap * var(--md-single)) / $g), calc((100% - ($col_gap * var(--md-single))) / $g))), 1fr)); }\n";
 }
 
 
@@ -396,10 +395,7 @@ echo ".pb-none { padding-block-end: 0; }\n";
 
 /* EDITOR COLORS */
 
-foreach ( $design_colors->editor_colors() as $color_group => $color_fields ) {
-	$color_slug = $color_fields['slug'];
-	$color_val = $color_fields['color'];
-
+foreach ( $palette as $color_slug => $color_val ) {
 	echo ".has-$color_slug-background-color { background-color: $color_val; }\n".
 		 ".has-$color_slug-border-color { border-color: $color_val; }\n".
 		 ".has-$color_slug-color, a.has-$color_slug-color { color: $color_val; }\n";
@@ -407,7 +403,7 @@ foreach ( $design_colors->editor_colors() as $color_group => $color_fields ) {
 
 echo ".has-text-color { --md-headlines: currentColor; --md-headline-links: currentColor; --md-text-muted: color-mix(in srgb, currentColor 80%, transparent); --md-links-muted: currentColor; }\n";
 
-foreach ( $design_colors->editor_gradients() as $gradient )
+foreach ( $gradients as $gradient )
 	echo ".has-{$gradient['slug']}-gradient-background { background: {$gradient['gradient']}; }\n"; ?>
 
 /* ANIMATIONS */

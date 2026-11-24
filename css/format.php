@@ -111,7 +111,7 @@ ol.list, ul.list, .list-check, .format .list-check { list-style: none; }
 	background-color: var(--md-tint);
 	border-radius: 50%;
 	color: var(--md-action-primary);
-	margin-inline: -<?php echo $single + $small + 2; ?>px var(--md-third);
+	margin-inline: calc(-1 * (var(--md-single) + var(--md-small) + 2px)) var(--md-third);
 	padding: var(--md-small);
 }
 
@@ -189,11 +189,11 @@ blockquote.is-style-plain:before, blockquote.is-style-plain:after,
 
 .format blockquote p + cite {
 	display: block;
-	margin-block-start: -<?php echo $half; ?>px;
+	margin-block-start: calc(-1 * var(--md-half));
 }
 
 @media (min-width: 700px) {
-	:is(blockquote, .wp-block-pullquote):is(.alignleft, .alignright) { width: <?php echo ( $single * 6 ); ?>px; }
+	:is(blockquote, .wp-block-pullquote):is(.alignleft, .alignright) { width: calc(var(--md-single) * 6); }
 }
 
 /* SLIM */

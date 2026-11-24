@@ -209,7 +209,7 @@
 		font-size: var(--md-font-size-small);
 		line-height: var(--md-line-height-small);
 	}
-	.comment-content p:not(:last-child) { margin-block-end: <?php echo $line_height['mobile'] - $small; ?>px; }
+	.comment-content p:not(:last-child) { margin-block-end: <?php echo $comment_space; ?>; }
 	.comment-form-author, .comment-form-email {
 		float: left;
 		width: 50%;

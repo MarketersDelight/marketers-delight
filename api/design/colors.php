@@ -429,8 +429,8 @@ class md_design_colors {
 	 * @since 6.0
 	 */
 
-	public function editor_gradients() {
-		$c = array_column( $this->editor_colors(), 'color', 'slug' );
+	public function editor_gradients( $c = array() ) {
+		$c = $c ? $c : array_column( $this->editor_colors(), 'color', 'slug' );
 		$gradients = array(
 			'primary-secondary' => array( __( 'Primary to Secondary', 'md' ), "linear-gradient(135deg, {$c['primary']} 0%, {$c['secondary']} 100%)" ),
 			'primary-fade' => array( __( 'Primary Fade', 'md' ), "linear-gradient(180deg, {$c['primary']} 0%, {$c['background']} 100%)" ),

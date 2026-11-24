@@ -95,11 +95,9 @@ select {
 
 .input-field { gap: 0; }
 
-<?php if ( $buttons['form'] ) : ?>
-input[type="submit"], .button.submit, .wp-block-search__button {
+:where(input[type="submit"], .button.submit, .wp-block-search__button) {
 	<?php echo $buttons['form']; ?>
 }
-<?php endif; ?>
 
 /* JOIN */
 

@@ -16,14 +16,13 @@ class md_css {
 	private $design_css;
 
 	/**
-	 * Set properties. $style compiles that style instead of the active one;
-	 * $other_styles are printed with it, so their values become variables.
+	 * Set properties. $style compiles that style instead of the active one.
 	 *
 	 * @since 4.9.4
-	 * @since 6.3 $style, $other_styles.
+	 * @since 6.3 $style.
 	 */
 
-	public function __construct( $style = null, $other_styles = array() ) {
+	public function __construct( $style = null ) {
 		$styles = new md_styles;
 		$this->style = md_active_style();
 		$this->source = null;
@@ -37,15 +36,6 @@ class md_css {
 		$this->design_css = new md_design_css( $this->design );
 		$this->compiled = new md_compiled_assets;
 		$this->files = $this->files();
-
-		if ( $other_styles ) {
-			$printed = array( $this );
-
-			foreach ( $other_styles as $slug )
-				$printed[] = new md_css( $slug );
-
-			$this->share_variables( $printed );
-		}
 	}
 
 	/**
@@ -287,7 +277,8 @@ class md_css {
 	}
 
 	/**
-	 * Render the CSS templates registered to one output file.
+	 * Render the CSS templates registered to one output file. The locals here are
+	 * for MD's own templates; new CSS should use the --md-* variables (css/--vars.php).
 	 *
 	 * @since 4.9
 	 */
@@ -299,7 +290,6 @@ class md_css {
 		$design_colors = new md_design_colors( $this->source );
 		$values = $design->values();
 		$theme_url = wp_make_link_relative( get_stylesheet_directory_uri() );
-		$queries = array( 600 => 'mobile' );
 
 		$colors = $values['colors'];
 		$fonts = $design->fonts( $values );
@@ -308,10 +298,7 @@ class md_css {
 		$effects = $design_css->effects( $effects );
 		$buttons = $design->buttons();
 		$buttons = $design_css->buttons( $buttons );
-		$variables = $design_css->variables();
-		$header = $values['header'];
 		$logo = $values['logo'];
-		$sidebar = $values['sidebar'];
 
 		$widths = $design->widths( $values );
 		$site_width = $this->site_width = $widths['site_width'];
@@ -319,6 +306,8 @@ class md_css {
 		$site_width_wide = $widths['site_width_wide'];
 		$content_width = $widths['content_width'];
 		$alignwide_width = $widths['alignwide_width'];
+		$alignwide_breakout = $widths['alignwide_breakout'];
+		$alignwide_query = $widths['alignwide_query'];
 		$post_width = $widths['post_width'];
 		$sidebar_width = $widths['sidebar_width'];
 		$panel_width = $widths['panel_width'];
@@ -340,7 +329,9 @@ class md_css {
 		$h1_font_weight = $design_css->css( 'heading-font-weight', $fonts['heading']['font_weight'] );
 		$logo_desktop = ! empty( $logo['logo_width']['desktop'] ) ? $logo['logo_width']['desktop'] . 'px' : '';
 		$logo_mobile = ! empty( $logo['logo_width']['mobile'] ) ? $logo['logo_width']['mobile'] . 'px' : '';
-		$logo_width = $design_css->css( 'logo-width', $logo_desktop, 'auto' );
+		$logo_flex = $logo_desktop ? "1 0 $logo_desktop" : '';
+		$logo_flex = $design_css->css( 'logo-flex', $logo_flex, '0 1 auto' );
+		$logo_width = $design_css->css( 'logo-width', $logo_desktop, 'none' );
 		$logo_width_mobile = $design_css->css( 'logo-width-mobile', $logo_mobile, 'var(--md-logo-width)' );
 		$sizes = $design_css->sizes( $values['typography'] );
 		$typography = array(
@@ -362,6 +353,27 @@ class md_css {
 
 		$spacers = $design->spacers( $values );
 		$spacers = $design_css->fluid_spacers( $spacers );
+		$header_size = $values['typography']['header']['font_size']['desktop'];
+		$icon_size = $design_css->css( 'header-icon-size', round( $header_size * 1.3 ) . 'px' );
+		$icon_mid_size = $design_css->css( 'icon-mid-size', $values['typography']['h3']['font_size']['mobile'] . 'px' );
+		$comment_space = $design_css->css( 'comment-space', ( $values['typography']['body']['line_height']['mobile'] - $spacers['small']['desktop'] ) . 'px' );
+		$submenu_px = md_setting( array( 'header', 'submenu_width' ), ( $spacers['double']['desktop'] * 5 ) );
+		$submenu_width = $design_css->css( 'submenu-width', $submenu_px . 'px' );
+		$palette = array();
+		$palette_variables = array( 'background', 'surface', 'card', 'primary', 'secondary', 'tertiary', 'divider', 'highlight', 'text-main' => 'text', 'text-secondary', 'white' );
+
+		foreach ( $design_colors->editor_colors() as $color ) {
+			$slug = $color['slug'];
+			$name = $palette_variables[$slug] ?? ( in_array( $slug, $palette_variables, true ) ? $slug : '' );
+
+			if ( $name )
+				$palette[$slug] = "var(--md-color-$name)";
+			else
+				$palette[$slug] = $design_css->css( "color-$slug", $color['color'] );
+		}
+
+		$gradients = $design_colors->editor_gradients( $palette );
+		$variables = $design_css->variables();
 		$small = $spacers['small']['desktop'];
 		$third = $spacers['third']['desktop'];
 		$half = $spacers['half']['desktop'];
@@ -369,33 +381,16 @@ class md_css {
 		$mid = $spacers['mid']['desktop'];
 		$double = $spacers['double']['desktop'];
 		$triple = $spacers['triple']['desktop'];
-		$quad = $spacers['quad']['desktop'];
-		$alignwide_breakout = $content_width > 0 ? ( $quad / $content_width ) * 100 : 0;
 
 		$advanced_blocks = md_setting( array( 'settings', 'head', 'blocks' ) );
-		$submenu_width = md_setting( array( 'header', 'submenu_width' ), ( $double * 5 ) );
 		$gutter_width = round( ( $site_width - $post_width ) / 2 );
 		$breakout = ( $gutter_width / $post_width ) * 100;
-		$breakout_full = ( $gutter_width / $site_width ) * 100;
 
 		$values = array_merge( $values, apply_filters( 'md_filter_css_values', $values ) );
 		$style_guide = '';
 
 		if ( $file === 'style' )
 			$style_guide = $this->files['style']['style_guide'] ?? '';
-
-		$cover_colors = array(
-			'default' => array(
-				'class' => '',
-				'color' => '#fff',
-				'border' => 'rgba(255, 255, 255, 0.3)'
-			),
-			'alt' => array(
-				'class' => '.alt',
-				'color' => $colors['header']['text_color'],
-				'border' => 'rgba(0, 0, 0, 0.2)'
-			)
-		);
 
 		foreach ( $this->files[$file]['templates'] as $template => $fields ) {
 			$path = is_array( $fields ) ? $fields['path'] : $fields;
@@ -498,37 +493,6 @@ class md_css {
 	}
 
 	/**
-	 * Give each printed style the variables any of them sets: its own value, or
-	 * its unset value when it doesn't set one. Each style compiles once to see.
-	 *
-	 * @since 6.3
-	 */
-
-	private function share_variables( $styles ) {
-		$used = array();
-
-		foreach ( $styles as $css ) {
-			$css->render( 'style' );
-
-			foreach ( $css->design_css->values() as $name => $value )
-				if ( $value[0] !== '' )
-					$used[$name] = true;
-		}
-
-		foreach ( $styles as $css ) {
-			$values = $css->design_css->values();
-			$variables = array();
-
-			foreach ( array_keys( $used ) as $name ) {
-				$value = $values[$name] ?? array( '', 'inherit' );
-				$variables[$name] = $value[0] !== '' ? $value[0] : $value[1];
-			}
-
-			$css->design_css->set_variables( $variables );
-		}
-	}
-
-	/**
 	 * What a page needs to show another style too: its --md-* variables that
 	 * differ from the active style's, its fonts and css.php, under its scope.
 	 *
@@ -538,7 +502,6 @@ class md_css {
 	public function layer( $slug ) {
 		$active = new md_css;
 		$style = new md_css( $slug );
-		$active->share_variables( array( $active, $style ) );
 		$scope = '[data-md-style="' . $slug . '"]';
 		$changed = array_diff_assoc( $style->variables(), $active->variables() );
 		$css = '';

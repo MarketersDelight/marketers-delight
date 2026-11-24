@@ -187,9 +187,7 @@
 	<?php endforeach; ?>
 	--wp--preset--font-size--huge: var(--md-huge);
 	--wp--preset--font-family--body: <?php echo $values['typography']['body']['font_family']; ?>;
-	<?php if ( ! empty( $h1['font_family'] ) ) : ?>
-	--wp--preset--font-family--heading: <?php echo $h1['font_family']; ?>;
-	<?php endif; ?>
+	--wp--preset--font-family--heading: <?php echo $h1_font_family; ?>;
 
 	--wp--preset--border-radius--rounded: <?php echo $effects['border_radius']; ?>;
 	--wp--preset--shadow--small: <?php echo $effects['box_shadow']['small']; ?>;

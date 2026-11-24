@@ -7,14 +7,12 @@
 .post-title:empty { display: none; }
 
 .page-title, .header-cover .main > .post-title { margin-block-end: var(--md-single); }
-<?php if ( $effects['divider_width'] ) : ?>
 
 .page-title:not(.cover),
 .section-title:not(.cover) {
-	border-block-end: <?php echo $effects['divider_width']; ?> solid var(--md-border);
+	border-block-end: <?php echo $effects['divider_width']; ?> <?php echo $effects['divider_style']; ?> var(--md-border);
 	padding-block-end: <?php echo $effects['divider_space']; ?>;
 }
-<?php endif; ?>
 
 .entry-title, .title-wrap,
 .wide .inner, .wide .wrap,

@@ -1,0 +1,376 @@
+{
+	"format": "md-style",
+	"version": 1,
+	"style": {
+		"slug": "probe",
+		"name": "Probe",
+		"requires_md": "6.0"
+	},
+	"sections": {
+		"design": [
+			{
+				"scope": "site",
+				"group": "logo",
+				"values": {
+					"site_title": {
+						"text": "Kolakube",
+						"color": "#29ac18",
+						"font_size": {
+							"desktop": "23",
+							"mobile": "23"
+						},
+						"line_height": {
+							"desktop": "1.37",
+							"mobile": "1.37"
+						},
+						"font_family": "Georgia, serif",
+						"font_type": "default",
+						"font_weight": "600",
+						"letter_spacing": "0.07",
+						"text_transform": "lowercase"
+					},
+					"site_tagline": {
+						"color": "#f2ca26",
+						"font_size": {
+							"desktop": "23",
+							"mobile": "23"
+						},
+						"line_height": {
+							"desktop": "1.37",
+							"mobile": "1.37"
+						},
+						"font_family": "Georgia, serif",
+						"font_type": "default",
+						"font_weight": "600",
+						"letter_spacing": "0.07",
+						"text_transform": "lowercase"
+					},
+					"logo_width": {
+						"desktop": "177",
+						"mobile": "177"
+					}
+				}
+			},
+			{
+				"scope": "site",
+				"group": "effects",
+				"values": {
+					"field_join": {
+						"join": true
+					},
+					"border_radius": "7",
+					"border_width": "7",
+					"box_style": {
+						"remove": true
+					},
+					"dividers": {
+						"divide": true
+					},
+					"button_radius": "7",
+					"button_weight": "700",
+					"button_case": "lowercase",
+					"button_shadow": {
+						"remove": true
+					},
+					"form_button": "text",
+					"field_style": "underline",
+					"field_radius": "7",
+					"shadow_style": "hard",
+					"shadow_color": "#d8e5fd"
+				}
+			},
+			{
+				"scope": "site",
+				"group": "typography",
+				"values": {
+					"body": {
+						"font_type": "default",
+						"font_size": {
+							"desktop": "23",
+							"mobile": "23"
+						},
+						"line_height": {
+							"desktop": "1.37",
+							"mobile": "1.37"
+						},
+						"font_family": "Georgia, serif",
+						"font_weight": "600",
+						"letter_spacing": "0.07",
+						"text_transform": "lowercase",
+						"bold": "800"
+					},
+					"h1": {
+						"font_size": {
+							"desktop": "23",
+							"mobile": "23"
+						},
+						"font_family": "Georgia, serif",
+						"font_type": "default",
+						"font_weight": "600",
+						"line_height": {
+							"desktop": "1.37",
+							"mobile": "1.37"
+						},
+						"letter_spacing": "0.07",
+						"text_transform": "lowercase"
+					},
+					"h2": {
+						"font_type": "default",
+						"font_size": {
+							"desktop": "23",
+							"mobile": "23"
+						},
+						"line_height": {
+							"desktop": "1.37",
+							"mobile": "1.37"
+						},
+						"font_family": "Georgia, serif",
+						"font_weight": "600",
+						"letter_spacing": "0.07",
+						"text_transform": "lowercase"
+					},
+					"google_fonts": "https://fonts.googleapis.com/css2?family=PT+Serif:wght@700&display=swap",
+					"huge": {
+						"font_size": {
+							"desktop": "23",
+							"mobile": "23"
+						},
+						"line_height": {
+							"desktop": "1.37",
+							"mobile": "1.37"
+						},
+						"font_family": "Georgia, serif",
+						"font_type": "default",
+						"font_weight": "600",
+						"letter_spacing": "0.07",
+						"text_transform": "lowercase"
+					},
+					"h3": {
+						"font_size": {
+							"desktop": "23",
+							"mobile": "23"
+						},
+						"line_height": {
+							"desktop": "1.37",
+							"mobile": "1.37"
+						},
+						"font_family": "Georgia, serif",
+						"font_type": "default",
+						"font_weight": "600",
+						"letter_spacing": "0.07",
+						"text_transform": "lowercase"
+					},
+					"h4": {
+						"font_size": {
+							"desktop": "23",
+							"mobile": "23"
+						},
+						"line_height": {
+							"desktop": "1.37",
+							"mobile": "1.37"
+						},
+						"font_family": "Georgia, serif",
+						"font_type": "default",
+						"font_weight": "600",
+						"letter_spacing": "0.07",
+						"text_transform": "lowercase"
+					},
+					"h5": {
+						"font_size": {
+							"desktop": "23",
+							"mobile": "23"
+						},
+						"line_height": {
+							"desktop": "1.37",
+							"mobile": "1.37"
+						},
+						"font_family": "Georgia, serif",
+						"font_type": "default",
+						"font_weight": "600",
+						"letter_spacing": "0.07",
+						"text_transform": "lowercase"
+					},
+					"h6": {
+						"font_size": {
+							"desktop": "23",
+							"mobile": "23"
+						},
+						"line_height": {
+							"desktop": "1.37",
+							"mobile": "1.37"
+						},
+						"font_family": "Georgia, serif",
+						"font_type": "default",
+						"font_weight": "600",
+						"letter_spacing": "0.07",
+						"text_transform": "lowercase"
+					},
+					"header": {
+						"font_size": {
+							"desktop": "23",
+							"mobile": "23"
+						},
+						"line_height": {
+							"desktop": "1.37",
+							"mobile": "1.37"
+						},
+						"font_family": "Georgia, serif",
+						"font_type": "default",
+						"font_weight": "600",
+						"letter_spacing": "0.07",
+						"text_transform": "lowercase"
+					},
+					"sidebar": {
+						"font_size": {
+							"desktop": "23",
+							"mobile": "23"
+						},
+						"line_height": {
+							"desktop": "1.37",
+							"mobile": "1.37"
+						},
+						"font_family": "Georgia, serif",
+						"font_type": "default",
+						"font_weight": "600",
+						"letter_spacing": "0.07",
+						"text_transform": "lowercase"
+					},
+					"footer": {
+						"font_size": {
+							"desktop": "23",
+							"mobile": "23"
+						},
+						"line_height": {
+							"desktop": "1.37",
+							"mobile": "1.37"
+						},
+						"font_family": "Georgia, serif",
+						"font_type": "default",
+						"font_weight": "600",
+						"letter_spacing": "0.07",
+						"text_transform": "lowercase"
+					}
+				}
+			},
+			{
+				"scope": "site",
+				"group": "colors",
+				"values": {
+					"site": {
+						"bg_color": "#6f54e1",
+						"text_color": "#361202",
+						"muted_text_color": "#098acd",
+						"contrast_text_color": "#18ef09",
+						"link_color": "#37a866",
+						"muted_link_color": "#aec0de",
+						"headline_color": "#6eaa63",
+						"headline_link_color": "#404ae9"
+					},
+					"actions": {
+						"primary": {
+							"bg_color": "#b6d2fe",
+							"text_color": "#371384"
+						},
+						"secondary": {
+							"bg_color": "#924c86",
+							"text_color": "#4328c9"
+						},
+						"status": {
+							"danger_color": "#88f0fc",
+							"warning_color": "#ee2f2d"
+						}
+					},
+					"header": {
+						"bg_color": "#112f3d",
+						"text_color": "#4c6157",
+						"border_color": "#079e77",
+						"menu": {
+							"link_color": "#27d21a",
+							"link_hover_color": "#6d1f11",
+							"hover_bg_color": "#6eea74",
+							"link_active_color": "#45971d"
+						},
+						"submenu": {
+							"bg_color": "#44ecc6",
+							"link_color": "#69f308",
+							"link_hover_color": "#d30ea0",
+							"border_color": "#f81799"
+						}
+					},
+					"content": {
+						"main_bg_color": "#7e75b3",
+						"border_color": "#d8193d",
+						"box_bg_color": "#86cdf3",
+						"box_border_color": "#a0296f",
+						"box_text_color": "#60ac8d",
+						"box_muted_text_color": "#716f1a",
+						"box_link_color": "#534361",
+						"page_cover_overlay_color": "#51bb02"
+					},
+					"sidebar": {
+						"bg_color": "#97aff7",
+						"text_color": "#58b48f",
+						"title_color": "#4f5bc9",
+						"title_link_color": "#3fcb7e",
+						"link_color": "#85c8a0"
+					},
+					"panel": {
+						"bg_color": "#f61729",
+						"text_color": "#4af5ed",
+						"link_color": "#939041",
+						"border_color": "#1d43dd"
+					},
+					"footer": {
+						"bg_color": "#6e2b30",
+						"text_color": "#5e237b",
+						"border_color": "#9a2ba4",
+						"title_color": "#70b3c0",
+						"title_link_color": "#0e0793",
+						"link_color": "#e4972f"
+					},
+					"palette": {
+						"background": {
+							"hex": "#ba6840"
+						},
+						"surface": {
+							"hex": "#45cc7f"
+						},
+						"card": {
+							"hex": "#43d4a5"
+						},
+						"primary": {
+							"hex": "#9b4688"
+						},
+						"secondary": {
+							"hex": "#39bae7"
+						},
+						"tertiary": {
+							"hex": "#231136"
+						},
+						"divider": {
+							"hex": "#31f1ea"
+						},
+						"highlight": {
+							"hex": "#4ed768"
+						},
+						"text-main": {
+							"hex": "#f98f64"
+						},
+						"text-secondary": {
+							"hex": "#99f72e"
+						},
+						"button": {
+							"hex": "#9af5ae"
+						},
+						"white": {
+							"hex": "#27bcf0"
+						}
+					},
+					"custom": {
+						"hex": "#dc19eb"
+					}
+				}
+			}
+		]
+	}
+}

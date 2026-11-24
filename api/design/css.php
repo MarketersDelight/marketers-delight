@@ -1,7 +1,7 @@
 <?php
 /**
  * Turn design values into the pieces CSS templates print: typography lines,
- * fluid sizes, button and divider values, and variables when styles share a page.
+ * fluid sizes, button and divider values, and the design variables.
  *
  * @since 6.3
  */
@@ -10,7 +10,6 @@ class md_design_css {
 
 	private $design;
 	private $values = array();
-	private $variables = null;
 	private $site_width;
 
 	/**
@@ -34,21 +33,16 @@ class md_design_css {
 	}
 
 	/**
-	 * A design value for a template: as given when one style prints, or
-	 * var(--md-$name) when several do and one of them sets it.
+	 * A design value for a template, always as var(--md-$name), so a style's own
+	 * file can change it. $unset is the variable's value when $value is empty.
 	 *
 	 * @since 6.3
 	 */
 
 	public function css( $name, $value, $unset = 'inherit' ) {
-		$value = (string) $value;
-		$css = $value;
-		$this->values[$name] = array( $value, $unset );
+		$this->values[$name] = array( (string) $value, $unset );
 
-		if ( isset( $this->variables[$name] ) )
-			$css = "var(--md-$name)";
-
-		return $css;
+		return "var(--md-$name)";
 	}
 
 	/**
@@ -161,15 +155,18 @@ class md_design_css {
 	}
 
 	/**
-	 * md_design::effects() plus the divider width and space, 0px without dividers.
+	 * md_design::effects() plus the divider width, style and space: 0px and none
+	 * without dividers, so the rules match no rule at all.
 	 *
 	 * @since 6.3
 	 */
 
 	public function effects( $effects ) {
 		$width = $effects['dividers'] ? 'var(--md-border-width)' : '';
+		$style = $effects['dividers'] ? 'solid' : '';
 		$space = $effects['dividers'] ? 'var(--md-mid)' : '';
 		$effects['divider_width'] = $this->css( 'divider-width', $width, '0px' );
+		$effects['divider_style'] = $this->css( 'divider-style', $style, 'none' );
 		$effects['divider_space'] = $this->css( 'divider-space', $space, '0px' );
 
 		return $effects;
@@ -256,34 +253,19 @@ class md_design_css {
 	}
 
 	/**
-	 * The values templates asked css() for: name => array( value, unset ).
-	 *
-	 * @since 6.3
-	 */
-
-	public function values() {
-		return $this->values;
-	}
-
-	/**
-	 * Print these design values as variables (name => value), because more than
-	 * one style is printed.
-	 *
-	 * @since 6.3
-	 */
-
-	public function set_variables( $variables ) {
-		$this->variables = (array) $variables;
-	}
-
-	/**
-	 * The variables css() hands out, name => value, for css/--vars.php.
+	 * The variables css() handed out, name => value (its unset value when
+	 * empty), for css/--vars.php.
 	 *
 	 * @since 6.3
 	 */
 
 	public function variables() {
-		return (array) $this->variables;
+		$variables = array();
+
+		foreach ( $this->values as $name => $value )
+			$variables[$name] = $value[0] !== '' ? $value[0] : $value[1];
+
+		return $variables;
 	}
 
 }

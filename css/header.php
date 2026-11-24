@@ -10,9 +10,7 @@
 	<?php echo $typography['header']; ?>
 }
 
-<?php if ( $effects['divider_width'] ) : ?>
-.header:not(.cover) { border-block-end: <?php echo $effects['divider_width']; ?> solid var(--md-header-border); }
-<?php endif; ?>
+.header:not(.cover) { border-block-end: <?php echo $effects['divider_width']; ?> <?php echo $effects['divider_style']; ?> var(--md-header-border); }
 
 .header.sticky {
 	position: sticky;
@@ -85,12 +83,10 @@
 
 /* SITE TITLE + TAGLINE */
 
-<?php if ( $logo_width ) : ?>
 .logo {
-	flex: 1 0 <?php echo $logo_width; ?>;
+	flex: <?php echo $logo_flex; ?>;
 	max-width: <?php echo $logo_width; ?>;
 }
-<?php endif; ?>
 
 .logo a { display: block; }
 
@@ -204,7 +200,5 @@
 @media (max-width: 600px) {
 	<?php echo md_setting( array( 'header', 'display', 'hide_title_mobile' ) ) ? '.site-name span { display: none; }' : ''; ?>
 	<?php echo md_setting( array( 'header', 'display', 'hide_tagline_mobile' ) ) ? '.tagline { display: none; }' : ''; ?>
-	<?php if ( $logo_width_mobile ) : ?>
 	.logo { flex-basis: <?php echo $logo_width_mobile; ?>; max-width: <?php echo $logo_width_mobile; ?>; }
-	<?php endif; ?>
 }

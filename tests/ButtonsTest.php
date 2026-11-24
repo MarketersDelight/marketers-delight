@@ -91,9 +91,15 @@ class ButtonsTest extends MD_TestCase {
 	public function test_form_button_prints_its_variant_variables() {
 		md_test_set_settings( array( 'effects' => array( 'form_button' => 'outline' ) ) );
 		$design = new md_design;
-		$buttons = ( new md_design_css( $design ) )->buttons( $design->buttons() );
+		$design_css = new md_design_css( $design );
+		$buttons = $design_css->buttons( $design->buttons() );
+		$variables = $design_css->variables();
 
-		$this->assertSame( ' --md-button-bg: transparent; --md-button-text: var(--md-action-primary); --md-button-border: 3px solid currentColor;', $buttons['form'] );
+		$this->assertSame( ' --md-button-bg: var(--md-form-button-bg); --md-button-text: var(--md-form-button-text); --md-button-border: var(--md-form-button-border); --md-button-shadow: var(--md-form-button-shadow);', $buttons['form'] );
+		$this->assertSame( 'transparent', $variables['form-button-bg'] );
+		$this->assertSame( 'var(--md-action-primary)', $variables['form-button-text'] );
+		$this->assertSame( '3px solid currentColor', $variables['form-button-border'] );
+		$this->assertSame( 'var(--md-button-shadow)', $variables['form-button-shadow'] );
 	}
 
 	public function test_variant_css_is_variables_only() {

@@ -48,6 +48,8 @@ class CssTest extends MD_TestCase {
 			$buttons = $design_css->buttons( $buttons );
 			$spacers = $design_css->fluid_spacers( $spacers );
 			$sizes = $design_css->sizes( $typography );
+			$fonts = $design->fonts( $values );
+			$h1_font_family = $design_css->css( 'heading-font-family', $fonts['heading']['font_family'] );
 			$variables = $design_css->variables();
 
 			ob_start();
@@ -634,17 +636,18 @@ class CssTest extends MD_TestCase {
 		$this->assertStringContainsString( 'line-height: var(--md-{$attribute}-line-height);', $headings );
 	}
 
-	public function test_letters_print_in_each_area_rule_without_variables() {
+	public function test_letters_print_as_variables() {
 		md_test_set_settings( array( 'typography' => array( 'h1' => array( 'letter_spacing' => -1, 'text_transform' => 'uppercase' ) ) ) );
-		$variables = $this->render_variables();
+		$read = new ReflectionMethod( 'md_css', 'variables' );
+		$variables = $read->invoke( new md_css );
 
-		$this->assertStringNotContainsString( 'letter-spacing', $variables );
-		$this->assertStringNotContainsString( 'text-transform', $variables );
+		$this->assertSame( '-1px', $variables['--md-heading-letter-spacing'] );
+		$this->assertSame( 'uppercase', $variables['--md-heading-text-transform'] );
 	}
 
 	public function test_dividers_replace_the_border_style_rules() {
 		foreach ( array( 'css/loop.php', 'css/title.php', 'css/header.php', 'css/layout.php' ) as $file ) {
-			$this->assertStringContainsString( "<?php if ( \$effects['divider_width'] ) : ?>", $this->source( $file ) );
+			$this->assertStringContainsString( "<?php echo \$effects['divider_width']; ?>", $this->source( $file ) );
 			$this->assertStringNotContainsString( '.border-style', $this->source( $file ) );
 			$this->assertStringNotContainsString( 'is-border-style', $this->source( $file ) );
 		}

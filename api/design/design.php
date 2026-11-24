@@ -8,11 +8,11 @@
 
 class md_design {
 
-	public $font_family = 'system-ui, avenir next, avenir, segoe ui, helvetica neue, helvetica, Cantarell, Ubuntu, roboto, noto, arial, sans-serif';
-	private $letter_cases = array( 'uppercase', 'lowercase', 'capitalize' );
 	private $colors;
 	private $source;
 	private $from_site;
+	private $letter_cases = array( 'uppercase', 'lowercase', 'capitalize' );
+	public $font_family = 'system-ui, avenir next, avenir, segoe ui, helvetica neue, helvetica, Cantarell, Ubuntu, roboto, noto, arial, sans-serif';
 
 	/**
 	 * Build from the active style (the site's design settings for Default), or from
@@ -79,6 +79,7 @@ class md_design {
 	 *
 	 * @since 4.8
 	 * @since 6.2.2 Widths come from settings.width and return as their own branch.
+	 * @since 6.3 Another style's widths are the active style's: layout stays per site.
 	 */
 
 	public function defaults() {
@@ -86,31 +87,13 @@ class md_design {
 		$line_height = $typography['body']['line_height']['desktop'];
 		$site_title = $this->saved( array( 'logo', 'site_title', 'font_size', 'desktop' ), $typography['h4']['font_size']['desktop'] );
 
-		// Layout Widths
-
-		$width = (array) md_value( array( 'settings', 'width' ) );
-		$post_width = ! empty( $width['content'] ) ? $width['content'] : round( 21 * $line_height );
-		$gutter = $this->saved( array( 'effects', 'box_style', 'remove' ) ) ? 0 : ( $line_height + round( $line_height / 2 ) ) * 2;
-		$content_width = apply_filters( 'md_filter_css_content_width', $post_width + $gutter, $post_width, $line_height );
-
-		// Match theme.json wideSize to the frontend's percentage breakout.
-
-		$spacers = $this->spacer_scale( $line_height );
-		$alignwide_breakout = $content_width > 0 ? $spacers['quad'] / $content_width : 0;
-		$alignwide_width = round( $post_width + ( $post_width * $alignwide_breakout * 2 ) );
-		$sidebar_width = ! empty( $width['sidebar'] ) ? $width['sidebar'] : round( 12 * $line_height );
-		$panel_width = ! empty( $width['panel'] ) ? $width['panel'] : round( 10 * $line_height );
-		$site_width = ! empty( $width['site'] ) ? $width['site'] : round( $content_width + $sidebar_width + $spacers['single'] );
-		$site_width_wide = $content_width + $sidebar_width + $panel_width + ( $line_height * 2 );
-		$widths = array(
-			'site' => $site_width,
-			'site_wide' => $site_width_wide,
-			'alignwide' => $alignwide_width,
-			'content_width' => $content_width,
-			'panel_width' => $panel_width,
-			'post' => $post_width,
-			'sidebar' => $sidebar_width
-		);
+		if ( $this->from_site )
+			$widths = $this->layout( $line_height );
+		else {
+			$site = new md_design;
+			$site_defaults = $site->defaults();
+			$widths = $site_defaults['width'];
+		}
 
 		return array(
 			'colors' => $this->colors->defaults(),
@@ -129,6 +112,42 @@ class md_design {
 			'header' => array(),
 			'sidebar' => array()
 		);
+	}
+
+	/**
+	 * Layout widths from settings.width, or worked out from the body line height.
+	 *
+	 * @since 6.3 From defaults().
+	 */
+
+	private function layout( $line_height ) {
+		$width = (array) md_value( array( 'settings', 'width' ) );
+		$post_width = ! empty( $width['content'] ) ? $width['content'] : round( 21 * $line_height );
+		$gutter = $this->saved( array( 'effects', 'box_style', 'remove' ) ) ? 0 : ( $line_height + round( $line_height / 2 ) ) * 2;
+		$content_width = apply_filters( 'md_filter_css_content_width', $post_width + $gutter, $post_width, $line_height );
+
+		// Match theme.json wideSize to the frontend's percentage breakout.
+
+		$spacers = $this->spacer_scale( $line_height );
+		$alignwide_breakout = $content_width > 0 ? $spacers['quad'] / $content_width : 0;
+		$alignwide_width = round( $post_width + ( $post_width * $alignwide_breakout * 2 ) );
+		$sidebar_width = ! empty( $width['sidebar'] ) ? $width['sidebar'] : round( 12 * $line_height );
+		$panel_width = ! empty( $width['panel'] ) ? $width['panel'] : round( 10 * $line_height );
+		$site_width = ! empty( $width['site'] ) ? $width['site'] : round( $content_width + $sidebar_width + $spacers['single'] );
+		$site_width_wide = $content_width + $sidebar_width + $panel_width + ( $line_height * 2 );
+		$widths = array(
+			'site' => $site_width,
+			'site_wide' => $site_width_wide,
+			'alignwide' => $alignwide_width,
+			'alignwide_breakout' => $alignwide_breakout * 100,
+			'alignwide_query' => $content_width + ( $spacers['quad'] * 2 ),
+			'content_width' => $content_width,
+			'panel_width' => $panel_width,
+			'post' => $post_width,
+			'sidebar' => $sidebar_width
+		);
+
+		return $widths;
 	}
 
 	/**
@@ -539,6 +558,8 @@ class md_design {
 			'site_width' => $w['site'],
 			'site_width_wide' => $w['site_wide'],
 			'alignwide_width' => $w['alignwide'],
+			'alignwide_breakout' => $w['alignwide_breakout'],
+			'alignwide_query' => $w['alignwide_query'],
 			'content_width' => $w['content_width'],
 			'post_width' => $w['post'],
 			'sidebar_width' => $w['sidebar'],

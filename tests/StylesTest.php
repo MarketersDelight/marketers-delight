@@ -473,41 +473,75 @@ class StylesTest extends MD_TestCase {
 		$this->assertSame( '', $styles->preview() );
 	}
 
-	public function test_one_printed_style_keeps_literal_values() {
+	public function test_design_values_are_always_variables() {
 		$design = new md_design_css( new md_design );
 
-		$this->assertSame( '-1px', $design->css( 'heading-letter-spacing', '-1px' ) );
-		$this->assertSame( '', $design->css( 'heading-text-transform', '' ) );
-		$this->assertSame( array(), $design->variables() );
-	}
-
-	public function test_values_any_printed_style_sets_become_variables() {
-		$design = new md_design_css( new md_design );
-		$design->set_variables( array( 'heading-text-transform' => 'inherit', 'divider-width' => '0px' ) );
-
-		$this->assertSame( 'var(--md-heading-text-transform)', $design->css( 'heading-text-transform', '' ) );
+		$this->assertSame( 'var(--md-heading-letter-spacing)', $design->css( 'heading-letter-spacing', '-1px' ) );
 		$this->assertSame( 'var(--md-divider-width)', $design->css( 'divider-width', '', '0px' ) );
-		$this->assertSame( 'Georgia', $design->css( 'heading-font-family', 'Georgia' ) );
-		$this->assertSame( "\tletter-spacing: -1px;\n\ttext-transform: var(--md-heading-text-transform);\n", $design->letters( array( 'letter_spacing' => -1 ), 'heading' ) );
+		$this->assertSame( array( 'heading-letter-spacing' => '-1px', 'divider-width' => '0px' ), $design->variables() );
 	}
 
-	public function test_two_printed_styles_print_their_values_as_variables() {
+	public function test_a_layer_holds_the_variables_a_style_changes() {
 		$this->style( 'square', array( 'sections' => array( 'design' => array(
 			array( 'scope' => 'site', 'group' => 'effects', 'values' => array( 'border_radius' => 0, 'button_case' => 'uppercase' ) )
 		) ) ) );
 		md_test_set_settings( array() );
 
-		$active = new md_css( null, array( 'square' ) );
-		$render = new ReflectionMethod( 'md_css', 'render' );
-		$css = $render->invoke( $active, 'style' );
-
-		$this->assertStringContainsString( '--md-button-text-transform: inherit;', $css );
-		$this->assertStringContainsString( 'text-transform: var(--md-button-text-transform);', $css );
-		$this->assertStringNotContainsString( '--md-heading-text-transform', $css );
-
 		$layer = ( new md_css )->layer( 'square' );
 
 		$this->assertStringContainsString( '--md-button-text-transform: uppercase;', $layer );
 		$this->assertStringContainsString( '--md-border-radius: 0px;', $layer );
+		$this->assertStringNotContainsString( '--md-font-size:', $layer );
 	}
+
+	public function test_another_style_changes_only_variables() {
+		mkdir( "{$this->dir}/probe" );
+		copy( dirname( __FILE__ ) . '/fixtures/style-probe.json', "{$this->dir}/probe/style.json" );
+		md_test_set_settings( array() );
+
+		$render = new ReflectionMethod( 'md_css', 'render' );
+		$active = $this->declarations( $render->invoke( new md_css, 'style' ) );
+		$probe = $this->declarations( $render->invoke( new md_css( 'probe' ), 'style' ) );
+		$changed = array();
+
+		foreach ( $active as $key => $value )
+			if ( strpos( $key, '{--' ) === false && ( $probe[$key] ?? null ) !== $value )
+				$changed[] = $key;
+
+		$added = array_keys( array_diff_key( $probe, $active ) );
+		$dropped = array_keys( array_diff_key( $active, $probe ) );
+
+		$this->assertSame( array(), array_merge( $added, $dropped ), 'Another style adds or drops rules.' );
+		$this->assertSame( array(), $changed, 'These print a design value outside the variables.' );
+		$this->assertNotSame( $active, $probe, 'The probe changes the variables.' );
+	}
+
+	private function declarations( $css ) {
+		$css = preg_replace( '#/\*.*?\*/#s', '', $css );
+		$stack = array();
+		$buffer = '';
+		$out = array();
+
+		foreach ( str_split( $css ) as $char ) {
+			if ( $char === '{' ) {
+				$stack[] = trim( $buffer );
+				$buffer = '';
+			}
+			elseif ( $char === '}' ) {
+				foreach ( explode( ';', $buffer ) as $line )
+					if ( strpos( $line, ':' ) !== false ) {
+						list( $property, $value ) = explode( ':', $line, 2 );
+						$out[implode( ' | ', $stack ) . '{' . trim( $property )] = trim( $value );
+					}
+
+				array_pop( $stack );
+				$buffer = '';
+			}
+			else
+				$buffer .= $char;
+		}
+
+		return $out;
+	}
+
 }

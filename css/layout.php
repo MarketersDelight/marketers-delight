@@ -80,9 +80,7 @@
 	z-index: 88;
 }
 
-<?php if ( $effects['divider_width'] ) : ?>
-.footer { border-block-start: <?php echo $effects['divider_width']; ?> solid var(--md-border); }
-<?php endif; ?>
+.footer { border-block-start: <?php echo $effects['divider_width']; ?> <?php echo $effects['divider_style']; ?> var(--md-border); }
 
 .footer :is(.widget-title, .wp-block-heading) { color: var(--md-headlines); }
 

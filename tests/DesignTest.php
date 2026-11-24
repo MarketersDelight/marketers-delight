@@ -440,7 +440,10 @@ class DesignTest extends MD_TestCase {
 		$this->assertSame( '', $fonts['heading']['letter_spacing'] );
 		$this->assertSame( '', $fonts['heading']['text_transform'] );
 		$this->assertSame( '', $fonts['body']['letter_spacing'] );
-		$this->assertSame( '', ( new md_design_css( $this->design ) )->letters( array() ) );
+		$design_css = new md_design_css( $this->design );
+
+		$this->assertSame( "\tletter-spacing: var(--md-letter-spacing);\n\ttext-transform: var(--md-text-transform);\n", $design_css->letters( array() ) );
+		$this->assertSame( array( 'letter-spacing' => 'inherit', 'text-transform' => 'inherit' ), $design_css->variables() );
 	}
 
 	public function test_heading_letters_come_from_h1_and_levels_only_override_differences() {
@@ -462,9 +465,17 @@ class DesignTest extends MD_TestCase {
 		$this->assertSame( array( 'letter_spacing' => '0px' ), $fonts['heading_overrides']['h3'] );
 		$this->assertSame( array( 'text_transform' => 'lowercase' ), $fonts['heading_overrides']['h4'] );
 		$this->assertArrayNotHasKey( 'h5', $fonts['heading_overrides'] );
-		$this->assertSame( "\tletter-spacing: 1.5px;\n\ttext-transform: capitalize;\n", ( new md_design_css( $this->design ) )->letters( array( 'letter_spacing' => '1.5', 'text_transform' => 'capitalize' ) ) );
-		$this->assertSame( "\tletter-spacing: 0px;\n", ( new md_design_css( $this->design ) )->letters( array( 'letter_spacing' => 0 ) ) );
-		$this->assertSame( '', ( new md_design_css( $this->design ) )->letters( array( 'letter_spacing' => '', 'text_transform' => 'bogus' ) ) );
+		$design_css = new md_design_css( $this->design );
+		$design_css->letters( array( 'letter_spacing' => '1.5', 'text_transform' => 'capitalize' ), 'header' );
+		$design_css->letters( array( 'letter_spacing' => 0 ), 'h3' );
+		$design_css->letters( array( 'letter_spacing' => '', 'text_transform' => 'bogus' ), 'footer' );
+		$variables = $design_css->variables();
+
+		$this->assertSame( '1.5px', $variables['header-letter-spacing'] );
+		$this->assertSame( 'capitalize', $variables['header-text-transform'] );
+		$this->assertSame( '0px', $variables['h3-letter-spacing'] );
+		$this->assertSame( 'inherit', $variables['footer-letter-spacing'] );
+		$this->assertSame( 'inherit', $variables['footer-text-transform'] );
 	}
 
 	public function test_empty_h2_letters_take_h1() {

@@ -59,7 +59,7 @@ input[type="submit"], .link, .tag, .button, .wp-element-button {
 }
 
 .link-icon, .trigger-icon, .input-icon {
-	font-size: <?php echo round( $values['typography']['header']['font_size']['desktop'] * 1.3 ); ?>px;
+	font-size: <?php echo $icon_size; ?>;
 	font-style: normal;
 }
 

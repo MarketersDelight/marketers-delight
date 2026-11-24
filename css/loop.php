@@ -160,11 +160,10 @@
 .plain-style.loop-article.image-above.has-cover > .featured-media,
 .plain-style.loop-article.image-below.has-cover > .post-title { margin-block-end: 0; }
 
-<?php if ( $effects['divider_width'] ) : ?>
 /* DIVIDERS */
 
 .plain-style.row > .entry:not(:first-child) {
-	border-block-start: <?php echo $effects['divider_width']; ?> solid var(--md-border);
+	border-block-start: <?php echo $effects['divider_width']; ?> <?php echo $effects['divider_style']; ?> var(--md-border);
 	padding-block-start: <?php echo $effects['divider_space']; ?>;
 }
 
@@ -173,7 +172,6 @@
 	padding-block-start: 0;
 }
 
-<?php endif; ?>
 /* LOOP LIST */
 
 .loop-list > .entry {

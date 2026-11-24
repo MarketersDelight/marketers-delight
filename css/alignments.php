@@ -62,7 +62,7 @@ img.alignwide, .alignwide img, img.alignfull, .alignfull img { width: 100%; }
 	}
 }
 
-@media (width <= <?php echo $content_width + ( $quad * 2 ); ?>px) {
+@media (width <= <?php echo $alignwide_query; ?>px) {
 	.expanded .alignwide {
 		margin-inline: -50vw;
 		position: relative;
@@ -71,7 +71,7 @@ img.alignwide, .alignwide img, img.alignfull, .alignfull img { width: 100%; }
 	}
 }
 
-@media (width > <?php echo $content_width + ( $quad * 2 ); ?>px) {
+@media (width > <?php echo $alignwide_query; ?>px) {
 	.expanded :is(.alignwide, .alignright.wrap-small) { margin-inline-end: -<?php echo $alignwide_breakout; ?>%; }
 	.expanded :is(.alignwide, .alignleft.wrap-small) { margin-inline-start: -<?php echo $alignwide_breakout; ?>%; }
 	.expanded .alignwide { width: calc(100% + <?php echo $alignwide_breakout * 2; ?>%); }

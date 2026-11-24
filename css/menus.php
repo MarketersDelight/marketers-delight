@@ -95,7 +95,7 @@
 		inset-inline-end: 0;
 		line-height: var(--md-line-height-small);
 		position: absolute;
-		width: <?php echo $submenu_width; ?>px;
+		width: <?php echo $submenu_width; ?>;
 	}
 	.nav-menu .sub-menu .menu-item-has-children { flex-direction: row-reverse; }
 	.nav-menu .menu-item-has-children:hover > .sub-menu,
@@ -108,7 +108,7 @@
 	}
 	.nav-menu .sub-menu .sub-menu {
 		inset-block-start: 0;
-		inset-inline-start: -<?php echo $submenu_width; ?>px;
+		inset-inline-start: calc(-1 * <?php echo $submenu_width; ?>);
 	}
 	.nav-menu .sub-menu .menu-item { align-items: end; }
 	.nav-menu .sub-menu .menu-item:hover {
@@ -123,7 +123,7 @@
 	/* SUB MENU ALT DIRECTION */
 	.sub-alt .sub-menu { inset-inline-end: inherit; }
 	.sub-alt .menu-item-has-children { flex-direction: inherit; }
-	.sub-alt .sub-menu .sub-menu { inset-inline-start: <?php echo $submenu_width; ?>px; }
+	.sub-alt .sub-menu .sub-menu { inset-inline-start: <?php echo $submenu_width; ?>; }
 	.sub-alt .sub-menu .menu-item-has-children a { order: inherit; }
 	.sub-alt .sub-menu .trigger-icon:after { content: '\e80f'; }
 }
@@ -176,7 +176,7 @@
 			position-anchor: --item;
 			position-try-fallbacks: flip-inline;
 			white-space: normal;
-			width: <?php echo $submenu_width; ?>px;
+			width: <?php echo $submenu_width; ?>;
 		}
 		.menu-scroller .sub-menu .sub-menu {
 			box-shadow: none;
