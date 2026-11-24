@@ -138,7 +138,9 @@ function md_js( $file, $path = null, $include = null ) {
 
 function md_localize_scripts( $data ) {
 	$scripts = array();
-	$design_colors = new md_design_colors;
+	$styles = new md_styles;
+	$source = $styles->editing_source();
+	$design_colors = new md_design_colors( $source );
 
 	if ( in_array( 'colors' , $data ) )
 		foreach ( $design_colors->editor_colors() as $group => $fields )

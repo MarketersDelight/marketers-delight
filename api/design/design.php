@@ -11,19 +11,23 @@ class md_design {
 	public $font_family = 'system-ui, avenir next, avenir, segoe ui, helvetica neue, helvetica, Cantarell, Ubuntu, roboto, noto, arial, sans-serif';
 	private $colors;
 	private $source;
+	private $from_site;
 
 	/**
 	 * Build from the active style (the site's design settings for Default), or from
-	 * $source: a set of design groups (colors, typography, effects, logo text styles).
+	 * $source: design groups (colors, typography, effects, logo text styles), where a
+	 * group it doesn't set gets MD's defaults, never the site's values.
 	 *
 	 * @since 6.0
 	 * @since 6.3 $source.
 	 */
 
-	public function __construct( $source = array() ) {
+	public function __construct( $source = null ) {
 		$styles = new md_styles;
-		$this->source = $source ? (array) $source : $styles->active_source();
-		$this->colors = new md_design_colors( $this->source );
+		$this->from_site = $source === null;
+		$this->source = $this->from_site ? $styles->active_source() : (array) $source;
+		$colors = $this->from_site ? null : $this->source;
+		$this->colors = new md_design_colors( $colors );
 	}
 
 	/**
@@ -273,8 +277,8 @@ class md_design {
 	}
 
 	/**
-	 * A design setting from the values set this was built with, else the site's.
-	 * Like md_value(), a missing or null key gives $default.
+	 * A design setting from the values set this was built with, or the site's when
+	 * built from the site. Like md_value(), a missing or null key gives $default.
 	 *
 	 * @since 6.3
 	 */
@@ -282,7 +286,7 @@ class md_design {
 	private function saved( $keys, $default = null ) {
 		$keys = (array) $keys;
 
-		if ( isset( $this->source[$keys[0]] ) ) {
+		if ( ! $this->from_site || isset( $this->source[$keys[0]] ) ) {
 			$value = $this->source;
 
 			foreach ( $keys as $key )

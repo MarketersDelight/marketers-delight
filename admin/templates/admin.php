@@ -65,6 +65,9 @@
 
 		if ( ! empty( $admin_pages[$page_id]['bar_actions'] ) && is_callable( $admin_pages[$page_id]['bar_actions'] ) )
 			$save_actions .= call_user_func( $admin_pages[$page_id]['bar_actions'] );
+
+		$save_actions = apply_filters( 'md_save_bar_actions', $save_actions, $form_page );
+		$edited_style = $page === 'md_settings' && isset( $_GET['md_style'] ) ? '&md_style=' . sanitize_key( $_GET['md_style'] ) : '';
 	?>
 
 	<?php if ( ! empty( $admin_tabs ) || $self_tab || $save_actions ) : ?>
@@ -81,7 +84,7 @@
 
 			<?php elseif ( $self_tab ) : ?>
 
-			<a href="?page=<?php echo urlencode( $page ); ?>" class="md-submenu-item<?php echo $tab === '' ? ' md-submenu-active' : ''; ?>">
+			<a href="?page=<?php echo urlencode( $page ) . $edited_style; ?>" class="md-submenu-item<?php echo $tab === '' ? ' md-submenu-active' : ''; ?>">
 				<?php echo esc_html( wp_strip_all_tags( isset( $admin_pages[$page_id]['tab_name'] ) ? $admin_pages[$page_id]['tab_name'] : $admin_pages[$page_id]['name'] ) ); ?>
 			</a>
 
@@ -98,6 +101,8 @@
 
 				if ( isset( $child['admin_tab_parent'] ) && $child['admin_tab_parent'] == $page )
 					$tab_url = '';
+
+				$tab_url .= $edited_style;
 			?>
 
 			<a href="?page=<?php echo urlencode( $page ) . $tab_url; ?>" class="md-submenu-item<?php echo $tab == $admin_tab ? ' md-submenu-active' : ''; ?>" title="<?php echo esc_attr( wp_strip_all_tags( $child['name'] ) ); ?>">

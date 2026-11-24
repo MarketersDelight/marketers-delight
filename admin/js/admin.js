@@ -25,6 +25,77 @@
 			if ( document.querySelector( '[data-md-collection]' ) )
 				this.collections();
 			this.liveSave.init();
+			this.styles();
+		},
+
+		// Styles
+
+		styles: function() {
+			var save = this.liveSave,
+				dialog = document.querySelector( '.md-style-switch-dialog' ),
+				target = '';
+
+			document.addEventListener( 'click', function( e ) {
+				var open = e.target.closest( '[data-md-dialog]' ),
+					change = e.target.closest( '[data-md-style-switch]' ),
+					preview = e.target.closest( '[data-md-style-preview]' ),
+					choice = e.target.closest( '[data-md-switch]' ),
+					tab;
+
+				document.querySelectorAll( '.md-style-switcher-menu[open]' ).forEach( function( menu ) {
+					if ( ! menu.contains( e.target ) )
+						menu.open = false;
+				} );
+
+				if ( open )
+					document.getElementById( open.dataset.mdDialog ).showModal();
+
+				if ( e.target.matches( 'dialog.md-style-details' ) )
+					e.target.close();
+
+				if ( change && dialog && save.form && save.dirty() ) {
+					e.preventDefault();
+					target = change.href;
+					dialog.showModal();
+				}
+
+				if ( preview && save.form && save.dirty() ) {
+					e.preventDefault();
+					tab = window.open( '', '_blank' );
+					Promise.resolve( save.save() ).then( function() {
+						tab.location = preview.href;
+					} );
+				}
+
+				if ( choice && choice.dataset.mdSwitch === 'save' )
+					Promise.resolve( save.save() ).then( function() {
+						window.location = target;
+					} );
+
+				if ( choice && choice.dataset.mdSwitch === 'discard' ) {
+					save.busy = true;
+					window.location = target;
+				}
+
+				if ( choice && choice.dataset.mdSwitch === 'cancel' )
+					dialog.close();
+			} );
+
+			document.addEventListener( 'keydown', function( e ) {
+				var menu = document.querySelector( '.md-style-switcher-menu[open]' );
+
+				if ( e.key === 'Escape' && menu ) {
+					menu.open = false;
+					menu.querySelector( 'summary' ).focus();
+				}
+			} );
+
+			document.addEventListener( 'submit', function( e ) {
+				var message = e.target.dataset ? e.target.dataset.mdConfirm : '';
+
+				if ( message && ! window.confirm( message ) )
+					e.preventDefault();
+			} );
 		},
 
 		// Groups & Builder
@@ -1149,7 +1220,7 @@
 				this.state( 'saving' );
 				this.lock( true );
 
-				fetch( this.form.action, {
+				return fetch( this.form.action, {
 					method: 'POST',
 					body: new FormData( this.form ),
 					credentials: 'same-origin'

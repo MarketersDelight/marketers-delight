@@ -56,9 +56,10 @@ class DesignSourceTest extends MD_TestCase {
 		$this->assertSame( $this->everything( new md_design ), $this->everything( new md_design( $source ) ) );
 	}
 
-	public function test_a_source_replaces_only_the_design_groups_it_holds() {
+	public function test_a_source_gives_md_defaults_for_design_groups_it_doesnt_hold() {
 		md_test_set_settings( $this->site() );
 		$site = $this->everything( new md_design );
+		$defaults = $this->everything( new md_design( array() ) );
 		$style = $this->everything( new md_design( array(
 			'colors' => array( 'palette' => array( 'primary' => array( 'hex' => '#123456' ) ) ),
 			'effects' => array( 'border_radius' => 0 )
@@ -67,7 +68,8 @@ class DesignSourceTest extends MD_TestCase {
 		$this->assertSame( '#123456', $style['values']['colors']['palette']['primary'] );
 		$this->assertSame( '0px', $style['effects']['border_radius'] );
 		$this->assertSame( '', $style['buttons']['text_transform'] );
-		$this->assertSame( $site['values']['typography'], $style['values']['typography'] );
+		$this->assertSame( $defaults['values']['typography'], $style['values']['typography'] );
+		$this->assertNotSame( $site['values']['typography'], $style['values']['typography'] );
 		$this->assertSame( $site['widths'], $style['widths'] );
 		$this->assertSame( $site['values']['header'], $style['values']['header'] );
 		$this->assertSame( 'logo.png', $style['values']['logo']['image'] );

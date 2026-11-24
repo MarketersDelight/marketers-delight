@@ -1,13 +1,17 @@
 <?php
 
 /**
- * Resolve the active color palette, filterable for extensions.
+ * Resolve the active color palette, filterable for extensions. Design screens
+ * editing another style get that style's palette.
  *
  * since 6.0
+ * @since 6.3 The edited style.
  */
 
 function md_color_palette() {
-	$colors = new md_design_colors;
+	$styles = new md_styles;
+	$source = $styles->editing_source();
+	$colors = new md_design_colors( $source );
 
 	return apply_filters( 'md_color_palette', $colors->active_palette() );
 }

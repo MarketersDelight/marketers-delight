@@ -1,7 +1,7 @@
 <?php
 
 $default = ! empty( $args['default'] ) ? $args['default'] : '';
-$placeholder = ! empty( $args['placeholder'] ) ? $args['placeholder'] : $default;
+$placeholder = isset( $args['placeholder'] ) && $args['placeholder'] !== '' ? $args['placeholder'] : $default;
 $unit = ! empty( $args['unit'] ) ? $args['unit'] : 'px';
 $min = ! empty( $args['min'] ) ? $args['min'] : 0;
 $max = ! empty( $args['max'] ) ? $args['max'] : 100;

@@ -28,6 +28,7 @@ class md_fields extends md_fields_render {
 	 */
 
 	protected $root = array();
+	private $styles;
 
 	/**
 	 * Registered fields per settings type, read once per instance when
@@ -99,9 +100,10 @@ class md_fields extends md_fields_render {
 			$args['tokens'] = $this->token_set( $args );
 
 		$context = $this->get_context();
-		$stored = $this->stored( array_merge( array( $clean_id ), (array) $field ) );
+		$keys = array_merge( array( $clean_id ), (array) $field );
+		$stored = $this->stored( $keys );
 		$option = $stored['value'];
-		$name = 'md[' . $this->scope( $context ) . ']';
+		$name = 'md[' . $this->scope( $context, $keys ) . ']';
 		$id = $this->_option;
 
 		if ( $context['is_child'] ) {
@@ -183,12 +185,14 @@ class md_fields extends md_fields_render {
 	/**
 	 * The scope a field saves to, which leads its name: md[scope][group][...].
 	 * md_save::apply() reads the same scopes. Post, term and user screens
-	 * name the object type only, their save hook knows the ID.
+	 * name the object type only, their save hook knows the ID. Design fields save
+	 * to the style a Design screen edits when it isn't the active one.
 	 *
 	 * @since 6.2
+	 * @since 6.3 $keys, for style scopes.
 	 */
 
-	protected function scope( $context ) {
+	protected function scope( $context, $keys = array() ) {
 		if ( $context['is_post'] || wp_doing_ajax() )
 			return 'post';
 
@@ -201,7 +205,45 @@ class md_fields extends md_fields_render {
 		if ( $context['is_group'] )
 			return $context['taxonomy'] ? "taxonomy:{$context['page_id']}/{$context['taxonomy']}" : "post_type:{$context['page_id']}";
 
-		return 'site';
+		return $this->site_scope( $keys );
+	}
+
+	/**
+	 * site, or style:SLUG for a design field while a Design screen edits an
+	 * inactive style.
+	 *
+	 * @since 6.3
+	 */
+
+	private function site_scope( $keys ) {
+		$scope = 'site';
+
+		if ( $keys && $this->design_key( $keys ) ) {
+			$this->styles ??= new md_styles;
+			$style = $this->styles->editing();
+
+			if ( $style !== md_active_style() )
+				$scope = "style:$style";
+		}
+
+		return $scope;
+	}
+
+	/**
+	 * Whether a field path, group first, is part of a style (md_design_groups()).
+	 *
+	 * @since 6.3
+	 */
+
+	private function design_key( $keys ) {
+		$groups = md_design_groups();
+		$node = $groups[$keys[0]] ?? false;
+
+		foreach ( array_slice( $keys, 1 ) as $key )
+			if ( is_array( $node ) )
+				$node = $node[$key] ?? false;
+
+		return $node === true;
 	}
 
 	/**
@@ -211,9 +253,9 @@ class md_fields extends md_fields_render {
 	 * @since 6.2.2
 	 */
 
-	protected function storage() {
+	protected function storage( $keys = array() ) {
 		$context = $this->get_context();
-		$scope = $this->scope( $context );
+		$scope = $this->scope( $context, $keys );
 
 		if ( $scope === 'post' )
 			$scope .= ':' . get_the_ID();
@@ -235,8 +277,9 @@ class md_fields extends md_fields_render {
 	protected function stored( $keys ) {
 		$context = $this->get_context();
 		$keys = (array) $keys;
+		$path = $keys;
 		$group = $context['is_child'] ? $context['page_id'] : array_shift( $keys );
-		$scope = $this->storage();
+		$scope = $this->storage( $path );
 		$value = is_wp_error( $scope ) ? $scope : $scope->read( $group );
 		$found = ! is_wp_error( $value );
 

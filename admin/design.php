@@ -84,6 +84,7 @@ class md_colors extends md_api {
 			'admin_page' => array(
 				'name' => __( 'Design', 'md' ),
 				'parent' => 'md_settings',
+				'style_switcher' => true,
 				'admin_header' => true,
 				'order' => 3,
 				'hide_tab' => true,
@@ -99,13 +100,20 @@ class md_colors extends md_api {
 	 */
 
 	public function admin_page() {
-		$this->colors = new md_design_colors;
+		$source = $this->styles()->editing_source();
+		$this->colors = new md_design_colors( $source );
 		$options = $this->colors->roles;
 		$values = $this->design()->values();
 		$this->resolved = $values['colors'];
 		$this->palette = $this->colors->base_palette();
 		$palette = $this->palette;
-		$palette_defaults = $this->colors->palette;
+		$own_values = $this->styles()->values( $this->styles()->editing() );
+		$own_colors = new md_design_colors( $own_values );
+		$palette_defaults = array();
+
+		foreach ( $own_colors->base_palette() as $key => $color )
+			$palette_defaults[$key] = $color['hex'];
+
 		$effects = $this->design()->effects();
 		$fonts = $this->design()->fonts( $values );
 		$bold = $fonts['body']['bold'];

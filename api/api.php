@@ -24,6 +24,7 @@ class md_api {
 	public $singular;
 	protected static $sanitize;
 	protected static $design;
+	protected static $styles;
 	protected static $screens = array();
 	public $_args = array();
 	public $_source;
@@ -271,13 +272,28 @@ class md_api {
 	}
 
 	/**
-	 * Get API design class instance.
+	 * Get API design class instance, for the style Design screens edit.
 	 *
 	 * @since 6.0
 	 */
 
 	protected function design() {
-		return self::$design ??= new md_design;
+		if ( ! self::$design ) {
+			$source = $this->styles()->editing_source();
+			self::$design = new md_design( $source );
+		}
+
+		return self::$design;
+	}
+
+	/**
+	 * Get API styles class instance.
+	 *
+	 * @since 6.3
+	 */
+
+	protected function styles() {
+		return self::$styles ??= new md_styles;
 	}
 
 	/**

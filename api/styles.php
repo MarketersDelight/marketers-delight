@@ -72,6 +72,39 @@ class md_styles {
 	}
 
 	/**
+	 * The style Design screens edit: ?md_style=slug when it's installed, else the
+	 * active style.
+	 *
+	 * @since 6.3
+	 */
+
+	public function editing() {
+		$slug = isset( $_GET['md_style'] ) ? sanitize_key( wp_unslash( $_GET['md_style'] ) ) : '';
+
+		if ( ! is_admin() || ! $slug || ( $slug !== 'default' && is_wp_error( $this->get( $slug ) ) ) )
+			$slug = md_active_style();
+
+		return $slug;
+	}
+
+	/**
+	 * The values Design screens show as placeholders: the edited style's own values
+	 * when it isn't active, or null for the site's design.
+	 *
+	 * @since 6.3
+	 */
+
+	public function editing_source() {
+		$slug = $this->editing();
+		$source = null;
+
+		if ( $slug !== md_active_style() )
+			$source = $this->values( $slug );
+
+		return $source;
+	}
+
+	/**
 	 * A file in a style's folder.
 	 *
 	 * @since 6.3
@@ -259,20 +292,90 @@ class md_styles {
 
 			unset( $parked['edits'][$slug] );
 			$parked['edits'][$current] = $outgoing;
-			$parked['edits'] = array_filter( $parked['edits'] );
-			$parked = array_filter( $parked );
 
 			md_update_setting_part( $part );
-
-			if ( $parked )
-				update_option( 'marketers_delight_styles', $this->not_autoloaded( $parked ) );
-			else
-				delete_option( 'marketers_delight_styles' );
-
+			$this->save_parked( $parked );
 			update_option( 'md_compile_after_upgrade', true, false );
 		}
 
 		return $result;
+	}
+
+	/**
+	 * Clear your edits to a style, so it shows its own values again. For the
+	 * active style that clears the site's Design values.
+	 *
+	 * @since 6.3
+	 */
+
+	public function reset( $slug ) {
+		$result = $slug === 'default' ? true : $this->get( $slug );
+
+		if ( ! is_wp_error( $result ) && $slug === md_active_style() ) {
+			$result = true;
+			$stored = md_setting_part( array_keys( md_design_groups() ) );
+			$part = array();
+
+			foreach ( array_keys( md_design_groups() ) as $group ) {
+				$branch = md_design_keys( $group, $stored[$group], false );
+				$part[$group] = $branch ? $branch : null;
+			}
+
+			md_update_setting_part( $part );
+			update_option( 'md_compile_after_upgrade', true, false );
+		}
+		elseif ( ! is_wp_error( $result ) ) {
+			$result = true;
+			$parked = (array) get_option( 'marketers_delight_styles', array() );
+			unset( $parked['edits'][$slug] );
+			$this->save_parked( $parked );
+		}
+
+		return $result;
+	}
+
+	/**
+	 * Delete an inactive style's folder and your edits to it.
+	 *
+	 * @since 6.3
+	 */
+
+	public function delete( $slug ) {
+		global $wp_filesystem;
+
+		$result = $this->get( $slug );
+
+		if ( ! is_wp_error( $result ) && $slug === md_active_style() )
+			$result = new WP_Error( 'md_style_active', __( 'Activate another style before deleting this one.', 'md' ) );
+
+		if ( ! is_wp_error( $result ) ) {
+			require_once ABSPATH . 'wp-admin/includes/file.php';
+			WP_Filesystem();
+			$this->reset( $slug );
+			$deleted = $wp_filesystem && $wp_filesystem->delete( $result['dir'], true );
+			$result = true;
+
+			if ( ! $deleted )
+				$result = new WP_Error( 'md_style_delete', sprintf( __( 'The `%s` folder couldn\'t be deleted.', 'md' ), $slug ) );
+		}
+
+		return $result;
+	}
+
+	/**
+	 * Save the parked edits, deleting the option once nothing is parked.
+	 *
+	 * @since 6.3
+	 */
+
+	private function save_parked( $parked ) {
+		$parked['edits'] = array_filter( (array) ( $parked['edits'] ?? array() ) );
+		$parked = array_filter( $parked );
+
+		if ( $parked )
+			update_option( 'marketers_delight_styles', $this->not_autoloaded( $parked ) );
+		else
+			delete_option( 'marketers_delight_styles' );
 	}
 
 	/**

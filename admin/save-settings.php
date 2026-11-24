@@ -66,7 +66,7 @@ class md_save_settings {
 		foreach ( $posted as $scope => $groups ) {
 			$parsed = md_scope::parse( $scope );
 
-			if ( is_wp_error( $parsed ) || ! in_array( $parsed->type, array( 'site', 'post_type', 'taxonomy' ), true ) || ! is_array( $groups ) )
+			if ( is_wp_error( $parsed ) || ! in_array( $parsed->type, array( 'site', 'style', 'post_type', 'taxonomy' ), true ) || ! is_array( $groups ) )
 				continue;
 
 			// Each option saves once, with every group posted for it

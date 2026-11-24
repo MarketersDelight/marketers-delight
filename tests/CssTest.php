@@ -18,7 +18,7 @@ class CssTest extends MD_TestCase {
 		return file_get_contents( dirname( __DIR__ ) . "/{$path}" );
 	}
 
-	private function render_variables( $source = array() ) {
+	private function render_variables( $source = null ) {
 		$file = dirname( __DIR__ ) . '/css/--vars.php';
 		$render = function() use ( $file, $source ) {
 			$design = new md_design( $source );

@@ -9,7 +9,7 @@
 
 			<div class="mb-single">
 				<?php $this->fields->field( 'border_radius', array(
-					'placeholder' => 8,
+					'placeholder' => (int) $effects['border_radius'],
 					'min' => 0,
 					'max' => 48
 				) ); ?>
@@ -17,7 +17,7 @@
 
 			<div class="mb-single">
 				<?php $this->fields->field( 'border_width', array(
-					'placeholder' => 1,
+					'placeholder' => (int) $effects['border_width'],
 					'min' => 0,
 					'max' => 6
 				) ); ?>

@@ -10,6 +10,7 @@ class md_design_colors {
 	private $merged = array();
 	private $saved = array();
 	private $source = array();
+	private $from_site;
 	private $min_contrast = 3;
 
 	/**
@@ -295,8 +296,9 @@ class md_design_colors {
 
 	public function __construct( $source = null ) {
 		$this->source = (array) $source;
+		$this->from_site = $source === null;
 
-		if ( $source === null ) {
+		if ( $this->from_site ) {
 			$styles = new md_styles;
 			$this->source = $styles->active_source();
 		}
@@ -343,16 +345,16 @@ class md_design_colors {
 	}
 
 	/**
-	 * Saved colors from the values set, else the site's.
+	 * Saved colors from the values set, or the site's when built from the site.
 	 *
 	 * @since 6.3
 	 */
 
 	private function saved_colors() {
-		$colors = md_value( 'colors' );
+		$colors = $this->source['colors'] ?? array();
 
-		if ( isset( $this->source['colors'] ) )
-			$colors = $this->source['colors'];
+		if ( $this->from_site && ! isset( $this->source['colors'] ) )
+			$colors = md_value( 'colors' );
 
 		return $colors;
 	}

@@ -32,6 +32,7 @@ class md_typography extends md_api {
 			'admin_page' => array(
 				'name' => __( 'Typography', 'md' ),
 				'parent' => 'md_settings',
+				'style_switcher' => true,
 				'order' => 5,
 				'fields' => $fields
 			)
@@ -45,10 +46,12 @@ class md_typography extends md_api {
 	 */
 
 	public function admin_page() {
-		$design = new md_design;
+		$design = $this->design();
 		$values = $design->values();
 		$defaults = $design->defaults();
 		$defaults = $defaults['typography'];
+		$own_values = $this->styles()->values( $this->styles()->editing() );
+		$own = $own_values['typography'] ?? array();
 
 		include md_template( 'admin/typography', true );
 	}

@@ -73,6 +73,7 @@ class md_logo extends md_api {
 			'admin_page' => array(
 				'name' => __( 'Logo', 'md' ),
 				'parent' => 'md_settings',
+				'style_switcher' => true,
 				'admin_header' => true,
 				'hide_tab' => true,
 				'fields' => $fields

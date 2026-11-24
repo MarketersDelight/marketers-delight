@@ -3,7 +3,9 @@
 $g = 1.618;
 $field = is_array( $field ) ? $field : (array) $field;
 $devices = isset( $args['devices'] ) ? $args['devices'] : array( 'desktop', 'mobile' );
-$design = new md_design;
+$styles = new md_styles;
+$source = $styles->editing_source();
+$design = new md_design( $source );
 $defaults = $design->defaults();
 $default = ! empty( $defaults[$this->_clean_id] ) ? $defaults[$this->_clean_id] : array();
 $fonts = array(
@@ -13,6 +15,10 @@ $fonts = array(
 $area = end( $field );
 $letters = isset( $args['letters'] ) ? $args['letters'] : array( 'spacing' => '', 'case' => __( 'Normal', 'md' ) );
 $saved = md_value( 'typography' );
+
+if ( $source !== null )
+	$saved = $source['typography'] ?? array();
+
 $inherit = $design->font_family;
 
 if ( $area !== 'body' && ! empty( $saved['body']['font_family'] ) )
@@ -20,6 +26,9 @@ if ( $area !== 'body' && ! empty( $saved['body']['font_family'] ) )
 
 if ( in_array( $area, array( 'huge', 'h2', 'h3', 'h4', 'h5', 'h6' ), true ) && ! empty( $saved['h1']['font_family'] ) )
 	$inherit = $saved['h1']['font_family'];
+
+if ( $source !== null && ! empty( $saved[$area]['font_family'] ) )
+	$inherit = $saved[$area]['font_family'];
 ?>
 
 <!-- Font -->

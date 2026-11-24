@@ -338,6 +338,38 @@ class StylesTest extends MD_TestCase {
 		$this->assertArrayNotHasKey( 'broadsheet', get_option( 'marketers_delight_styles' )['edits'] );
 	}
 
+	public function test_resetting_an_inactive_style_drops_its_parked_edits() {
+		$this->style( 'broadsheet' );
+		md_test_set_settings( $this->site() );
+		( new md_save )->apply( 'style:broadsheet', 'effects', array( 'border_radius' => 3 ) );
+
+		$this->assertTrue( ( new md_styles )->reset( 'broadsheet' ) );
+
+		$this->assertFalse( get_option( 'marketers_delight_styles' ) );
+		$this->assertSame( $this->site(), get_option( 'marketers_delight' ) );
+	}
+
+	public function test_resetting_the_active_style_clears_only_the_sites_design_values() {
+		md_test_set_settings( $this->site() );
+
+		$this->assertTrue( ( new md_styles )->reset( 'default' ) );
+		$site = get_option( 'marketers_delight' );
+
+		$this->assertArrayNotHasKey( 'effects', $site );
+		$this->assertArrayNotHasKey( 'colors', $site );
+		$this->assertSame( array( 'logo' => 12, 'site_title' => array( 'text' => 'Mine' ) ), $site['logo'] );
+		$this->assertSame( array( 'submenu_width' => 300 ), $site['header'] );
+	}
+
+	public function test_the_active_or_a_missing_style_cant_be_deleted() {
+		$this->style( 'broadsheet' );
+		md_test_set_settings( $this->site() );
+		( new md_styles )->activate( 'broadsheet' );
+
+		$this->assertSame( 'md_style_active', ( new md_styles )->delete( 'broadsheet' )->get_error_code() );
+		$this->assertSame( 'md_style_missing', ( new md_styles )->delete( 'nope' )->get_error_code() );
+	}
+
 	public function test_activating_a_missing_style_changes_nothing() {
 		md_test_set_settings( $this->site() );
 
