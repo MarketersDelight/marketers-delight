@@ -117,10 +117,18 @@ class md_theme_json {
 	private function font_sizes() {
 		$typography = $this->values['typography'];
 		$body = $typography['body']['font_size'];
+		$tiny = array(
+			'desktop' => $this->design->text_scale( $body['desktop'], 2 ),
+			'mobile' => $this->design->text_scale( $body['mobile'], 2 )
+		);
+		$small = array(
+			'desktop' => $this->design->text_scale( $body['desktop'] ),
+			'mobile' => $this->design->text_scale( $body['mobile'] )
+		);
 
 		$font_sizes = array(
-			$this->font_size( __( 'Tiny', 'md' ), 'tiny', md_text_scale( $body['desktop'], 2 ), md_text_scale( $body['mobile'], 2 ) ),
-			$this->font_size( __( 'Small', 'md' ), 'small', md_text_scale( $body['desktop'] ), md_text_scale( $body['mobile'] ) ),
+			$this->font_size( __( 'Tiny', 'md' ), 'tiny', $tiny['desktop'], $tiny['mobile'] ),
+			$this->font_size( __( 'Small', 'md' ), 'small', $small['desktop'], $small['mobile'] ),
 			$this->font_size( __( 'Normal', 'md' ), 'normal', $body['desktop'], $body['mobile'] ),
 			$this->font_size( __( 'Intro', 'md' ), 'intro', round( $body['desktop'] * 1.2 ), round( $body['mobile'] * 1.2 ) )
 		);

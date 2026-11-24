@@ -9,6 +9,7 @@
 class md_design {
 
 	public $font_family = 'system-ui, avenir next, avenir, segoe ui, helvetica neue, helvetica, Cantarell, Ubuntu, roboto, noto, arial, sans-serif';
+	private $letter_cases = array( 'uppercase', 'lowercase', 'capitalize' );
 	private $colors;
 	private $source;
 	private $from_site;
@@ -403,7 +404,7 @@ class md_design {
 	public function text_transform( $font ) {
 		$case = '';
 
-		if ( isset( $font['text_transform'] ) && in_array( $font['text_transform'], array( 'uppercase', 'lowercase', 'capitalize' ), true ) )
+		if ( isset( $font['text_transform'] ) && in_array( $font['text_transform'], $this->letter_cases, true ) )
 			$case = $font['text_transform'];
 
 		return $case;
@@ -425,7 +426,7 @@ class md_design {
 			'radius' => isset( $saved['button_radius'] ) && is_numeric( $saved['button_radius'] ) ? (int) $saved['button_radius'] . 'px' : 'var(--md-border-radius)',
 			'shadow' => ! empty( $saved['button_shadow']['remove'] ) ? 'none' : 'var(--md-box-shadow-small)',
 			'font_weight' => ! empty( $saved['button_weight'] ) ? $saved['button_weight'] : '',
-			'text_transform' => isset( $saved['button_case'] ) && in_array( $saved['button_case'], array( 'uppercase', 'lowercase', 'capitalize' ), true ) ? $saved['button_case'] : '',
+			'text_transform' => isset( $saved['button_case'] ) && in_array( $saved['button_case'], $this->letter_cases, true ) ? $saved['button_case'] : '',
 			'form' => isset( $types[$form] ) ? $form : ''
 		);
 	}
@@ -510,6 +511,19 @@ class md_design {
 			'shadow_color' => $color ? $color : '#000',
 			'box_shadow' => $shadows
 		);
+	}
+
+	/**
+	 * Scale a body text value down to Small (step 1) or Tiny (step 2). Small is 0.9
+	 * of body and Tiny 0.85 of Small, for font sizes and line heights alike.
+	 *
+	 * @since 6.0 As md_text_scale().
+	 */
+
+	public function text_scale( $value, $step = 1 ) {
+		$ratios = array( 1, 0.9, 0.9 * 0.85 );
+
+		return round( $value * $ratios[$step] );
 	}
 
 	/**

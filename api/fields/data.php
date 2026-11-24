@@ -28,14 +28,14 @@ class md_fields_data {
 	public function values() {
 		return array(
 			'featured_image' => array(
-				'title_right' => __( 'Right, title wrap', 'md' ),
-				'title_left' => __( 'Left, title wrap', 'md' ),
-				'title_center' => __( 'Center, title wrap', 'md' ),
-				'right' => __( 'Right, content wrap', 'md' ),
-				'left' => __( 'Left, content wrap', 'md' ),
-				'center' => __( 'Center, no content wrap', 'md' ),
-				'above_headline' => __( 'Before headline', 'md' ),
-				'below_headline' => __( 'After headline', 'md' ),
+				'title_left' => __( 'Left of title', 'md' ),
+				'title_right' => __( 'Right of title', 'md' ),
+				'title_center' => __( 'Centered with title', 'md' ),
+				'left' => __( 'Left of title and text', 'md' ),
+				'right' => __( 'Right of title and text', 'md' ),
+				'above_headline' => __( 'Full width above title', 'md' ),
+				'below_headline' => __( 'Full width below title', 'md' ),
+				'center' => __( 'Full width at bottom', 'md' ),
 				'remove' => __( 'Don\'t show', 'md' )
 			)
 		);
@@ -84,10 +84,67 @@ class md_fields_data {
 		$fields['text_transform'] = array(
 			'type' => 'select',
 			'label' => __( 'Letter Case', 'md' ),
-			'options' => array( 'uppercase', 'lowercase', 'capitalize' )
+			'options' => array_keys( $this->letter_cases() )
 		);
 
 		return $fields;
+	}
+
+	/**
+	 * Option groups for featured image position selects. Each label in
+	 * values['featured_image'] still reads on its own once picked.
+	 *
+	 * @since 6.3
+	 */
+
+	public function featured_image_groups() {
+		return array(
+			__( 'Beside title', 'md' ) => array( 'title_left', 'title_right', 'title_center' ),
+			__( 'Beside title and text', 'md' ) => array( 'left', 'right' ),
+			__( 'Full width', 'md' ) => array( 'above_headline', 'below_headline', 'center' )
+		);
+	}
+
+	/**
+	 * Byline positions in page order, the title's own from
+	 * md_title_meta_positions() in the middle.
+	 *
+	 * @since 6.3
+	 */
+
+	public function byline_positions() {
+		$top = array( 'entry_top' => __( 'Entry Top', 'md' ) );
+		$content = array(
+			'before_content' => __( 'Before Content', 'md' ),
+			'after_content' => __( 'After Content', 'md' ),
+			'entry_footer' => __( 'Entry Footer', 'md' )
+		);
+
+		return array_merge( $top, md_title_meta_positions(), $content );
+	}
+
+	/**
+	 * Letter case options for case selects, label keyed by value.
+	 *
+	 * @since 6.3
+	 */
+
+	public function letter_cases() {
+		return array(
+			'uppercase' => __( 'Uppercase', 'md' ),
+			'lowercase' => __( 'Lowercase', 'md' ),
+			'capitalize' => __( 'Capitalize', 'md' )
+		);
+	}
+
+	/**
+	 * Button style options from md_button_types(), label keyed by slug.
+	 *
+	 * @since 6.3
+	 */
+
+	public function button_types() {
+		return wp_list_pluck( md_button_types(), 'label' );
 	}
 
 	/**

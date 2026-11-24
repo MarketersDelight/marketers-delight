@@ -59,7 +59,7 @@ class md_effects extends md_api {
 					'button_case' => array(
 						'type' => 'select',
 						'label' => __( 'Button Case', 'md' ),
-						'options' => array( 'uppercase', 'lowercase', 'capitalize' )
+						'options' => array_keys( $this->fields->data->letter_cases() )
 					),
 					'button_shadow' => array(
 						'type' => 'checkbox',
@@ -107,7 +107,6 @@ class md_effects extends md_api {
 
 	public function design_sections( $sections ) {
 		$effects = $this->design()->effects();
-		$button_types = wp_list_pluck( md_button_types(), 'label' );
 		$group = __( 'Shapes', 'md' );
 
 		$sections['effects'] = array(
@@ -214,7 +213,7 @@ class md_effects extends md_api {
 							'args' => array(
 								'label' => __( 'Button Style', 'md' ),
 								'empty_label' => __( 'Primary', 'md' ),
-								'options' => $button_types
+								'options' => $this->fields->data->button_types()
 							)
 						),
 						array(

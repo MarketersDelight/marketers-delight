@@ -426,25 +426,11 @@ function md_featured_media_admin( $fields, $prefix, $args = array() ) {
 	if ( ! $args['is_post'] )
 		$type_options['latest'] = __( 'Latest item', 'md' );
 
-	$positions = array(
-		'title_left' => __( 'Left', 'md' ),
-		'title_right' => __( 'Right', 'md' ),
-		'title_center' => __( 'Center', 'md' ),
-		'left' => __( 'Left', 'md' ),
-		'right' => __( 'Right', 'md' ),
-		'above_headline' => __( 'Above the title', 'md' ),
-		'below_headline' => __( 'Below the title', 'md' ),
-		'center' => __( 'At the bottom', 'md' )
-	);
+	$positions = $fields->data->values['featured_image'];
+	$position_groups = $fields->data->featured_image_groups();
 
-	$position_groups = array(
-		__( 'Beside title', 'md' ) => array( 'title_left', 'title_right', 'title_center' ),
-		__( 'Beside title and text', 'md' ) => array( 'left', 'right' ),
-		__( 'Full width', 'md' ) => array( 'above_headline', 'below_headline', 'center' )
-	);
-
-	if ( $args['remove'] )
-		$positions['remove'] = __( 'Don\'t show', 'md' );
+	if ( ! $args['remove'] )
+		unset( $positions['remove'] );
 
 	$width = array(
 		'type' => 'range',

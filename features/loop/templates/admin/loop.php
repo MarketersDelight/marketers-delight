@@ -256,7 +256,8 @@
 				<?php $this->fields->field( "{$p}featured_image", array(
 					'description' => __( 'Featured image position.', 'md' ),
 					'empty_label' => __( 'Use default position', 'md' ),
-					'inherit' => true
+					'inherit' => true,
+					'groups' => $this->fields->data->featured_image_groups()
 				) ); ?>
 			</div>
 
@@ -338,6 +339,10 @@
 						'after_title' => array(
 							'on' => __( 'Remove After Title byline', 'md' ),
 							'off' => __( 'Show After Title byline', 'md' )
+						),
+						'byline_aside' => array(
+							'on' => __( 'Remove Title Aside byline', 'md' ),
+							'off' => __( 'Show Title Aside byline', 'md' )
 						),
 						'before_content' => array(
 							'on' => __( 'Remove Before Content byline', 'md' ),

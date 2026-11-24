@@ -138,7 +138,8 @@
 
 		$this->fields->field( 'featured_image', array(
 			'empty_label' => __( 'Use default position', 'md' ),
-			'inherit' => true
+			'inherit' => true,
+			'groups' => $this->fields->data->featured_image_groups()
 		) );
 
 		echo '</div>';

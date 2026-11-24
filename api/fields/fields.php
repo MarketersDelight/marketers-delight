@@ -758,20 +758,16 @@ class md_fields extends md_fields_render {
 	public function byline_fields( $group, $args = array() ) {
 		$post_type = $this->screen_post_type();
 		$row = md_get_post_type_builder( 'byline', $post_type )[$group] ?? array();
+		$positions = $this->data->byline_positions();
 		$title_positions = md_title_meta_positions();
-		$entry_positions = array(
-			'entry_top' => __( 'Entry Top', 'md' ),
-			'before_content' => __( 'Before Content', 'md' ),
-			'after_content' => __( 'After Content', 'md' ),
-			'entry_footer' => __( 'Entry Footer', 'md' )
-		);
+		$entry_positions = array_diff_key( $positions, $title_positions );
 
 		$position = array(
 			'id' => 'byline',
 			'type' => 'select',
 			'label' => __( 'Position', 'md' ),
 			'wrap_classes' => $args['wrap_classes'] ?? 'mb-third',
-			'options' => array_merge( $title_positions, $entry_positions ),
+			'options' => $positions,
 			'groups' => array(
 				__( 'Title', 'md' ) => array_keys( $title_positions ),
 				__( 'Entry', 'md' ) => array_keys( $entry_positions )

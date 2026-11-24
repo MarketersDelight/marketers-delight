@@ -197,7 +197,7 @@ class md_styles {
 
 		foreach ( $entries as $entry ) {
 			$group = is_array( $entry ) && ( $entry['scope'] ?? '' ) === 'site' && is_array( $entry['values'] ?? null ) ? (string) ( $entry['group'] ?? '' ) : '';
-			$design = md_design_keys( $group, $entry['values'] ?? array() );
+			$design = $this->design_keys( $group, $entry['values'] ?? array() );
 
 			if ( $design )
 				$values[$group] = array_replace_recursive( $values[$group] ?? array(), $design );
@@ -220,7 +220,7 @@ class md_styles {
 			$stored = md_setting_part( array_keys( md_design_groups() ) );
 
 			foreach ( $stored as $group => $values )
-				$edits[$group] = md_design_keys( $group, $values );
+				$edits[$group] = $this->design_keys( $group, $values );
 		}
 		else {
 			$parked = (array) get_option( 'marketers_delight_styles', array() );
@@ -279,7 +279,7 @@ class md_styles {
 			$part = array();
 
 			foreach ( array_keys( md_design_groups() ) as $group ) {
-				$branch = array_replace_recursive( md_design_keys( $group, $stored[$group], false ), $incoming[$group] ?? array() );
+				$branch = array_replace_recursive( $this->design_keys( $group, $stored[$group], false ), $incoming[$group] ?? array() );
 				$part[$group] = $branch ? $branch : null;
 			}
 
@@ -317,7 +317,7 @@ class md_styles {
 			$part = array();
 
 			foreach ( array_keys( md_design_groups() ) as $group ) {
-				$branch = md_design_keys( $group, $stored[$group], false );
+				$branch = $this->design_keys( $group, $stored[$group], false );
 				$part[$group] = $branch ? $branch : null;
 			}
 
@@ -388,6 +388,50 @@ class md_styles {
 		add_option( 'marketers_delight_styles', array(), '', false );
 
 		return $value;
+	}
+
+	/**
+	 * A group's design part ($keep true) or the rest of it: the keys a style owns,
+	 * from md_design_groups(). $tree is the group's values or its fields.
+	 *
+	 * @since 6.3
+	 */
+
+	public function design_keys( $group, $tree, $keep = true ) {
+		$design = md_design_groups();
+		$tree = is_array( $tree ) ? $tree : array();
+
+		if ( ! isset( $design[$group] ) )
+			$tree = $keep ? array() : $tree;
+		elseif ( $design[$group] === true )
+			$tree = $keep ? $tree : array();
+		else
+			$tree = $this->filter_keys( $tree, $design[$group], $keep );
+
+		return $tree;
+	}
+
+	/**
+	 * Keep ($keep true) or drop the parts of a tree named in a tree of keys.
+	 *
+	 * @since 6.2 As md_settings_file::filter_fields().
+	 */
+
+	private function filter_keys( $tree, $keys, $keep = true ) {
+		$filtered = array();
+
+		foreach ( $tree as $key => $value ) {
+			if ( isset( $keys[$key] ) && is_array( $keys[$key] ) ) {
+				$nested = is_array( $value ) ? $this->filter_keys( $value, $keys[$key], $keep ) : array();
+
+				if ( $nested )
+					$filtered[$key] = $nested;
+			}
+			elseif ( isset( $keys[$key] ) === $keep )
+				$filtered[$key] = $value;
+		}
+
+		return $filtered;
 	}
 
 	/**

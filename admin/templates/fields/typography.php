@@ -91,10 +91,6 @@ if ( $source !== null && ! empty( $saved[$area]['font_family'] ) )
 <div class="md-setting-row">
 	<?php $this->field( array_merge( $field, array( 'text_transform' ) ), array(
 		'empty_label' => $letters['case'],
-		'options' => array(
-			'uppercase' => __( 'Uppercase', 'md' ),
-			'lowercase' => __( 'Lowercase', 'md' ),
-			'capitalize' => __( 'Capitalize', 'md' )
-		)
+		'options' => $this->data->letter_cases()
 	) ); ?>
 </div>

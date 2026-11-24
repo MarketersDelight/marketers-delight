@@ -178,11 +178,6 @@ class md_colors extends md_api {
 		$colors = __( 'Colors', 'md' );
 		$elements = __( 'Elements', 'md' );
 		$layout = __( 'Layout', 'md' );
-		$cases = array(
-			'uppercase' => __( 'Uppercase', 'md' ),
-			'lowercase' => __( 'Lowercase', 'md' ),
-			'capitalize' => __( 'Capitalize', 'md' )
-		);
 		$primary = array(
 			'bg_color' => __( 'Primary', 'md' ),
 			'text_color' => __( 'Primary Text', 'md' )
@@ -275,7 +270,7 @@ class md_colors extends md_api {
 									'type' => 'select',
 									'label' => __( 'Letter Case', 'md' ),
 									'empty_label' => __( 'Normal', 'md' ),
-									'options' => $cases
+									'options' => $this->fields->data->letter_cases()
 								)
 							),
 							array(

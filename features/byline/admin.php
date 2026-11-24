@@ -141,7 +141,7 @@ class md_byline extends md_api {
 			'title' => array( 'type' => 'text' ),
 			'position' => array(
 				'type' => 'select',
-				'options' => array( 'entry_top', 'before_title', 'inside_title', 'after_title', 'byline_aside', 'before_content', 'after_content', 'entry_footer' )
+				'options' => array_keys( $this->fields->data->byline_positions() )
 			),
 			'settings' => array(
 				'type' => 'checkbox',

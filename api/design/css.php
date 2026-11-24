@@ -227,8 +227,8 @@ class md_design_css {
 	 */
 
 	private function scaled( $size, $step ) {
-		$desktop = md_text_scale( $size['desktop'], $step );
-		$mobile = md_text_scale( $size['mobile'], $step );
+		$desktop = $this->design->text_scale( $size['desktop'], $step );
+		$mobile = $this->design->text_scale( $size['mobile'], $step );
 
 		return $this->fluid( $desktop, $mobile );
 	}

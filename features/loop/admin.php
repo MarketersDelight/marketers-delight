@@ -72,16 +72,7 @@ class md_loop extends md_api {
 			),
 			'remove_byline' => array(
 				'type' => 'checkbox',
-				'options' => array(
-					'entry_top' => __( 'Entry Top', 'md' ),
-					'before_title' => __( 'Before Title', 'md' ),
-					'inside_title' => __( 'Inside Title', 'md' ),
-					'after_title' => __( 'After Title', 'md' ),
-					'before_content' => __( 'Before Content', 'md' ),
-					'after_content' => __( 'After Content', 'md' ),
-					'entry_footer' => __( 'Entry Footer', 'md' ),
-					'remove' => __( 'All', 'md' )
-				)
+				'options' => array_merge( $this->fields->data->byline_positions(), array( 'remove' => __( 'All', 'md' ) ) )
 			),
 			'inherit' => array(
 				'type' => 'checkbox',

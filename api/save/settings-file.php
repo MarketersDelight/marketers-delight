@@ -390,11 +390,12 @@ class md_settings_file {
 
 	private function section_fields( $section, $group, $fields ) {
 		$design = md_design_groups();
+		$styles = new md_styles;
 
 		if ( ! isset( $design[$group] ) || $design[$group] === true )
 			return $fields;
 
-		return md_design_keys( $group, $fields, $section === 'design' );
+		return $styles->design_keys( $group, $fields, $section === 'design' );
 	}
 
 	/**

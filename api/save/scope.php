@@ -326,7 +326,7 @@ class md_scope {
 			$target = $this->unknown( $group );
 
 		if ( ! is_wp_error( $target ) ) {
-			$target['fields'] = md_design_keys( $group, $target['fields'] );
+			$target['fields'] = $styles->design_keys( $group, $target['fields'] );
 
 			if ( $this->name !== md_active_style() ) {
 				$target['option'] = 'marketers_delight_styles';
