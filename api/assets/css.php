@@ -10,14 +10,18 @@ class md_css {
 	public $files;
 	public $site_width;
 	private $compiled;
+	private $source;
 
 	/**
-	 * Set properties.
+	 * Set properties. $source is a set of design values to print instead of the
+	 * site's (see md_design).
 	 *
 	 * @since 4.9.4
+	 * @since 6.3 $source.
 	 */
 
-	public function __construct() {
+	public function __construct( $source = array() ) {
+		$this->source = (array) $source;
 		$this->compiled = new md_compiled_assets;
 		$this->files = $this->files();
 	}
@@ -349,8 +353,8 @@ class md_css {
 
 	public function templates( $file ) {
 		$g = 1.618;
-		$design = new md_design;
-		$design_colors = new md_design_colors;
+		$design = new md_design( $this->source );
+		$design_colors = new md_design_colors( $this->source );
 		$values = $design->values();
 		$theme_url = wp_make_link_relative( get_stylesheet_directory_uri() );
 		$queries = array( 600 => 'mobile' );

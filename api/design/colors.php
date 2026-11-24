@@ -9,6 +9,7 @@ class md_design_colors {
 
 	private $merged = array();
 	private $saved = array();
+	private $source = array();
 	private $min_contrast = 3;
 
 	/**
@@ -286,6 +287,16 @@ class md_design_colors {
 	);
 
 	/**
+	 * Build from a set of design values, such as a style's, instead of the site's.
+	 *
+	 * @since 6.3
+	 */
+
+	public function __construct( $source = array() ) {
+		$this->source = (array) $source;
+	}
+
+	/**
 	 * The built-in palette with saved hex overrides. Additional colors are left
 	 * out, so the palette screen always shows the same set.
 	 *
@@ -315,7 +326,7 @@ class md_design_colors {
 				'name' => $names[$key]
 			);
 
-		$colors = md_value( 'colors' );
+		$colors = $this->saved_colors();
 
 		if ( ! empty( $colors['palette'] ) )
 			foreach ( $colors['palette'] as $key => $data )
@@ -323,6 +334,40 @@ class md_design_colors {
 					$palette[$key]['hex'] = $data['hex'];
 
 		return $palette;
+	}
+
+	/**
+	 * Saved colors from the values set, else the site's.
+	 *
+	 * @since 6.3
+	 */
+
+	private function saved_colors() {
+		$colors = md_value( 'colors' );
+
+		if ( isset( $this->source['colors'] ) )
+			$colors = $this->source['colors'];
+
+		return $colors;
+	}
+
+	/**
+	 * A palette key as its hex, or the value as given.
+	 *
+	 * @since 6.3 Moved from md_color_hex().
+	 */
+
+	public function hex( $value ) {
+		$hex = $value;
+
+		if ( empty( $value ) )
+			$hex = '';
+		elseif ( ! is_string( $value ) || $value[0] !== '#' ) {
+			$palette = apply_filters( 'md_color_palette', $this->active_palette() );
+			$hex = isset( $palette[$value] ) ? $palette[$value]['hex'] : $value;
+		}
+
+		return $hex;
 	}
 
 	/**
@@ -334,7 +379,7 @@ class md_design_colors {
 
 	public function active_palette() {
 		$palette = $this->base_palette();
-		$colors = md_value( 'colors' );
+		$colors = $this->saved_colors();
 
 		if ( ! empty( $colors['custom'] ) )
 			foreach ( $colors['custom'] as $data )

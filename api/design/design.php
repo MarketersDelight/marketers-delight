@@ -11,15 +11,19 @@ class md_design {
 	public $font_family = 'system-ui, avenir next, avenir, segoe ui, helvetica neue, helvetica, Cantarell, Ubuntu, roboto, noto, arial, sans-serif';
 
 	private $colors;
+	private $source;
 
 	/**
-	 * Set the color system used to build and resolve Design values.
+	 * Build from the site's design settings, or from $source: a set of design
+	 * groups (colors, typography, effects, logo text styles), such as a style's.
 	 *
 	 * @since 6.0
+	 * @since 6.3 $source.
 	 */
 
-	public function __construct() {
-		$this->colors = new md_design_colors;
+	public function __construct( $source = array() ) {
+		$this->source = (array) $source;
+		$this->colors = new md_design_colors( $this->source );
 	}
 
 	/**
@@ -32,16 +36,16 @@ class md_design {
 
 	public function values() {
 		$values = $this->merge_defaults( $this->defaults(), array(
-			'colors' => md_value( 'colors' ),
+			'colors' => $this->saved( 'colors' ),
 			'header' => md_value( 'header' ),
-			'logo' => md_value( 'logo' ),
+			'logo' => array_merge( (array) md_value( 'logo' ), $this->source['logo'] ?? array() ),
 			'sidebar' => md_setting( 'sidebars' )
 		) );
 
 		// Resolve semantic color fallbacks and palette references.
 
 		$palette = $this->colors->active_palette();
-		$values['colors'] = $this->colors->resolve( $values['colors'], $palette, md_value( 'colors' ) );
+		$values['colors'] = $this->colors->resolve( $values['colors'], $palette, $this->saved( 'colors' ) );
 
 		if ( empty( $values['logo']['site_title']['color'] ) )
 			$values['logo']['site_title']['color'] = $values['colors']['header']['text_color'];
@@ -62,6 +66,28 @@ class md_design {
 		// Return final values
 
 		return $values;
+	}
+
+	/**
+	 * A design setting from the values set this was built with, else the site's.
+	 * Like md_value(), a missing or null key gives $default.
+	 *
+	 * @since 6.3
+	 */
+
+	private function saved( $keys, $default = null ) {
+		$keys = (array) $keys;
+
+		if ( isset( $this->source[$keys[0]] ) ) {
+			$value = $this->source;
+
+			foreach ( $keys as $key )
+				$value = is_array( $value ) && isset( $value[$key] ) ? $value[$key] : $default;
+		}
+		else
+			$value = md_value( $keys, $default );
+
+		return $value;
 	}
 
 	/**
@@ -97,13 +123,13 @@ class md_design {
 	public function defaults() {
 		$typography = $this->typography();
 		$line_height = $typography['body']['line_height']['desktop'];
-		$site_title = md_value( array( 'logo', 'site_title', 'font_size', 'desktop' ), $typography['h4']['font_size']['desktop'] );
+		$site_title = $this->saved( array( 'logo', 'site_title', 'font_size', 'desktop' ), $typography['h4']['font_size']['desktop'] );
 
 		// Layout Widths
 
 		$width = (array) md_value( array( 'settings', 'width' ) );
 		$post_width = ! empty( $width['content'] ) ? $width['content'] : round( 21 * $line_height );
-		$gutter = md_value( array( 'effects', 'box_style', 'remove' ) ) ? 0 : ( $line_height + round( $line_height / 2 ) ) * 2;
+		$gutter = $this->saved( array( 'effects', 'box_style', 'remove' ) ) ? 0 : ( $line_height + round( $line_height / 2 ) ) * 2;
 		$content_width = apply_filters( 'md_filter_css_content_width', $post_width + $gutter, $post_width, $line_height );
 
 		// Match theme.json wideSize to the frontend's percentage breakout.
@@ -155,7 +181,7 @@ class md_design {
 
 	private function typography() {
 		$g = 1.618;
-		$typography = (array) md_value( 'typography' );
+		$typography = (array) $this->saved( 'typography' );
 
 		// Font size / line height
 
@@ -409,7 +435,7 @@ class md_design {
 	 */
 
 	public function buttons() {
-		$saved = (array) md_value( 'effects' );
+		$saved = (array) $this->saved( 'effects' );
 		$types = md_button_types();
 		$form = $saved['form_button'] ?? '';
 
@@ -447,13 +473,13 @@ class md_design {
 	 */
 
 	public function effects() {
-		$saved = (array) md_value( 'effects' );
+		$saved = (array) $this->saved( 'effects' );
 		$radius = isset( $saved['border_radius'] ) && $saved['border_radius'] !== '' ? (int) $saved['border_radius'] . 'px' : '8px';
 		$border = isset( $saved['border_width'] ) && $saved['border_width'] !== '' ? (int) $saved['border_width'] . 'px' : '1px';
 		$underline = ! empty( $saved['field_style'] ) && $saved['field_style'] === 'underline';
 		$join = ! empty( $saved['field_join']['join'] );
 		$field_radius = isset( $saved['field_radius'] ) && $saved['field_radius'] !== '' ? (int) $saved['field_radius'] . 'px' : $radius;
-		$color = ! empty( $saved['shadow_color'] ) ? md_color_hex( $saved['shadow_color'] ) : '';
+		$color = ! empty( $saved['shadow_color'] ) ? $this->colors->hex( $saved['shadow_color'] ) : '';
 		$style = ! empty( $saved['shadow_style'] ) ? $saved['shadow_style'] : '';
 
 		// Soft shadows: offset, blur and strength for each size

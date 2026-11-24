@@ -92,6 +92,7 @@ final class marketers_delight {
 			require_once MD_DIR . 'api/license.php';
 			require_once MD_DIR . 'api/save/widgets.php';
 			require_once MD_DIR . 'api/save/settings-file.php';
+			require_once MD_DIR . 'api/styles.php';
 			require_once MD_DIR . 'admin/admin.php';
 		}
 
@@ -118,6 +119,7 @@ final class marketers_delight {
 		if ( ! is_admin() ) {
 			require_once MD_DIR . 'api/save/widgets.php';
 			require_once MD_DIR . 'api/save/settings-file.php';
+			require_once MD_DIR . 'api/styles.php';
 			require_once MD_DIR . 'api/dropins/manage.php';
 
 			foreach ( array( 'dashboard', 'icons', 'page-settings', 'typography', 'design', 'effects' ) as $file )

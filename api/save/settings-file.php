@@ -296,7 +296,7 @@ class md_settings_file {
 	 */
 
 	private function site_entries() {
-		$design = $this->design_groups();
+		$design = md_design_groups();
 		$entries = array();
 
 		foreach ( md_register( 'admin_pages' ) as $group => $page ) {
@@ -389,12 +389,44 @@ class md_settings_file {
 	 */
 
 	private function section_fields( $section, $group, $fields ) {
-		$design = $this->design_groups();
+		$design = md_design_groups();
 
 		if ( ! isset( $design[$group] ) || $design[$group] === true )
 			return $fields;
 
 		return $this->filter_fields( $fields, $design[$group], $section === 'design' );
+	}
+
+	/**
+	 * Design entries (a style file's) as group => values, trimmed to the
+	 * registered design fields. Entries outside site design are dropped.
+	 *
+	 * @since 6.3
+	 */
+
+	public function design_values( $entries ) {
+		$values = array();
+		$design = md_design_groups();
+		$site = md_scope::parse( 'site' );
+
+		foreach ( (array) $entries as $entry ) {
+			$group = is_array( $entry ) && isset( $entry['group'] ) && is_string( $entry['group'] ) ? $entry['group'] : '';
+
+			if ( ! isset( $design[$group], $entry['scope'], $entry['values'] ) || $entry['scope'] !== 'site' || ! is_array( $entry['values'] ) )
+				continue;
+
+			$target = $site->target( $group );
+
+			if ( is_wp_error( $target ) )
+				continue;
+
+			$limited = $this->limit( $entry['values'], $this->section_fields( 'design', $group, $target['fields'] ) );
+
+			if ( $limited )
+				$values[$group] = array_replace_recursive( $values[$group] ?? array(), $limited );
+		}
+
+		return $values;
 	}
 
 	/**
@@ -795,28 +827,6 @@ class md_settings_file {
 
 	private function option_fields( $args, $values ) {
 		return ! empty( $args['item_fields'] ) ? array_fill_keys( array_keys( $values ), $args['item_fields'] ) : array();
-	}
-
-	/**
-	 * The one list of what Design is: whole groups, and trees of keys
-	 * inside groups that mix design with site content.
-	 *
-	 * @since 6.2
-	 */
-
-	private function design_groups() {
-		$type = array_fill_keys( array( 'color', 'font_family', 'font_type', 'font_weight', 'font_size', 'line_height', 'letter_spacing', 'text_transform' ), true );
-
-		return array(
-			'colors' => true,
-			'typography' => true,
-			'effects' => true,
-			'logo' => array(
-				'logo_width' => true,
-				'site_title' => $type,
-				'site_tagline' => $type
-			)
-		);
 	}
 
 }

@@ -13,21 +13,38 @@ function md_color_palette() {
 }
 
 /**
+ * The one list of what Design is: whole groups, and trees of keys inside
+ * groups that mix design with site content. Styles own exactly these.
+ *
+ * @since 6.2 As md_settings_file::design_groups().
+ * @since 6.3 Public.
+ */
+
+function md_design_groups() {
+	$type = array_fill_keys( array( 'color', 'font_family', 'font_type', 'font_weight', 'font_size', 'line_height', 'letter_spacing', 'text_transform' ), true );
+
+	return array(
+		'colors' => true,
+		'typography' => true,
+		'effects' => true,
+		'logo' => array(
+			'logo_width' => true,
+			'site_title' => $type,
+			'site_tagline' => $type
+		)
+	);
+}
+
+/**
  * Return a usable color value. Resolves palette key references to their hex.
  *
  * @since 6.0
  */
 
 function md_color_hex( $value ) {
-	if ( empty( $value ) )
-		return '';
+	$colors = new md_design_colors;
 
-	if ( is_string( $value ) && $value[0] === '#' )
-		return $value;
-
-	$palette = md_color_palette();
-
-	return isset( $palette[$value] ) ? $palette[$value]['hex'] : $value;
+	return $colors->hex( $value );
 }
 
 /**

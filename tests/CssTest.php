@@ -18,10 +18,10 @@ class CssTest extends MD_TestCase {
 		return file_get_contents( dirname( __DIR__ ) . "/{$path}" );
 	}
 
-	private function render_variables() {
+	private function render_variables( $source = array() ) {
 		$file = dirname( __DIR__ ) . '/css/--vars.php';
-		$render = function() use ( $file ) {
-			$design = new md_design;
+		$render = function() use ( $file, $source ) {
+			$design = new md_design( $source );
 			$values = $design->values();
 			$colors = $values['colors'];
 			$typography = $values['typography'];
@@ -50,6 +50,22 @@ class CssTest extends MD_TestCase {
 		};
 
 		return $render->call( $this->css );
+	}
+
+	public function test_variables_print_from_a_source_of_design_values() {
+		md_test_set_settings( array( 'effects' => array( 'border_radius' => 4 ) ) );
+		$site = $this->render_variables();
+		$style = $this->render_variables( array( 'effects' => array( 'border_radius' => 0 ) ) );
+
+		$this->assertStringContainsString( '--md-border-radius: 4px;', $site );
+		$this->assertStringContainsString( '--md-border-radius: 0px;', $style );
+		$changed = array_values( array_diff( explode( "\n", $style ), explode( "\n", $site ) ) );
+
+		$this->assertSame( array(
+			"\t--md-border-radius: 0px;",
+			"\t--md-field-radius: 0px;",
+			"\t--wp--preset--border-radius--rounded: 0px;"
+		), $changed );
 	}
 
 	public function test_canonical_templates_include_registered_dropins_and_child_styles_last() {
