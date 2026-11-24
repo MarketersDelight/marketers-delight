@@ -42,6 +42,8 @@ class CssTest extends MD_TestCase {
 			$line_height = $typography['body']['line_height'];
 			$fonts = $design->fonts( $values );
 			$bold = $fonts['body']['bold'];
+			$spacers = $this->fluid_spacers( $spacers );
+			$sizes = $this->sizes( $typography );
 
 			ob_start();
 			include $file;
@@ -620,11 +622,11 @@ class CssTest extends MD_TestCase {
 
 		foreach ( array( 'huge', 'h1', 'h2', 'h3', 'h4', 'h5', 'h6' ) as $heading ) {
 			$this->assertStringContainsString(
-				'--md-' . $heading . ': <?php echo $this->fluid(',
+				'--md-' . $heading . ": <?php echo \$sizes['$heading']['font_size']; ?>",
 				$variables
 			);
 			$this->assertStringContainsString(
-				'--md-' . $heading . '-line-height: <?php echo $this->fluid(',
+				'--md-' . $heading . "-line-height: <?php echo \$sizes['$heading']['line_height']; ?>",
 				$variables
 			);
 		}
@@ -640,24 +642,24 @@ class CssTest extends MD_TestCase {
 
 		$this->assertStringNotContainsString( 'letter-spacing', $variables );
 		$this->assertStringNotContainsString( 'text-transform', $variables );
-		$this->assertStringContainsString( '$design->letters( $h1 )', $this->source( 'css/headings.php' ) );
-		$this->assertStringContainsString( "\$design->letters( \$typography['body'] )", $this->source( 'css/style.php' ) );
-		$this->assertStringContainsString( "\$design->letters( \$typography['header'] )", $this->source( 'css/header.php' ) );
-		$this->assertStringContainsString( "\$design->letters( \$logo['site_title'] )", $this->source( 'css/header.php' ) );
-		$this->assertStringContainsString( "\$design->letters( \$logo['site_tagline'] )", $this->source( 'css/header.php' ) );
-		$this->assertStringContainsString( '$design->letters( $typography[$key] )', $this->source( 'css/layout.php' ) );
+		$this->assertStringContainsString( "\$typography['heading']", $this->source( 'css/headings.php' ) );
+		$this->assertStringContainsString( "\$typography['body']", $this->source( 'css/style.php' ) );
+		$this->assertStringContainsString( "\$typography['header']", $this->source( 'css/header.php' ) );
+		$this->assertStringContainsString( "\$typography['site_title']", $this->source( 'css/header.php' ) );
+		$this->assertStringContainsString( "\$typography['tagline']", $this->source( 'css/header.php' ) );
+		$this->assertStringContainsString( "{\$typography[\$key]}", $this->source( 'css/layout.php' ) );
 	}
 
 	public function test_sidebar_and_footer_print_their_saved_font_family_and_weight() {
 		$layout = $this->source( 'css/layout.php' );
 
-		$this->assertStringContainsString( "font-family: {\$typography[\$key]['font_family']};", $layout );
-		$this->assertStringContainsString( "font-weight: {\$typography[\$key]['font_weight']};", $layout );
+		$this->assertStringContainsString( "{\$asides[\$key]['font_size']}", $layout );
+		$this->assertStringContainsString( "{\$typography[\$key]}", $layout );
 	}
 
 	public function test_dividers_replace_the_border_style_rules() {
 		foreach ( array( 'css/loop.php', 'css/title.php', 'css/header.php', 'css/layout.php' ) as $file ) {
-			$this->assertStringContainsString( "<?php if ( \$effects['dividers'] ) : ?>", $this->source( $file ) );
+			$this->assertStringContainsString( "<?php if ( \$effects['divider_width'] ) : ?>", $this->source( $file ) );
 			$this->assertStringNotContainsString( '.border-style', $this->source( $file ) );
 			$this->assertStringNotContainsString( 'is-border-style', $this->source( $file ) );
 		}
@@ -673,7 +675,7 @@ class CssTest extends MD_TestCase {
 		$this->assertStringContainsString( 'line-height: var(--md-line-height);', $classic );
 		$this->assertStringContainsString( '@media (min-width: 783px)', $classic );
 		$this->assertStringContainsString(
-			"--md-h2: <?php echo \$typography['h2']['font_size']['desktop']; ?>px;",
+			"--md-h2: <?php echo \$h2['font_size']['desktop']; ?>px;",
 			$classic
 		);
 		$this->assertStringNotContainsString( '--md-single-x:', $classic );

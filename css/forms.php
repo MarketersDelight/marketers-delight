@@ -96,8 +96,9 @@ select {
 .input-field { gap: 0; }
 
 <?php if ( $buttons['form'] ) : ?>
-/* FORM BUTTONS */
-input[type="submit"], .button.submit, .wp-block-search__button {<?php echo $design->button_vars( $buttons['form'] ); ?> }
+input[type="submit"], .button.submit, .wp-block-search__button {
+	<?php echo $buttons['form']; ?>
+}
 <?php endif; ?>
 
 /* JOIN */

@@ -32,10 +32,11 @@ echo implode( ', ', $headings ) . " {\n".
 	 "\tcolor: var(--md-headlines);\n".
      "\tfont-family: $h1_font_family;\n".
      "\tfont-weight: $h1_font_weight;\n".
-     $design->letters( $h1 ).
+     $typography['heading'].
 "}\n";
 
 foreach ( $headings as $attribute => $selector ) {
+
 	$combined = "$selector, {$heading_sizes[$attribute]}";
 
 	echo "$combined {\n".
@@ -60,6 +61,7 @@ foreach ( $headings as $attribute => $selector ) {
 
 	if ( $overrides )
 		echo "$selector {\n$overrides}\n";
+
 }
 
 foreach ( array_keys( $headings ) as $attribute ) {
@@ -75,7 +77,7 @@ echo
 	".has-intro-font-size { font-size: var(--md-font-size-intro); line-height: var(--md-h6-line-height); }\n".
 	".has-body-font-family { font-family: var(--wp--preset--font-family--body); }\n";
 
-if ( ! empty( $typography['h1']['font_family'] ) )
+if ( ! empty( $h1['font_family'] ) )
 	echo ".has-heading-font-family { font-family: var(--wp--preset--font-family--heading); }\n";
 ?>
 

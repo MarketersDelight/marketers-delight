@@ -26,6 +26,45 @@ if ( ! function_exists( 'add_option' ) ) {
 	}
 }
 
+if ( ! defined( 'MD_URL' ) )
+	define( 'MD_URL', 'https://example.test/wp-content/themes/marketers-delight/' );
+
+if ( ! function_exists( 'has_filter' ) ) {
+	function has_filter( $tag, $callback = false ) {
+		return false;
+	}
+}
+
+if ( ! function_exists( 'add_query_arg' ) ) {
+	function add_query_arg( $key, $value, $url ) {
+		return $url . ( strpos( $url, '?' ) === false ? '?' : '&' ) . $key . '=' . $value;
+	}
+}
+
+if ( ! function_exists( 'content_url' ) ) {
+	function content_url( $path = '' ) {
+		return 'https://example.test/wp-content' . ( $path ? '/' . $path : '' );
+	}
+}
+
+if ( ! function_exists( 'wp_make_link_relative' ) ) {
+	function wp_make_link_relative( $link ) {
+		return preg_replace( '|^(https?:)?//[^/]+(/?.*)|i', '$2', $link );
+	}
+}
+
+if ( ! function_exists( 'get_stylesheet_directory_uri' ) ) {
+	function get_stylesheet_directory_uri() {
+		return 'https://example.test/wp-content/themes/marketers-delight';
+	}
+}
+
+if ( ! function_exists( 'esc_url' ) ) {
+	function esc_url( $url ) {
+		return $url;
+	}
+}
+
 if ( ! function_exists( 'md_setting_part' ) ) {
 	function md_setting_part( $keys ) {
 		$stored = get_option( 'marketers_delight', array() );
@@ -89,8 +128,10 @@ class StylesTest extends MD_TestCase {
 	}
 
 	protected function tearDown(): void {
-		foreach ( glob( $this->dir . '/*/style.json' ) as $file )
+		foreach ( glob( $this->dir . '/*/*' ) as $file )
 			unlink( $file );
+
+		unset( $_GET['md_style'] );
 
 		foreach ( glob( $this->dir . '/*' ) as $folder )
 			rmdir( $folder );
@@ -329,5 +370,112 @@ class StylesTest extends MD_TestCase {
 
 		$this->assertFalse( get_option( 'marketers_delight_styles' ) );
 		$this->assertSame( array( 'logo' => array( 'logo' => 12 ), 'styles' => array( 'active' => 'broadsheet' ) ), get_option( 'marketers_delight' ) );
+	}
+
+	public function test_a_layer_is_the_changed_variables_and_the_styles_css_under_its_scope() {
+		$this->style( 'square' );
+		file_put_contents( "{$this->dir}/square/css.php", '<?php echo $scope; ?> .post-title { border-bottom: 3px double; }' );
+		md_test_set_settings( array( 'effects' => array( 'border_radius' => 4 ) ) );
+
+		$css = new md_css;
+		$layer = $css->layer( 'square' );
+
+		$this->assertStringStartsWith( '[data-md-style="square"] {', $layer );
+		$this->assertStringContainsString( '--md-border-radius: 0px;', $layer );
+		$this->assertStringNotContainsString( '--md-font-size:', $layer );
+		$this->assertStringContainsString( '[data-md-style="square"] .post-title { border-bottom: 3px double; }', $layer );
+	}
+
+	public function test_the_active_styles_css_prints_in_style_css_under_root() {
+		$this->style( 'square' );
+		file_put_contents( "{$this->dir}/square/css.php", '<?php echo $scope; ?> .post-title { border-bottom: 3px double; }' );
+		md_test_set_settings( array() );
+		( new md_styles )->activate( 'square' );
+
+		$css = new md_css;
+		$style_css = new ReflectionMethod( 'md_css', 'style_css' );
+
+		$this->assertArrayHasKey( 'styles', $css->files['style']['templates'] );
+		ob_start();
+		$style_css->invoke( $css, ':root' );
+		$this->assertSame( ":root .post-title { border-bottom: 3px double; }\n\n", ob_get_clean() );
+	}
+
+	public function test_default_adds_nothing_to_style_css() {
+		md_test_set_settings( array() );
+		$css = new md_css;
+
+		$this->assertArrayNotHasKey( 'styles', $css->files['style']['templates'] );
+	}
+
+	public function test_font_faces_load_from_the_styles_folder() {
+		$this->style( 'square', array( 'fonts' => array(
+			array( 'fontFamily' => 'Newsreader', 'fontWeight' => '400 700', 'src' => 'fonts/newsreader.woff2' ),
+			array( 'fontFamily' => 'Sneaky', 'src' => '../../evil.woff2' )
+		) ) );
+
+		$css = ( new md_styles )->font_faces( 'square' );
+
+		$this->assertStringContainsString( 'font-family: "Newsreader";', $css );
+		$this->assertStringContainsString( 'font-weight: 400 700;', $css );
+		$this->assertStringContainsString( 'url("https://example.test/wp-content/md-styles/square/fonts/newsreader.woff2")', $css );
+		$this->assertStringNotContainsString( 'Sneaky', $css );
+		$this->assertSame( '', ( new md_styles )->font_faces( 'default' ) );
+	}
+
+	public function test_preview_is_only_for_people_who_can_change_the_design() {
+		$this->style( 'square' );
+		md_test_set_settings( array() );
+		$styles = new md_styles;
+		$_GET['md_style'] = 'square';
+
+		$GLOBALS['__test_capabilities']['edit_theme_options'] = false;
+		$this->assertSame( '', $styles->preview() );
+
+		$GLOBALS['__test_capabilities']['edit_theme_options'] = true;
+		$this->assertSame( 'square', $styles->preview() );
+
+		$_GET['md_style'] = 'nope';
+		$this->assertSame( '', $styles->preview() );
+		$_GET['md_style'] = 'default';
+		$this->assertSame( '', $styles->preview() );
+	}
+
+	public function test_one_printed_style_keeps_literal_values() {
+		$design = new md_design;
+
+		$this->assertSame( '-1px', $design->css( 'heading-letter-spacing', '-1px' ) );
+		$this->assertSame( '', $design->css( 'heading-text-transform', '' ) );
+		$this->assertSame( array(), $design->variables() );
+	}
+
+	public function test_values_any_printed_style_sets_become_variables() {
+		$design = new md_design;
+		$design->set_variables( array( 'heading-text-transform' => 'inherit', 'divider-width' => '0px' ) );
+
+		$this->assertSame( 'var(--md-heading-text-transform)', $design->css( 'heading-text-transform', '' ) );
+		$this->assertSame( 'var(--md-divider-width)', $design->css( 'divider-width', '', '0px' ) );
+		$this->assertSame( 'Georgia', $design->css( 'heading-font-family', 'Georgia' ) );
+		$this->assertSame( "\tletter-spacing: -1px;\n\ttext-transform: var(--md-heading-text-transform);\n", $design->letters( array( 'letter_spacing' => -1 ), 'heading' ) );
+	}
+
+	public function test_two_printed_styles_print_their_values_as_variables() {
+		$this->style( 'square', array( 'sections' => array( 'design' => array(
+			array( 'scope' => 'site', 'group' => 'effects', 'values' => array( 'border_radius' => 0, 'button_case' => 'uppercase' ) )
+		) ) ) );
+		md_test_set_settings( array() );
+
+		$active = new md_css( null, array( 'square' ) );
+		$render = new ReflectionMethod( 'md_css', 'render' );
+		$css = $render->invoke( $active, 'style' );
+
+		$this->assertStringContainsString( '--md-button-text-transform: inherit;', $css );
+		$this->assertStringContainsString( 'text-transform: var(--md-button-text-transform);', $css );
+		$this->assertStringNotContainsString( '--md-heading-text-transform', $css );
+
+		$layer = ( new md_css )->layer( 'square' );
+
+		$this->assertStringContainsString( '--md-button-text-transform: uppercase;', $layer );
+		$this->assertStringContainsString( '--md-border-radius: 0px;', $layer );
 	}
 }

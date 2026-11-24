@@ -9,10 +9,10 @@
 .editor-styles-wrapper {
 	background-color: var(--md-content-main-background);
 	color: var(--md-text);
-	font-family: <?php echo $typography['body']['font_family']; ?>;
+	font-family: <?php echo $font_family; ?>;
 	font-size: var(--md-font-size);
 	line-height: var(--md-line-height);
-	<?php echo $design->letters( $typography['body'] ); ?>
+	<?php echo $typography['body']; ?>
 }
 
 .is-box-style .editor-styles-wrapper {

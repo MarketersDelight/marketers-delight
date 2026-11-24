@@ -1,29 +1,29 @@
 <style type="text/css">
 
 :root {
-	--md-font-size: <?php echo $this->fluid( $font_size['desktop'], $font_size['mobile'] ); ?>;
-	--md-font-size-small: <?php echo $this->fluid( md_text_scale( $font_size['desktop'] ), md_text_scale( $font_size['mobile'] ) ); ?>;
-	--md-font-size-tiny: <?php echo $this->fluid( md_text_scale( $font_size['desktop'], 2 ), md_text_scale( $font_size['mobile'], 2 ) ); ?>;
-	--md-font-size-intro: <?php echo $this->fluid( round( $font_size['desktop'] * 1.2 ), round( $font_size['mobile'] * 1.2 ) ); ?>;
-	--md-line-height: <?php echo $this->fluid( $line_height['desktop'], $line_height['mobile'] ); ?>;
-	--md-line-height-small: <?php echo $this->fluid( md_text_scale( $line_height['desktop'] ), md_text_scale( $line_height['mobile'] ) ); ?>;
-	--md-line-height-tiny: <?php echo $this->fluid( md_text_scale( $line_height['desktop'], 2 ), md_text_scale( $line_height['mobile'], 2 ) ); ?>;
+	--md-font-size: <?php echo $sizes['body']['font_size']; ?>;
+	--md-font-size-small: <?php echo $sizes['small']['font_size']; ?>;
+	--md-font-size-tiny: <?php echo $sizes['tiny']['font_size']; ?>;
+	--md-font-size-intro: <?php echo $sizes['intro']['font_size']; ?>;
+	--md-line-height: <?php echo $sizes['body']['line_height']; ?>;
+	--md-line-height-small: <?php echo $sizes['small']['line_height']; ?>;
+	--md-line-height-tiny: <?php echo $sizes['tiny']['line_height']; ?>;
 	--md-bold: <?php echo $bold; ?>;
 
-	--md-huge: <?php echo $this->fluid( $typography['huge']['font_size']['desktop'], $typography['huge']['font_size']['mobile'] ); ?>;
-	--md-huge-line-height: <?php echo $this->fluid( $typography['huge']['line_height']['desktop'], $typography['huge']['line_height']['mobile'] ); ?>;
-	--md-h1: <?php echo $this->fluid( $typography['h1']['font_size']['desktop'], $typography['h1']['font_size']['mobile'] ); ?>;
-	--md-h1-line-height: <?php echo $this->fluid( $typography['h1']['line_height']['desktop'], $typography['h1']['line_height']['mobile'] ); ?>;
-	--md-h2: <?php echo $this->fluid( $typography['h2']['font_size']['desktop'], $typography['h2']['font_size']['mobile'] ); ?>;
-	--md-h2-line-height: <?php echo $this->fluid( $typography['h2']['line_height']['desktop'], $typography['h2']['line_height']['mobile'] ); ?>;
-	--md-h3: <?php echo $this->fluid( $typography['h3']['font_size']['desktop'], $typography['h3']['font_size']['mobile'] ); ?>;
-	--md-h3-line-height: <?php echo $this->fluid( $typography['h3']['line_height']['desktop'], $typography['h3']['line_height']['mobile'] ); ?>;
-	--md-h4: <?php echo $this->fluid( $typography['h4']['font_size']['desktop'], $typography['h4']['font_size']['mobile'] ); ?>;
-	--md-h4-line-height: <?php echo $this->fluid( $typography['h4']['line_height']['desktop'], $typography['h4']['line_height']['mobile'] ); ?>;
-	--md-h5: <?php echo $this->fluid( $typography['h5']['font_size']['desktop'], $typography['h5']['font_size']['mobile'] ); ?>;
-	--md-h5-line-height: <?php echo $this->fluid( $typography['h5']['line_height']['desktop'], $typography['h5']['line_height']['mobile'] ); ?>;
-	--md-h6: <?php echo $this->fluid( $typography['h6']['font_size']['desktop'], $typography['h6']['font_size']['mobile'] ); ?>;
-	--md-h6-line-height: <?php echo $this->fluid( $typography['h6']['line_height']['desktop'], $typography['h6']['line_height']['mobile'] ); ?>;
+	--md-huge: <?php echo $sizes['huge']['font_size']; ?>;
+	--md-huge-line-height: <?php echo $sizes['huge']['line_height']; ?>;
+	--md-h1: <?php echo $sizes['h1']['font_size']; ?>;
+	--md-h1-line-height: <?php echo $sizes['h1']['line_height']; ?>;
+	--md-h2: <?php echo $sizes['h2']['font_size']; ?>;
+	--md-h2-line-height: <?php echo $sizes['h2']['line_height']; ?>;
+	--md-h3: <?php echo $sizes['h3']['font_size']; ?>;
+	--md-h3-line-height: <?php echo $sizes['h3']['line_height']; ?>;
+	--md-h4: <?php echo $sizes['h4']['font_size']; ?>;
+	--md-h4-line-height: <?php echo $sizes['h4']['line_height']; ?>;
+	--md-h5: <?php echo $sizes['h5']['font_size']; ?>;
+	--md-h5-line-height: <?php echo $sizes['h5']['line_height']; ?>;
+	--md-h6: <?php echo $sizes['h6']['font_size']; ?>;
+	--md-h6-line-height: <?php echo $sizes['h6']['line_height']; ?>;
 
 	--md-small: <?php echo $spacers['small']['desktop']; ?>px;
 	--md-third: <?php echo $spacers['third']['desktop']; ?>px;
@@ -34,11 +34,11 @@
 	--md-triple: <?php echo $spacers['triple']['desktop']; ?>px;
 	--md-quad: <?php echo $spacers['quad']['desktop']; ?>px;
 
-	--md-single-x: <?php echo $this->fluid( $spacers['single']['desktop'], $spacers['half']['desktop'], 600 ); ?>;
-	--md-mid-x: <?php echo $this->fluid( $spacers['mid']['desktop'], $spacers['half']['desktop'], 600 ); ?>;
-	--md-double-x: <?php echo $this->fluid( $spacers['double']['desktop'], $spacers['half']['desktop'], 600 ); ?>;
-	--md-triple-x: <?php echo $this->fluid( $spacers['triple']['desktop'], $spacers['half']['desktop'], 600 ); ?>;
-	--md-quad-x: <?php echo $this->fluid( $spacers['quad']['desktop'], $spacers['half']['desktop'], 600 ); ?>;
+	--md-single-x: <?php echo $spacers['single']['fluid']; ?>;
+	--md-mid-x: <?php echo $spacers['mid']['fluid']; ?>;
+	--md-double-x: <?php echo $spacers['double']['fluid']; ?>;
+	--md-triple-x: <?php echo $spacers['triple']['fluid']; ?>;
+	--md-quad-x: <?php echo $spacers['quad']['fluid']; ?>;
 
 	--md-width-site: <?php echo $site_width; ?>px;
 	--md-width-content: <?php echo $content_width; ?>px;
@@ -161,9 +161,13 @@
 	--md-footer-links: <?php echo $colors['footer']['link_color']; ?>;
 	--md-footer-title: <?php echo $colors['footer']['title_color']; ?>;
 	--md-footer-title-links: <?php echo $colors['footer']['title_link_color']; ?>;
+
+	<?php foreach ( $design->variables() as $name => $value )
+		echo "\t--md-$name: $value;\n"; ?>
 }
 
 /* Portable fallbacks for presets registered in theme.json. */
+
 :where(:root) {
 	--wp--preset--spacing--small: <?php echo $spacers['small']['desktop']; ?>px;
 	--wp--preset--spacing--third: <?php echo $spacers['third']['desktop']; ?>px;
@@ -178,15 +182,14 @@
 	--wp--preset--font-size--small: var(--md-font-size-small);
 	--wp--preset--font-size--normal: var(--md-font-size);
 	--wp--preset--font-size--intro: var(--md-font-size-intro);
-<?php foreach ( array( 1, 2, 3, 4, 5, 6 ) as $level ) : ?>
+	<?php foreach ( array( 1, 2, 3, 4, 5, 6 ) as $level ) : ?>
 	--wp--preset--font-size--h-<?php echo $level; ?>: var(--md-h<?php echo $level; ?>);
-<?php endforeach; ?>
+	<?php endforeach; ?>
 	--wp--preset--font-size--huge: var(--md-huge);
-
-	--wp--preset--font-family--body: <?php echo $typography['body']['font_family']; ?>;
-<?php if ( ! empty( $typography['h1']['font_family'] ) ) : ?>
-	--wp--preset--font-family--heading: <?php echo $typography['h1']['font_family']; ?>;
-<?php endif; ?>
+	--wp--preset--font-family--body: <?php echo $values['typography']['body']['font_family']; ?>;
+	<?php if ( ! empty( $h1['font_family'] ) ) : ?>
+	--wp--preset--font-family--heading: <?php echo $h1['font_family']; ?>;
+	<?php endif; ?>
 
 	--wp--preset--border-radius--rounded: <?php echo $effects['border_radius']; ?>;
 	--wp--preset--shadow--small: <?php echo $effects['box_shadow']['small']; ?>;

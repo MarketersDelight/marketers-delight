@@ -19,10 +19,10 @@ include md_css( 'helpers', true );
 .mce-content-body {
 	background-color: var(--md-content-main-background);
 	color: var(--md-text);
-	font-family: <?php echo $typography['body']['font_family']; ?>;
+	font-family: <?php echo $font_family; ?>;
 	font-size: var(--md-font-size);
 	line-height: var(--md-line-height);
-	<?php echo $design->letters( $typography['body'] ); ?>
+	<?php echo $typography['body']; ?>
 	margin-inline: auto;
 	max-width: <?php echo $post_width; ?>px;
 }
@@ -41,22 +41,22 @@ include md_css( 'helpers', true );
 
 @media (min-width: 783px) {
 	.mce-content-body {
-		--md-font-size: <?php echo $typography['body']['font_size']['desktop']; ?>px;
-		--md-line-height: <?php echo $typography['body']['line_height']['desktop']; ?>px;
-		--md-huge: <?php echo $typography['huge']['font_size']['desktop']; ?>px;
-		--md-huge-line-height: <?php echo $typography['huge']['line_height']['desktop']; ?>px;
-		--md-h1: <?php echo $typography['h1']['font_size']['desktop']; ?>px;
-		--md-h1-line-height: <?php echo $typography['h1']['line_height']['desktop']; ?>px;
-		--md-h2: <?php echo $typography['h2']['font_size']['desktop']; ?>px;
-		--md-h2-line-height: <?php echo $typography['h2']['line_height']['desktop']; ?>px;
-		--md-h3: <?php echo $typography['h3']['font_size']['desktop']; ?>px;
-		--md-h3-line-height: <?php echo $typography['h3']['line_height']['desktop']; ?>px;
-		--md-h4: <?php echo $typography['h4']['font_size']['desktop']; ?>px;
-		--md-h4-line-height: <?php echo $typography['h4']['line_height']['desktop']; ?>px;
-		--md-h5: <?php echo $typography['h5']['font_size']['desktop']; ?>px;
-		--md-h5-line-height: <?php echo $typography['h5']['line_height']['desktop']; ?>px;
-		--md-h6: <?php echo $typography['h6']['font_size']['desktop']; ?>px;
-		--md-h6-line-height: <?php echo $typography['h6']['line_height']['desktop']; ?>px;
+		--md-font-size: <?php echo $font_size['desktop']; ?>px;
+		--md-line-height: <?php echo $line_height['desktop']; ?>px;
+		--md-huge: <?php echo $values['typography']['huge']['font_size']['desktop']; ?>px;
+		--md-huge-line-height: <?php echo $values['typography']['huge']['line_height']['desktop']; ?>px;
+		--md-h1: <?php echo $h1['font_size']['desktop']; ?>px;
+		--md-h1-line-height: <?php echo $h1['line_height']['desktop']; ?>px;
+		--md-h2: <?php echo $h2['font_size']['desktop']; ?>px;
+		--md-h2-line-height: <?php echo $h2['line_height']['desktop']; ?>px;
+		--md-h3: <?php echo $h3['font_size']['desktop']; ?>px;
+		--md-h3-line-height: <?php echo $h3['line_height']['desktop']; ?>px;
+		--md-h4: <?php echo $h4['font_size']['desktop']; ?>px;
+		--md-h4-line-height: <?php echo $h4['line_height']['desktop']; ?>px;
+		--md-h5: <?php echo $h5['font_size']['desktop']; ?>px;
+		--md-h5-line-height: <?php echo $h5['line_height']['desktop']; ?>px;
+		--md-h6: <?php echo $h6['font_size']['desktop']; ?>px;
+		--md-h6-line-height: <?php echo $h6['line_height']['desktop']; ?>px;
 	}
 }
 

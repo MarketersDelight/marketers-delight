@@ -7,12 +7,12 @@
 .post-title:empty { display: none; }
 
 .page-title, .header-cover .main > .post-title { margin-block-end: var(--md-single); }
-<?php if ( $effects['dividers'] ) : ?>
+<?php if ( $effects['divider_width'] ) : ?>
 
 .page-title:not(.cover),
 .section-title:not(.cover) {
-	border-block-end: var(--md-border-width) solid var(--md-border);
-	padding-block-end: var(--md-mid);
+	border-block-end: <?php echo $effects['divider_width']; ?> solid var(--md-border);
+	padding-block-end: <?php echo $effects['divider_space']; ?>;
 }
 <?php endif; ?>
 

@@ -85,7 +85,7 @@ class ButtonsTest extends MD_TestCase {
 		$this->assertSame( 'none', $buttons['shadow'] );
 		$this->assertSame( '700', $buttons['font_weight'] );
 		$this->assertSame( '', $buttons['text_transform'] );
-		$this->assertSame( 'outline', $buttons['form'] );
+		$this->assertSame( ' --md-button-bg: transparent; --md-button-text: var(--md-action-primary); --md-button-border: 3px solid currentColor;', $buttons['form'] );
 	}
 
 	public function test_variant_css_is_variables_only() {

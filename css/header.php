@@ -7,23 +7,11 @@
 .header {
 	background-color: var(--md-header-background);
 	color: var(--md-header-text);
-	<?php if ( ! empty( $typography['header']['font_family'] ) ) : ?>
-	font-family: <?php echo $typography['header']['font_family']; ?>;
-	<?php endif; ?>
-	<?php if ( ! empty( $typography['header']['font_size']['desktop'] ) ) : ?>
-	font-size: <?php echo $typography['header']['font_size']['desktop']; ?>px;
-	<?php endif; ?>
-	<?php if ( ! empty( $typography['header']['font_weight'] ) ) : ?>
-	font-weight: <?php echo $typography['header']['font_weight']; ?>;
-	<?php endif; ?>
-	<?php if ( ! empty( $typography['header']['line_height'] ) ) : ?>
-	line-height: <?php echo $typography['header']['line_height']['desktop']; ?>px;
-	<?php endif; ?>
-	<?php echo $design->letters( $typography['header'] ); ?>
+	<?php echo $typography['header']; ?>
 }
-<?php if ( $effects['dividers'] ) : ?>
 
-.header:not(.cover) { border-block-end: var(--md-border-width) solid var(--md-header-border); }
+<?php if ( $effects['divider_width'] ) : ?>
+.header:not(.cover) { border-block-end: <?php echo $effects['divider_width']; ?> solid var(--md-header-border); }
 <?php endif; ?>
 
 .header.sticky {
@@ -97,7 +85,12 @@
 
 /* SITE TITLE + TAGLINE */
 
-<?php echo ! empty( $logo['logo_width']['desktop'] ) ? '.logo { flex: 1 0 ' . $logo['logo_width']['desktop'] . 'px; max-width: ' . $logo['logo_width']['desktop'] . 'px; }' : ''; ?>
+<?php if ( $logo_width ) : ?>
+.logo {
+	flex: 1 0 <?php echo $logo_width; ?>;
+	max-width: <?php echo $logo_width; ?>;
+}
+<?php endif; ?>
 
 .logo a { display: block; }
 
@@ -127,34 +120,14 @@
 <?php endif; ?>
 
 .site-name {
-	<?php if ( ! empty( $logo['site_title']['font_family'] ) ) : ?>
-	font-family: <?php echo $logo['site_title']['font_family']; ?>;
-	<?php endif; ?>
-	font-size: <?php echo $logo['site_title']['font_size']['desktop']; ?>px;
-	<?php if ( ! empty( $logo['site_title']['font_weight'] ) ) : ?>
-	font-weight: <?php echo $logo['site_title']['font_weight']; ?>;
-	<?php endif; ?>
-	line-height: <?php echo $logo['site_title']['line_height']['desktop']; ?>px;
-	<?php echo $design->letters( $logo['site_title'] ); ?>
+	<?php echo $typography['site_title']; ?>
 }
 
 .site-name, .site-name a, .site-name a:hover { color: var(--md-site-title); }
 
 .tagline {
 	color: var(--md-site-tagline);
-	<?php if ( ! empty( $logo['site_tagline']['font_family'] ) ) : ?>
-	font-family: <?php echo $logo['site_tagline']['font_family']; ?>;
-	<?php endif; ?>
-	<?php if ( ! empty( $logo['site_tagline']['font_size']['desktop'] ) ) : ?>
-	font-size: <?php echo $logo['site_tagline']['font_size']['desktop']; ?>px;
-	<?php endif; ?>
-	<?php if ( ! empty( $logo['site_tagline']['font_weight'] ) ) : ?>
-	font-weight: <?php echo $logo['site_tagline']['font_weight']; ?>;
-	<?php endif; ?>
-	<?php if ( ! empty( $logo['site_tagline']['line_height']['desktop'] ) ) : ?>
-	line-height: <?php echo $logo['site_tagline']['line_height']['desktop']; ?>px;
-	<?php endif; ?>
-	<?php echo $design->letters( $logo['site_tagline'] ); ?>
+	<?php echo $typography['tagline']; ?>
 }
 
 .tagline a { color: var(--md-site-tagline); }
@@ -231,5 +204,7 @@
 @media (max-width: 600px) {
 	<?php echo md_setting( array( 'header', 'display', 'hide_title_mobile' ) ) ? '.site-name span { display: none; }' : ''; ?>
 	<?php echo md_setting( array( 'header', 'display', 'hide_tagline_mobile' ) ) ? '.tagline { display: none; }' : ''; ?>
-	<?php echo ! empty( $logo['logo_width']['mobile'] ) ? '.logo { flex-basis: ' . $logo['logo_width']['mobile'] . 'px; max-width: ' . $logo['logo_width']['mobile'] . 'px; }' : ''; ?>
+	<?php if ( $logo_width_mobile ) : ?>
+	.logo { flex-basis: <?php echo $logo_width_mobile; ?>; max-width: <?php echo $logo_width_mobile; ?>; }
+	<?php endif; ?>
 }

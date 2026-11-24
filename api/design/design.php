@@ -9,9 +9,10 @@
 class md_design {
 
 	public $font_family = 'system-ui, avenir next, avenir, segoe ui, helvetica neue, helvetica, Cantarell, Ubuntu, roboto, noto, arial, sans-serif';
-
 	private $colors;
 	private $source;
+	private $values = array();
+	private $variables = null;
 
 	/**
 	 * Build from the active style (the site's design settings for Default), or from
@@ -85,8 +86,7 @@ class md_design {
 			foreach ( $keys as $key )
 				$value = is_array( $value ) && isset( $value[$key] ) ? $value[$key] : $default;
 		}
-		else
-			$value = md_value( $keys, $default );
+		else $value = md_value( $keys, $default );
 
 		return $value;
 	}
@@ -122,7 +122,7 @@ class md_design {
 	 */
 
 	public function defaults() {
-		$typography = $this->typography();
+		$typography = $this->typography_defaults();
 		$line_height = $typography['body']['line_height']['desktop'];
 		$site_title = $this->saved( array( 'logo', 'site_title', 'font_size', 'desktop' ), $typography['h4']['font_size']['desktop'] );
 
@@ -142,7 +142,6 @@ class md_design {
 		$panel_width = ! empty( $width['panel'] ) ? $width['panel'] : round( 10 * $line_height );
 		$site_width = ! empty( $width['site'] ) ? $width['site'] : round( $content_width + $sidebar_width + $spacers['single'] );
 		$site_width_wide = $content_width + $sidebar_width + $panel_width + ( $line_height * 2 );
-
 		$widths = array(
 			'site' => $site_width,
 			'site_wide' => $site_width_wide,
@@ -180,7 +179,7 @@ class md_design {
 	 * @since 6.0
 	 */
 
-	private function typography() {
+	private function typography_defaults() {
 		$g = 1.618;
 		$typography = (array) $this->saved( 'typography' );
 
@@ -356,18 +355,20 @@ class md_design {
 			$spacing = $this->letter_spacing( $font );
 			$case = $this->text_transform( $font );
 			$override = array();
+			$differs = array(
+				'font_family' => ! empty( $font['font_family'] ) && $font['font_family'] !== $heading_font_family ? $font['font_family'] : '',
+				'font_weight' => ! empty( $font['font_weight'] ) && $font['font_weight'] !== $heading_font_weight ? $font['font_weight'] : '',
+				'letter_spacing' => $spacing !== '' && $spacing !== $fonts['heading']['letter_spacing'] ? $spacing : '',
+				'text_transform' => $case !== '' && $case !== $fonts['heading']['text_transform'] ? $case : ''
+			);
 
-			if ( ! empty( $font['font_family'] ) && $font['font_family'] !== $heading_font_family )
-				$override['font_family'] = $font['font_family'];
+			foreach ( $differs as $key => $value ) {
+				$property = str_replace( '_', '-', $key );
+				$value = $this->css( "$type-$property", $value, "var(--md-heading-$property)" );
 
-			if ( ! empty( $font['font_weight'] ) && $font['font_weight'] !== $heading_font_weight )
-				$override['font_weight'] = $font['font_weight'];
-
-			if ( $spacing !== '' && $spacing !== $fonts['heading']['letter_spacing'] )
-				$override['letter_spacing'] = $spacing;
-
-			if ( $case !== '' && $case !== $fonts['heading']['text_transform'] )
-				$override['text_transform'] = $case;
+				if ( $value !== '' )
+					$override[$key] = $value;
+			}
 
 			if ( ! empty( $override ) )
 				$fonts['heading_overrides'][$type] = $override;
@@ -414,10 +415,11 @@ class md_design {
 	 * @since 6.2.2
 	 */
 
-	public function letters( $font ) {
+	public function letters( $font, $name = '' ) {
+		$prefix = $name ? "$name-" : '';
 		$css = '';
-		$spacing = $this->letter_spacing( $font );
-		$case = $this->text_transform( $font );
+		$spacing = $this->css( "{$prefix}letter-spacing", $this->letter_spacing( $font ) );
+		$case = $this->css( "{$prefix}text-transform", $this->text_transform( $font ) );
 
 		if ( $spacing !== '' )
 			$css .= "\tletter-spacing: $spacing;\n";
@@ -426,6 +428,55 @@ class md_design {
 			$css .= "\ttext-transform: $case;\n";
 
 		return $css;
+	}
+
+	/**
+	 * A design value for a template: as given when one style prints, or
+	 * var(--md-$name) when several do and one of them sets it.
+	 *
+	 * @since 6.3
+	 */
+
+	public function css( $name, $value, $unset = 'inherit' ) {
+		$value = (string) $value;
+		$css = $value;
+		$this->values[$name] = array( $value, $unset );
+
+		if ( isset( $this->variables[$name] ) )
+			$css = "var(--md-$name)";
+
+		return $css;
+	}
+
+	/**
+	 * The values templates asked css() for: name => array( value, unset ).
+	 *
+	 * @since 6.3
+	 */
+
+	public function css_values() {
+		return $this->values;
+	}
+
+	/**
+	 * Print these design values as variables (name => value), because more than
+	 * one style is printed.
+	 *
+	 * @since 6.3
+	 */
+
+	public function set_variables( $variables ) {
+		$this->variables = (array) $variables;
+	}
+
+	/**
+	 * The variables css() hands out, name => value, for css/--vars.php.
+	 *
+	 * @since 6.3
+	 */
+
+	public function variables() {
+		return (array) $this->variables;
 	}
 
 	/**
@@ -439,14 +490,58 @@ class md_design {
 		$saved = (array) $this->saved( 'effects' );
 		$types = md_button_types();
 		$form = $saved['form_button'] ?? '';
+		$weight = ! empty( $saved['button_weight'] ) ? $saved['button_weight'] : '';
+		$case = isset( $saved['button_case'] ) && in_array( $saved['button_case'], array( 'uppercase', 'lowercase', 'capitalize' ), true ) ? $saved['button_case'] : '';
+		$form_vars = array( 'bg' => '', 'text' => '', 'border' => '', 'shadow' => '' );
 
-		return array(
+		if ( isset( $types[$form] ) )
+			$form_vars = array_merge( $form_vars, $types[$form]['vars'] );
+
+		$buttons = array(
 			'radius' => isset( $saved['button_radius'] ) && is_numeric( $saved['button_radius'] ) ? (int) $saved['button_radius'] . 'px' : 'var(--md-border-radius)',
 			'shadow' => ! empty( $saved['button_shadow']['remove'] ) ? 'none' : 'var(--md-box-shadow-small)',
-			'font_weight' => ! empty( $saved['button_weight'] ) ? $saved['button_weight'] : '',
-			'text_transform' => isset( $saved['button_case'] ) && in_array( $saved['button_case'], array( 'uppercase', 'lowercase', 'capitalize' ), true ) ? $saved['button_case'] : '',
-			'form' => isset( $types[$form] ) ? $form : ''
+			'font_weight' => $this->css( 'button-font-weight', $weight ),
+			'text_transform' => $this->css( 'button-text-transform', $case ),
+			'form' => ''
 		);
+
+		foreach ( $form_vars as $var => $value ) {
+			$value = $this->css( "form-button-$var", $value, "var(--md-button-$var)" );
+
+			if ( $value !== '' )
+				$buttons['form'] .= " --md-button-$var: $value;";
+		}
+
+		return $buttons;
+	}
+
+	/**
+	 * An area's typography lines (family, then size, weight and line height when
+	 * $sizes, then letters), each through css() as $name-property.
+	 *
+	 * @since 6.3
+	 */
+
+	public function typography( $font, $name, $sizes = true ) {
+		$properties = array( 'font-family' => ! empty( $font['font_family'] ) ? $font['font_family'] : '' );
+		$css = '';
+
+		if ( $sizes )
+			$properties['font-size'] = ! empty( $font['font_size']['desktop'] ) ? $font['font_size']['desktop'] . 'px' : '';
+
+		$properties['font-weight'] = ! empty( $font['font_weight'] ) ? $font['font_weight'] : '';
+
+		if ( $sizes )
+			$properties['line-height'] = ! empty( $font['line_height']['desktop'] ) ? $font['line_height']['desktop'] . 'px' : '';
+
+		foreach ( $properties as $property => $value ) {
+			$value = $this->css( "$name-$property", $value );
+
+			if ( $value !== '' )
+				$css .= "\t$property: $value;\n";
+		}
+
+		return $css . $this->letters( $font, $name );
 	}
 
 	/**
@@ -516,6 +611,8 @@ class md_design {
 			'border_radius' => $radius,
 			'border_width' => $border,
 			'dividers' => ! empty( $saved['dividers']['divide'] ),
+			'divider_width' => $this->css( 'divider-width', ! empty( $saved['dividers']['divide'] ) ? 'var(--md-border-width)' : '', '0px' ),
+			'divider_space' => $this->css( 'divider-space', ! empty( $saved['dividers']['divide'] ) ? 'var(--md-mid)' : '', '0px' ),
 			'field_radius' => $underline ? '0' : $field_radius,
 			'field_border_width' => $underline ? "0 0 $border" : $border,
 			'field_bg' => $underline ? 'var(--md-tint)' : 'var(--md-form-background)',

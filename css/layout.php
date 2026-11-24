@@ -24,23 +24,10 @@
 .main:has(> .content-wrap.builder > .alignfull:last-child) { padding-block-end: 0; }
 
 <?php foreach ( array( '.sidebar, .panel' => 'sidebar', '.footer' => 'footer' ) as $selector => $key ) {
-	$aside_font_size = $this->fluid( $typography[$key]['font_size']['desktop'], $typography[$key]['font_size']['mobile'] ?? null );
-	$aside_line_height = $this->fluid( $typography[$key]['line_height']['desktop'], $typography[$key]['line_height']['mobile'] ?? null );
+	echo "$selector { font-size: {$asides[$key]['font_size']}; line-height: {$asides[$key]['line_height']}; }";
 
-	$aside_fonts = '';
-
-	if ( ! empty( $typography[$key]['font_family'] ) )
-		$aside_fonts .= "\tfont-family: {$typography[$key]['font_family']};\n";
-
-	if ( ! empty( $typography[$key]['font_weight'] ) )
-		$aside_fonts .= "\tfont-weight: {$typography[$key]['font_weight']};\n";
-
-	$aside_fonts .= $design->letters( $typography[$key] );
-
-	echo "$selector { font-size: $aside_font_size; line-height: $aside_line_height; }";
-
-	if ( $aside_fonts )
-		echo "\n$selector {\n$aside_fonts}\n";
+	if ( $typography[$key] )
+		echo "\n$selector {\n{$typography[$key]}}\n";
 } ?>
 
 /* SIDEBAR / PANEL */
@@ -93,8 +80,8 @@
 	z-index: 88;
 }
 
-<?php if ( $effects['dividers'] ) : ?>
-.footer { border-block-start: var(--md-border-width) solid var(--md-border); }
+<?php if ( $effects['divider_width'] ) : ?>
+.footer { border-block-start: <?php echo $effects['divider_width']; ?> solid var(--md-border); }
 <?php endif; ?>
 
 .footer :is(.widget-title, .wp-block-heading) { color: var(--md-headlines); }

@@ -22,13 +22,89 @@ class md_styles {
 	}
 
 	/**
-	 * Keep the parked edits option out of autoload, however it's first saved.
+	 * Keep the parked edits option out of autoload, however it's first saved, and
+	 * show a style with ?md_style=slug.
 	 *
 	 * @since 6.3
 	 */
 
 	public function init() {
 		add_filter( 'md_save_marketers_delight_styles', array( $this, 'not_autoloaded' ) );
+		add_action( 'wp_enqueue_scripts', array( $this, 'preview_css' ), 20 );
+	}
+
+	/**
+	 * The style ?md_style asks to preview: installed, not the active one, and
+	 * only for people who can change the site's design. Empty otherwise.
+	 *
+	 * @since 6.3
+	 */
+
+	public function preview() {
+		$slug = isset( $_GET['md_style'] ) ? sanitize_key( wp_unslash( $_GET['md_style'] ) ) : '';
+		$file = $slug ? $this->file( $slug ) : null;
+
+		if ( ! $slug || $slug === md_active_style() || ! current_user_can( 'edit_theme_options' ) || is_wp_error( $file ) || is_wp_error( $this->check( $file, $slug ) ) )
+			$slug = '';
+
+		return $slug;
+	}
+
+	/**
+	 * Show the previewed style's own full stylesheet in place of style.css, compiled
+	 * fresh on each preview request.
+	 *
+	 * @since 6.3
+	 */
+
+	public function preview_css() {
+		$slug = $this->preview();
+
+		if ( $slug ) {
+			$compiled = new md_compiled_assets;
+			$css = new md_css( $slug );
+			$file = "style-{$slug}.css";
+
+			$compiled->write( $file, $css->generate( 'style' ) );
+			wp_dequeue_style( 'marketers-delight' );
+			wp_enqueue_style( 'md-style-preview', $compiled->url( $file ), array(), $compiled->version( $file ) );
+		}
+	}
+
+	/**
+	 * A file in a style's folder.
+	 *
+	 * @since 6.3
+	 */
+
+	public function path( $slug, $file ) {
+		return $this->dir . '/' . sanitize_key( $slug ) . '/' . $file;
+	}
+
+	/**
+	 * @font-face rules for the fonts a style.json lists, served from its folder.
+	 *
+	 * @since 6.3
+	 */
+
+	public function font_faces( $slug ) {
+		$file = $slug === 'default' ? array() : $this->file( $slug );
+		$fonts = $file && ! is_wp_error( $file ) && is_array( $file['fonts'] ?? null ) ? $file['fonts'] : array();
+		$url = str_replace( WP_CONTENT_DIR, content_url(), $this->dir ) . '/' . sanitize_key( $slug ) . '/';
+		$css = '';
+
+		foreach ( $fonts as $font ) {
+			$src = is_array( $font ) && is_string( $font['src'] ?? null ) ? ltrim( $font['src'], '/' ) : '';
+
+			if ( $src === '' || strpos( $src, '..' ) !== false || empty( $font['fontFamily'] ) || ! is_string( $font['fontFamily'] ) )
+				continue;
+
+			$css .= "@font-face {\n\tfont-display: swap;\n\tfont-family: \"" . esc_attr( $font['fontFamily'] ) . "\";\n";
+			$css .= "\tfont-style: " . esc_attr( $font['fontStyle'] ?? 'normal' ) . ";\n\tfont-weight: " . esc_attr( $font['fontWeight'] ?? '400' ) . ";\n";
+			$css .= "\tsrc: url(\"" . esc_url( $url . $src ) . "\") format(\"woff2\");\n}\n\n";
+		}
+
+		return $css;
 	}
 
 	/**

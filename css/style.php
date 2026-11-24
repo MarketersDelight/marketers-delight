@@ -21,9 +21,9 @@ include locate_template( 'css/--vars.php' );
 body {
 	background-color: var(--md-site-background);
 	color: var(--md-text);
-	font-family: <?php echo $typography['body']['font_family']; ?>;
+	font-family: <?php echo $font_family; ?>;
 	font-size: var(--md-font-size);
 	font-weight: <?php echo $font_weight; ?>;
 	line-height: var(--md-line-height);
-	<?php echo $design->letters( $typography['body'] ); ?>
+	<?php echo $typography['body']; ?>
 }
