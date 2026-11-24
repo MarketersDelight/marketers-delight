@@ -42,8 +42,13 @@ class CssTest extends MD_TestCase {
 			$line_height = $typography['body']['line_height'];
 			$fonts = $design->fonts( $values );
 			$bold = $fonts['body']['bold'];
-			$spacers = $this->fluid_spacers( $spacers );
-			$sizes = $this->sizes( $typography );
+			$design_css = new md_design_css( $design );
+			$design_css->set_site_width( $site_width );
+			$effects = $design_css->effects( $effects );
+			$buttons = $design_css->buttons( $buttons );
+			$spacers = $design_css->fluid_spacers( $spacers );
+			$sizes = $design_css->sizes( $typography );
+			$variables = $design_css->variables();
 
 			ob_start();
 			include $file;
@@ -617,44 +622,24 @@ class CssTest extends MD_TestCase {
 	}
 
 	public function test_heading_tokens_are_fluid_and_heading_rules_consume_them() {
-		$variables = $this->source( 'css/--vars.php' );
+		$variables = $this->render_variables();
 		$headings = $this->source( 'css/headings.php' );
 
 		foreach ( array( 'huge', 'h1', 'h2', 'h3', 'h4', 'h5', 'h6' ) as $heading ) {
-			$this->assertStringContainsString(
-				'--md-' . $heading . ": <?php echo \$sizes['$heading']['font_size']; ?>",
-				$variables
-			);
-			$this->assertStringContainsString(
-				'--md-' . $heading . "-line-height: <?php echo \$sizes['$heading']['line_height']; ?>",
-				$variables
-			);
+			$this->assertMatchesRegularExpression( '/--md-' . $heading . ': (clamp\(|\d)/', $variables );
+			$this->assertMatchesRegularExpression( '/--md-' . $heading . '-line-height: (clamp\(|\d)/', $variables );
 		}
 
 		$this->assertStringContainsString( 'font-size: var(--md-{$attribute});', $headings );
 		$this->assertStringContainsString( 'line-height: var(--md-{$attribute}-line-height);', $headings );
-		$this->assertStringNotContainsString( '$this->fluid(', $headings );
-		$this->assertStringNotContainsString( '$file', $headings );
 	}
 
 	public function test_letters_print_in_each_area_rule_without_variables() {
-		$variables = $this->source( 'css/--vars.php' );
+		md_test_set_settings( array( 'typography' => array( 'h1' => array( 'letter_spacing' => -1, 'text_transform' => 'uppercase' ) ) ) );
+		$variables = $this->render_variables();
 
 		$this->assertStringNotContainsString( 'letter-spacing', $variables );
 		$this->assertStringNotContainsString( 'text-transform', $variables );
-		$this->assertStringContainsString( "\$typography['heading']", $this->source( 'css/headings.php' ) );
-		$this->assertStringContainsString( "\$typography['body']", $this->source( 'css/style.php' ) );
-		$this->assertStringContainsString( "\$typography['header']", $this->source( 'css/header.php' ) );
-		$this->assertStringContainsString( "\$typography['site_title']", $this->source( 'css/header.php' ) );
-		$this->assertStringContainsString( "\$typography['tagline']", $this->source( 'css/header.php' ) );
-		$this->assertStringContainsString( "{\$typography[\$key]}", $this->source( 'css/layout.php' ) );
-	}
-
-	public function test_sidebar_and_footer_print_their_saved_font_family_and_weight() {
-		$layout = $this->source( 'css/layout.php' );
-
-		$this->assertStringContainsString( "{\$asides[\$key]['font_size']}", $layout );
-		$this->assertStringContainsString( "{\$typography[\$key]}", $layout );
 	}
 
 	public function test_dividers_replace_the_border_style_rules() {

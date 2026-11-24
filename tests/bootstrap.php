@@ -761,6 +761,7 @@ require_once dirname( __DIR__ ) . '/api/collections/rest.php';
 require_once dirname( __DIR__ ) . '/admin/collections.php';
 require_once dirname( __DIR__ ) . '/api/design/colors.php';
 require_once dirname( __DIR__ ) . '/api/design/design.php';
+require_once dirname( __DIR__ ) . '/api/design/css.php';
 require_once dirname( __DIR__ ) . '/api/styles.php';
 require_once dirname( __DIR__ ) . '/api/assets/compile.php';
 require_once dirname( __DIR__ ) . '/api/design/theme-json.php';

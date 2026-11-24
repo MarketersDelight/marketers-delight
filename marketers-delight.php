@@ -74,6 +74,7 @@ final class marketers_delight {
 		require_once MD_DIR . 'api/save/save.php';
 		require_once MD_DIR . 'api/design/colors.php';
 		require_once MD_DIR . 'api/design/design.php';
+		require_once MD_DIR . 'api/design/css.php';
 		require_once MD_DIR . 'api/styles.php';
 		require_once MD_DIR . 'api/assets/css.php';
 		require_once MD_DIR . 'api/design/theme-json.php';

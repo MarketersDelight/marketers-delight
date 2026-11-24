@@ -162,7 +162,7 @@
 	--md-footer-title: <?php echo $colors['footer']['title_color']; ?>;
 	--md-footer-title-links: <?php echo $colors['footer']['title_link_color']; ?>;
 
-	<?php foreach ( $design->variables() as $name => $value )
+	<?php foreach ( $variables as $name => $value )
 		echo "\t--md-$name: $value;\n"; ?>
 }
 

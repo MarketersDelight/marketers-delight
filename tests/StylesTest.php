@@ -442,7 +442,7 @@ class StylesTest extends MD_TestCase {
 	}
 
 	public function test_one_printed_style_keeps_literal_values() {
-		$design = new md_design;
+		$design = new md_design_css( new md_design );
 
 		$this->assertSame( '-1px', $design->css( 'heading-letter-spacing', '-1px' ) );
 		$this->assertSame( '', $design->css( 'heading-text-transform', '' ) );
@@ -450,7 +450,7 @@ class StylesTest extends MD_TestCase {
 	}
 
 	public function test_values_any_printed_style_sets_become_variables() {
-		$design = new md_design;
+		$design = new md_design_css( new md_design );
 		$design->set_variables( array( 'heading-text-transform' => 'inherit', 'divider-width' => '0px' ) );
 
 		$this->assertSame( 'var(--md-heading-text-transform)', $design->css( 'heading-text-transform', '' ) );

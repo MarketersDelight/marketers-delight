@@ -13,6 +13,7 @@ class md_css {
 	private $source;
 	private $style = 'default';
 	private $design;
+	private $design_css;
 
 	/**
 	 * Set properties. $style compiles that style instead of the active one;
@@ -33,6 +34,7 @@ class md_css {
 		}
 
 		$this->design = new md_design( $this->source );
+		$this->design_css = new md_design_css( $this->design );
 		$this->compiled = new md_compiled_assets;
 		$this->files = $this->files();
 
@@ -43,37 +45,6 @@ class md_css {
 				$printed[] = new md_css( $slug );
 
 			$this->share_variables( $printed );
-		}
-	}
-
-	/**
-	 * Give each printed style the variables any of them sets: its own value, or
-	 * its unset value when it doesn't set one. Each style compiles once to see.
-	 *
-	 * @since 6.3
-	 */
-
-	private function share_variables( $styles ) {
-		$used = array();
-
-		foreach ( $styles as $css ) {
-			$css->render( 'style' );
-
-			foreach ( $css->design->css_values() as $name => $value )
-				if ( $value[0] !== '' )
-					$used[$name] = true;
-		}
-
-		foreach ( $styles as $css ) {
-			$values = $css->design->css_values();
-			$variables = array();
-
-			foreach ( array_keys( $used ) as $name ) {
-				$value = $values[$name] ?? array( '', 'inherit' );
-				$variables[$name] = $value[0] !== '' ? $value[0] : $value[1];
-			}
-
-			$css->design->set_variables( $variables );
 		}
 	}
 
@@ -215,6 +186,26 @@ class md_css {
 	}
 
 	/**
+	 * Render the authored stylesheet groups as a table of contents.
+	 *
+	 * @since 6.0
+	 */
+
+	private function style_guide( $css_files ) {
+		$c = 1;
+		$style_guide = '';
+
+		foreach ( $css_files as $css_group => $css_path ) {
+			$style_group_name = ucwords( str_replace( '-', ' ', $css_group ) );
+			$style_guide .= "\t{$c}. {$style_group_name}\n";
+
+			$c++;
+		}
+
+		return "\n{$style_guide}";
+	}
+
+	/**
 	 * Compile CSS in the user designated manner on call.
 	 *
 	 * @since 4.8
@@ -263,21 +254,6 @@ class md_css {
 	}
 
 	/**
-	 * Prepend parent theme metadata to the generated frontend stylesheet.
-	 *
-	 * @since 6.0
-	 */
-
-	private function prepend_theme_header( $css, $file ) {
-		if ( $file !== 'style' )
-			return $css;
-
-		$header = is_readable( MD_DIR . 'style.css' ) ? trim( file_get_contents( MD_DIR . 'style.css' ) ) : '';
-
-		return $header ? $header . "\n" . $css : $css;
-	}
-
-	/**
 	 * Remove all whitespace, line breaks, unwanted characters,
 	 * and other requirements for file minification.
 	 *
@@ -311,211 +287,6 @@ class md_css {
 	}
 
 	/**
-	 * Print this style's own CSS: its fonts, then its css.php, which prefixes its
-	 * rules with $scope (:root in style.css, [data-md-style="slug"] in a layer).
-	 *
-	 * @since 6.3
-	 */
-
-	private function style_css( $scope ) {
-		$styles = new md_styles;
-		$path = $styles->path( $this->style, 'css.php' );
-
-		echo $styles->font_faces( $this->style );
-
-		if ( $this->style !== 'default' && is_readable( $path ) ) {
-			include $path;
-			echo "\n\n";
-		}
-	}
-
-	/**
-	 * What a page needs to show another style too: its --md-* variables that
-	 * differ from the active style's, its fonts and css.php, under its scope.
-	 *
-	 * @since 6.3
-	 */
-
-	public function layer( $slug ) {
-		$active = new md_css;
-		$style = new md_css( $slug );
-		$active->share_variables( array( $active, $style ) );
-		$scope = '[data-md-style="' . $slug . '"]';
-		$changed = array_diff_assoc( $style->variables(), $active->variables() );
-		$css = '';
-
-		foreach ( $changed as $name => $value )
-			$css .= "\t$name: $value;\n";
-
-		if ( $css )
-			$css = "$scope {\n$css}\n\n";
-
-		$style->files['layer'] = array( 'templates' => array( 'styles' => array( 'path' => '', 'scope' => $scope ) ) );
-
-		return $css . $style->render( 'layer' );
-	}
-
-	/**
-	 * The --md-* variables css/--vars.php prints for this style, name => value.
-	 *
-	 * @since 6.3
-	 */
-
-	private function variables() {
-		$this->files['variables'] = array( 'templates' => array( 'variables' => locate_template( 'css/--vars.php' ) ) );
-		preg_match_all( '/^\s*(--[\w-]+):\s*(.*?);\s*$/m', $this->render( 'variables' ), $lines );
-
-		return array_combine( $lines[1], $lines[2] );
-	}
-
-	/**
-	 * Clean up CSS before saving.
-	 *
-	 * @since 4.9.4
-	 */
-
-	public function clean( $css ) {
-		$css = str_replace( array( '<style type="text/css">', '<style type=\'text/css\'>', '<style>', '</style>' ), '', $css );
-		$css = preg_replace( "/(^[\r\n]*|[\r\n]+)[\s\t]*[\r\n]+/", "\n", $css );
-
-		return trim( $css );
-	}
-
-	/**
-	 * Apply file-level string swaps to rendered CSS.
-	 *
-	 * @since 6.0
-	 */
-
-	private function replace( $css, $file ) {
-		if ( empty( $this->files[$file]['replace'] ) )
-			return $css;
-
-		return str_replace( array_keys( $this->files[$file]['replace'] ), $this->files[$file]['replace'], $css );
-	}
-
-	/**
-	 * Fluid font sizes and line heights for each typography area, plus the
-	 * small, tiny and intro text sizes from the body size.
-	 *
-	 * @since 6.3
-	 */
-
-	public function sizes( $typography ) {
-		$sizes = array();
-		$body = $typography['body'];
-
-		foreach ( array( 'body', 'huge', 'h1', 'h2', 'h3', 'h4', 'h5', 'h6', 'sidebar', 'footer' ) as $type ) {
-			$font = $typography[$type];
-			$sizes[$type] = array(
-				'font_size' => $this->fluid( $font['font_size']['desktop'], $font['font_size']['mobile'] ?? null ),
-				'line_height' => $this->fluid( $font['line_height']['desktop'], $font['line_height']['mobile'] ?? null )
-			);
-		}
-
-		foreach ( array( 'small' => 1, 'tiny' => 2 ) as $scale => $step )
-			$sizes[$scale] = array(
-				'font_size' => $this->scaled( $body['font_size'], $step ),
-				'line_height' => $this->scaled( $body['line_height'], $step )
-			);
-
-		$intro_desktop = round( $body['font_size']['desktop'] * 1.2 );
-		$intro_mobile = round( $body['font_size']['mobile'] * 1.2 );
-		$sizes['intro'] = array( 'font_size' => $this->fluid( $intro_desktop, $intro_mobile ) );
-
-		return $sizes;
-	}
-
-	/**
-	 * Adds each large spacer's fluid size, shrinking to the half spacer at 600px.
-	 *
-	 * @since 6.3
-	 */
-
-	public function fluid_spacers( $spacers ) {
-		foreach ( array( 'single', 'mid', 'double', 'triple', 'quad' ) as $space )
-			$spacers[$space]['fluid'] = $this->fluid( $spacers[$space]['desktop'], $spacers['half']['desktop'], 600 );
-
-		return $spacers;
-	}
-
-	/**
-	 * A fluid size from a desktop and mobile pair, scaled down $step text steps.
-	 *
-	 * @since 6.3
-	 */
-
-	private function scaled( $size, $step ) {
-		$desktop = md_text_scale( $size['desktop'], $step );
-		$mobile = md_text_scale( $size['mobile'], $step );
-
-		return $this->fluid( $desktop, $mobile );
-	}
-
-	/**
-	 * Calculate a fluid clamp CSS output between a floor/mobile and large/desktop value.
-	 * Add a floor_width (like sidebar / content / panel) to change width of calculations
-	 * there, or omit for site_width.
-	 *
-	 * @since 6.0
-	 */
-
-	public function fluid( $desktop, $floor, $floor_width = null, $desktop_width = null ) {
-		if ( empty( $floor ) || $floor >= $desktop )
-			return "{$desktop}px";
-
-		$desktop_width = $desktop_width ?: $this->site_width;
-		$floor_width = $floor_width ?: ( $floor * $desktop_width / $desktop );
-
-		$vw = round( ( $desktop - $floor ) / ( $desktop_width - $floor_width ) * 100, 6 );
-		$px = round( $floor - ( $vw * $floor_width / 100 ), 5 );
-		$preferred = $px ? "{$px}px + {$vw}vw" : "{$vw}vw";
-
-		return "clamp({$floor}px, {$preferred}, {$desktop}px)";
-	}
-
-	/**
-	 * Render the authored stylesheet groups as a table of contents.
-	 *
-	 * @since 6.0
-	 */
-
-	private function style_guide( $css_files ) {
-		$c = 1;
-		$style_guide = '';
-
-		foreach ( $css_files as $css_group => $css_path ) {
-			$style_group_name = ucwords( str_replace( '-', ' ', $css_group ) );
-			$style_guide .= "\t{$c}. {$style_group_name}\n";
-
-			$c++;
-		}
-
-		return "\n{$style_guide}";
-	}
-
-	/**
-	 * Print icons CSS styles by class names.
-	 *
-	 * @since 6.0
-	 */
-
-	private function icons_css() {
-		foreach ( md_icons() as $icon => $fields ) {
-			if ( ! isset( $fields['unicode'] ) )
-				continue;
-
-			$selectors = '';
-
-			if ( isset( $fields['classes'] ) )
-				foreach ( $fields['classes'] as $selector )
-					$selectors .= ",{$selector}:before";
-
-			echo '.md-icon-' . esc_attr( $icon ) . ":before{$selectors}{content:'\\" . esc_attr( $fields['unicode'] ) . '\'}';
-		}
-	}
-
-	/**
 	 * Render the CSS templates registered to one output file.
 	 *
 	 * @since 4.9
@@ -524,6 +295,7 @@ class md_css {
 	public function templates( $file ) {
 		$g = 1.618;
 		$design = $this->design;
+		$design_css = $this->design_css;
 		$design_colors = new md_design_colors( $this->source );
 		$values = $design->values();
 		$theme_url = wp_make_link_relative( get_stylesheet_directory_uri() );
@@ -531,14 +303,19 @@ class md_css {
 
 		$colors = $values['colors'];
 		$fonts = $design->fonts( $values );
+		$fonts = $design_css->fonts( $fonts );
 		$effects = $design->effects();
+		$effects = $design_css->effects( $effects );
 		$buttons = $design->buttons();
+		$buttons = $design_css->buttons( $buttons );
+		$variables = $design_css->variables();
 		$header = $values['header'];
 		$logo = $values['logo'];
 		$sidebar = $values['sidebar'];
 
 		$widths = $design->widths( $values );
 		$site_width = $this->site_width = $widths['site_width'];
+		$design_css->set_site_width( $site_width );
 		$site_width_wide = $widths['site_width_wide'];
 		$content_width = $widths['content_width'];
 		$alignwide_width = $widths['alignwide_width'];
@@ -547,9 +324,9 @@ class md_css {
 		$panel_width = $widths['panel_width'];
 
 		$font_size = $values['typography']['body']['font_size'];
-		$font_family = $design->css( 'font-family', $fonts['body']['font_family'] );
+		$font_family = $design_css->css( 'font-family', $fonts['body']['font_family'] );
 		$line_height = $values['typography']['body']['line_height'];
-		$font_weight = $design->css( 'font-weight', $fonts['body']['font_weight'] );
+		$font_weight = $design_css->css( 'font-weight', $fonts['body']['font_weight'] );
 		$bold = $fonts['body']['bold'];
 
 		$h1 = $values['typography']['h1'];
@@ -559,30 +336,32 @@ class md_css {
 		$h5 = $values['typography']['h5'];
 		$h6 = $values['typography']['h6'];
 
-		$h1_font_family = $design->css( 'heading-font-family', $fonts['heading']['font_family'] );
-		$h1_font_weight = $design->css( 'heading-font-weight', $fonts['heading']['font_weight'] );
-		$logo_width = $design->css( 'logo-width', ! empty( $logo['logo_width']['desktop'] ) ? $logo['logo_width']['desktop'] . 'px' : '', 'auto' );
-		$logo_width_mobile = $design->css( 'logo-width-mobile', ! empty( $logo['logo_width']['mobile'] ) ? $logo['logo_width']['mobile'] . 'px' : '', 'var(--md-logo-width)' );
-		$sizes = $this->sizes( $values['typography'] );
+		$h1_font_family = $design_css->css( 'heading-font-family', $fonts['heading']['font_family'] );
+		$h1_font_weight = $design_css->css( 'heading-font-weight', $fonts['heading']['font_weight'] );
+		$logo_desktop = ! empty( $logo['logo_width']['desktop'] ) ? $logo['logo_width']['desktop'] . 'px' : '';
+		$logo_mobile = ! empty( $logo['logo_width']['mobile'] ) ? $logo['logo_width']['mobile'] . 'px' : '';
+		$logo_width = $design_css->css( 'logo-width', $logo_desktop, 'auto' );
+		$logo_width_mobile = $design_css->css( 'logo-width-mobile', $logo_mobile, 'var(--md-logo-width)' );
+		$sizes = $design_css->sizes( $values['typography'] );
 		$typography = array(
-			'body' => $design->letters( $values['typography']['body'] ),
-			'heading' => $design->letters( $h1, 'heading' ),
-			'header' => $design->typography( $values['typography']['header'], 'header' ),
-			'site_title' => $design->typography( $logo['site_title'], 'site-title' ),
-			'tagline' => $design->typography( $logo['site_tagline'], 'tagline' ),
-			'sidebar' => $design->typography( $values['typography']['sidebar'], 'sidebar', false ),
-			'footer' => $design->typography( $values['typography']['footer'], 'footer', false )
+			'body' => $design_css->letters( $values['typography']['body'] ),
+			'heading' => $design_css->letters( $h1, 'heading' ),
+			'header' => $design_css->typography( $values['typography']['header'], 'header' ),
+			'site_title' => $design_css->typography( $logo['site_title'], 'site-title' ),
+			'tagline' => $design_css->typography( $logo['site_tagline'], 'tagline' ),
+			'sidebar' => $design_css->typography( $values['typography']['sidebar'], 'sidebar', false ),
+			'footer' => $design_css->typography( $values['typography']['footer'], 'footer', false )
 		);
 		$asides = array();
 
 		foreach ( array( 'sidebar', 'footer' ) as $area )
 			$asides[$area] = array(
-				'font_size' => $design->css( "$area-font-size", $sizes[$area]['font_size'] ),
-				'line_height' => $design->css( "$area-line-height", $sizes[$area]['line_height'] )
+				'font_size' => $design_css->css( "$area-font-size", $sizes[$area]['font_size'] ),
+				'line_height' => $design_css->css( "$area-line-height", $sizes[$area]['line_height'] )
 			);
 
 		$spacers = $design->spacers( $values );
-		$spacers = $this->fluid_spacers( $spacers );
+		$spacers = $design_css->fluid_spacers( $spacers );
 		$small = $spacers['small']['desktop'];
 		$third = $spacers['third']['desktop'];
 		$half = $spacers['half']['desktop'];
@@ -635,6 +414,157 @@ class md_css {
 
 		if ( in_array( $file, array( 'style', 'block-editor', 'font-icons' ) ) )
 			$this->icons_css();
+	}
+
+	/**
+	 * Print this style's own CSS: its fonts, then its css.php, which prefixes its
+	 * rules with $scope (:root in style.css, [data-md-style="slug"] in a layer).
+	 *
+	 * @since 6.3
+	 */
+
+	private function style_css( $scope ) {
+		$styles = new md_styles;
+		$path = $styles->path( $this->style, 'css.php' );
+
+		echo $styles->font_faces( $this->style );
+
+		if ( $this->style !== 'default' && is_readable( $path ) ) {
+			include $path;
+			echo "\n\n";
+		}
+	}
+
+	/**
+	 * Print icons CSS styles by class names.
+	 *
+	 * @since 6.0
+	 */
+
+	private function icons_css() {
+		foreach ( md_icons() as $icon => $fields ) {
+			if ( ! isset( $fields['unicode'] ) )
+				continue;
+
+			$selectors = '';
+
+			if ( isset( $fields['classes'] ) )
+				foreach ( $fields['classes'] as $selector )
+					$selectors .= ",{$selector}:before";
+
+			echo '.md-icon-' . esc_attr( $icon ) . ":before{$selectors}{content:'\\" . esc_attr( $fields['unicode'] ) . '\'}';
+		}
+	}
+
+	/**
+	 * Apply file-level string swaps to rendered CSS.
+	 *
+	 * @since 6.0
+	 */
+
+	private function replace( $css, $file ) {
+		if ( empty( $this->files[$file]['replace'] ) )
+			return $css;
+
+		return str_replace( array_keys( $this->files[$file]['replace'] ), $this->files[$file]['replace'], $css );
+	}
+
+	/**
+	 * Clean up CSS before saving.
+	 *
+	 * @since 4.9.4
+	 */
+
+	public function clean( $css ) {
+		$css = str_replace( array( '<style type="text/css">', '<style type=\'text/css\'>', '<style>', '</style>' ), '', $css );
+		$css = preg_replace( "/(^[\r\n]*|[\r\n]+)[\s\t]*[\r\n]+/", "\n", $css );
+
+		return trim( $css );
+	}
+
+	/**
+	 * Prepend parent theme metadata to the generated frontend stylesheet.
+	 *
+	 * @since 6.0
+	 */
+
+	private function prepend_theme_header( $css, $file ) {
+		if ( $file !== 'style' )
+			return $css;
+
+		$header = is_readable( MD_DIR . 'style.css' ) ? trim( file_get_contents( MD_DIR . 'style.css' ) ) : '';
+
+		return $header ? $header . "\n" . $css : $css;
+	}
+
+	/**
+	 * Give each printed style the variables any of them sets: its own value, or
+	 * its unset value when it doesn't set one. Each style compiles once to see.
+	 *
+	 * @since 6.3
+	 */
+
+	private function share_variables( $styles ) {
+		$used = array();
+
+		foreach ( $styles as $css ) {
+			$css->render( 'style' );
+
+			foreach ( $css->design_css->values() as $name => $value )
+				if ( $value[0] !== '' )
+					$used[$name] = true;
+		}
+
+		foreach ( $styles as $css ) {
+			$values = $css->design_css->values();
+			$variables = array();
+
+			foreach ( array_keys( $used ) as $name ) {
+				$value = $values[$name] ?? array( '', 'inherit' );
+				$variables[$name] = $value[0] !== '' ? $value[0] : $value[1];
+			}
+
+			$css->design_css->set_variables( $variables );
+		}
+	}
+
+	/**
+	 * What a page needs to show another style too: its --md-* variables that
+	 * differ from the active style's, its fonts and css.php, under its scope.
+	 *
+	 * @since 6.3
+	 */
+
+	public function layer( $slug ) {
+		$active = new md_css;
+		$style = new md_css( $slug );
+		$active->share_variables( array( $active, $style ) );
+		$scope = '[data-md-style="' . $slug . '"]';
+		$changed = array_diff_assoc( $style->variables(), $active->variables() );
+		$css = '';
+
+		foreach ( $changed as $name => $value )
+			$css .= "\t$name: $value;\n";
+
+		if ( $css )
+			$css = "$scope {\n$css}\n\n";
+
+		$style->files['layer'] = array( 'templates' => array( 'styles' => array( 'path' => '', 'scope' => $scope ) ) );
+
+		return $css . $style->render( 'layer' );
+	}
+
+	/**
+	 * The --md-* variables css/--vars.php prints for this style, name => value.
+	 *
+	 * @since 6.3
+	 */
+
+	private function variables() {
+		$this->files['variables'] = array( 'templates' => array( 'variables' => locate_template( 'css/--vars.php' ) ) );
+		preg_match_all( '/^\s*(--[\w-]+):\s*(.*?);\s*$/m', $this->render( 'variables' ), $lines );
+
+		return array_combine( $lines[1], $lines[2] );
 	}
 
 }

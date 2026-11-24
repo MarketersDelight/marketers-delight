@@ -440,7 +440,7 @@ class DesignTest extends MD_TestCase {
 		$this->assertSame( '', $fonts['heading']['letter_spacing'] );
 		$this->assertSame( '', $fonts['heading']['text_transform'] );
 		$this->assertSame( '', $fonts['body']['letter_spacing'] );
-		$this->assertSame( '', $this->design->letters( array() ) );
+		$this->assertSame( '', ( new md_design_css( $this->design ) )->letters( array() ) );
 	}
 
 	public function test_heading_letters_come_from_h1_and_levels_only_override_differences() {
@@ -462,9 +462,9 @@ class DesignTest extends MD_TestCase {
 		$this->assertSame( array( 'letter_spacing' => '0px' ), $fonts['heading_overrides']['h3'] );
 		$this->assertSame( array( 'text_transform' => 'lowercase' ), $fonts['heading_overrides']['h4'] );
 		$this->assertArrayNotHasKey( 'h5', $fonts['heading_overrides'] );
-		$this->assertSame( "\tletter-spacing: 1.5px;\n\ttext-transform: capitalize;\n", $this->design->letters( array( 'letter_spacing' => '1.5', 'text_transform' => 'capitalize' ) ) );
-		$this->assertSame( "\tletter-spacing: 0px;\n", $this->design->letters( array( 'letter_spacing' => 0 ) ) );
-		$this->assertSame( '', $this->design->letters( array( 'letter_spacing' => '', 'text_transform' => 'bogus' ) ) );
+		$this->assertSame( "\tletter-spacing: 1.5px;\n\ttext-transform: capitalize;\n", ( new md_design_css( $this->design ) )->letters( array( 'letter_spacing' => '1.5', 'text_transform' => 'capitalize' ) ) );
+		$this->assertSame( "\tletter-spacing: 0px;\n", ( new md_design_css( $this->design ) )->letters( array( 'letter_spacing' => 0 ) ) );
+		$this->assertSame( '', ( new md_design_css( $this->design ) )->letters( array( 'letter_spacing' => '', 'text_transform' => 'bogus' ) ) );
 	}
 
 	public function test_empty_h2_letters_take_h1() {
