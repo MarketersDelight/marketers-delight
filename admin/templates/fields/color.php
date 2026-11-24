@@ -6,12 +6,16 @@ $palette  = md_color_palette();
 
 if ( $hex_only ) :
 	$hex = md_color_hex( $option );
+	$jscolor = "value: '" . esc_js( $hex ) . "'";
+
+	if ( isset( $args['preview'] ) && ! $args['preview'] )
+		$jscolor .= ', previewElement: null';
 ?>
 
 <div class="md-color-picker-wrap">
-	<input type="text" name="<?php echo esc_attr( $name ); ?>" id="<?php echo esc_attr( $id ); ?>" class="md-color-picker<?php echo ! empty( $hex ) ? ' md-has-color-value' : ''; ?>" placeholder="<?php echo esc_attr( $default ); ?>" value="<?php echo esc_attr( $hex ); ?>" data-jscolor="{ value: '<?php echo esc_attr( $hex ); ?>' }" />
+	<input type="text" name="<?php echo esc_attr( $name ); ?>" id="<?php echo esc_attr( $id ); ?>" class="md-color-picker<?php echo ! empty( $hex ) ? ' md-has-color-value' : ''; ?>" placeholder="<?php echo esc_attr( $default ); ?>" value="<?php echo esc_attr( $hex ); ?>" data-jscolor="{ <?php echo esc_attr( $jscolor ); ?> }" />
 	<div class="md-color-picker-controls">
-		<span class="md-color-picker-fill<?php echo ! $default ? ' is-empty' : ''; ?>"<?php echo $default ? md_style( array( 'bg_color' => $default ) ) : ''; ?>></span>
+		<span class="md-color-picker-fill<?php echo ! $default ? ' is-empty' : ''; ?>" data-default="<?php echo esc_attr( $default ); ?>"<?php echo $hex || $default ? md_style( array( 'bg_color' => $hex ? $hex : $default ) ) : ''; ?>></span>
 		<span class="md-color-picker-reset" title="<?php echo __( 'Restore default color', 'md' ); ?>">
 			<i class="dashicons dashicons-undo"></i>
 		</span>
@@ -74,7 +78,7 @@ elseif ( $mode === 'custom' ) {
 $menu_id = "{$id}_source_menu";
 ?>
 
-<div class="md-picker md-color-source-wrap" data-custom-label="<?php echo esc_attr( __( 'Custom', 'md' ) ); ?>" data-hex-meta="<?php echo esc_attr( __( 'Not linked to palette', 'md' ) ); ?>">
+<div class="md-picker md-color-source-wrap" data-mode="<?php echo esc_attr( $mode ); ?>" data-custom-label="<?php echo esc_attr( __( 'Custom', 'md' ) ); ?>" data-hex-meta="<?php echo esc_attr( __( 'Not linked to palette', 'md' ) ); ?>">
 
 	<input type="hidden" name="<?php echo esc_attr( $name ); ?>[mode]" class="md-color-source-mode" value="<?php echo esc_attr( $mode ); ?>" />
 	<input type="hidden" name="<?php echo esc_attr( $name ); ?>[palette]" class="md-color-source-palette-value" value="<?php echo esc_attr( $palette_value ); ?>" />

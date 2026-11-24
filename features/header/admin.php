@@ -41,7 +41,8 @@ class md_header extends md_api {
 		return array(
 			'admin_page' => array(
 				'name' => __( 'Header', 'md' ),
-				'parent' => 'md_settings',
+				'parent' => 'md_colors',
+				'order' => 3,
 				'hide_tab' => true,
 				'admin_header' => true,
 				'fields' => array(

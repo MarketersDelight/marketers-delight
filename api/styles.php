@@ -436,6 +436,7 @@ class md_styles {
 			'version' => isset( $style['version'] ) && is_string( $style['version'] ) ? sanitize_text_field( $style['version'] ) : '',
 			'author' => isset( $style['author'] ) && is_string( $style['author'] ) ? sanitize_text_field( $style['author'] ) : '',
 			'author_uri' => isset( $style['author_uri'] ) && is_string( $style['author_uri'] ) ? esc_url_raw( $style['author_uri'] ) : '',
+			'uri' => isset( $style['uri'] ) && is_string( $style['uri'] ) ? esc_url_raw( $style['uri'] ) : '',
 			'tags' => isset( $style['tags'] ) && is_array( $style['tags'] ) ? array_values( array_filter( array_map( 'sanitize_text_field', array_filter( $style['tags'], 'is_string' ) ) ) ) : array(),
 			'requires_md' => $requires,
 			'license' => isset( $style['license'] ) && $style['license'] === 'pro' ? 'pro' : ''

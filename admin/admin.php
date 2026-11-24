@@ -33,13 +33,13 @@ class md_admin {
 	public function includes() {
 		include_once MD_DIR . 'api/dropins/manage.php';
 		include_once __DIR__ . '/dashboard.php';
+		include_once __DIR__ . '/design.php';
 		include_once __DIR__ . '/styles.php';
 		include_once __DIR__ . '/icons.php';
 		include_once __DIR__ . '/dropins/dropins.php';
 		include_once __DIR__ . '/dropins/actions.php';
 		include_once __DIR__ . '/page-settings.php';
 		include_once __DIR__ . '/typography.php';
-		include_once __DIR__ . '/design.php';
 		include_once __DIR__ . '/effects.php';
 		include_once __DIR__ . '/import-export.php';
 	}

@@ -8,13 +8,13 @@
 class md_logo extends md_api {
 
 	/**
-	 * Add the site title and tagline look to Styles › Customize.
+	 * Add the site title and tagline look to Design.
 	 *
 	 * @since 6.3
 	 */
 
 	public function actions() {
-		add_filter( 'md_customize_sections', array( $this, 'customize_sections' ), 20 );
+		add_filter( 'md_design_sections', array( $this, 'design_sections' ), 20 );
 	}
 
 	/**
@@ -23,17 +23,62 @@ class md_logo extends md_api {
 	 * @since 6.3
 	 */
 
-	public function customize_sections( $sections ) {
-		$sections['site-title'] = array(
+	public function design_sections( $sections ) {
+		$values = $this->design()->values();
+		$defaults = $this->design()->defaults();
+		$title = $defaults['logo']['site_title'];
+		$section = array(
+			'icon' => 'dashicons-admin-site-alt3',
 			'group' => __( 'Typography', 'md' ),
 			'label' => __( 'Site Title & Tagline', 'md' ),
 			'description' => __( 'How your site title and tagline look when there\'s no logo image.', 'md' ),
 			'keys' => array( array( 'logo', 'site_title' ), array( 'logo', 'site_tagline' ) ),
 			'devices' => true,
-			'callback' => array( $this, 'section' )
+			'callback' => array( $this->fields, 'section_rows' ),
+			'groups' => array(
+				array(
+					'label' => __( 'Site Title', 'md' ),
+					'description' => __( 'Your site name in the header.', 'md' ),
+					'rows' => array(
+						array(
+							'field' => array( 'site_title', 'color' ),
+							'args' => array(
+								'default' => $values['colors']['header']['text_color'],
+								'fallback_label' => __( 'Header Text', 'md' )
+							)
+						),
+						array(
+							'typography' => 'site_title',
+							'args' => array(
+								'font_size' => array( 'desktop' => $title['font_size']['desktop'] ),
+								'line_height' => array( 'desktop' => $title['line_height']['desktop'] )
+							)
+						)
+					)
+				),
+				array(
+					'label' => __( 'Site Tagline', 'md' ),
+					'description' => __( 'The line under your site name.', 'md' ),
+					'rows' => array(
+						array(
+							'field' => array( 'site_tagline', 'color' ),
+							'args' => array(
+								'default' => $values['colors']['site']['muted_text_color'],
+								'fallback_label' => __( 'Site Muted Text', 'md' )
+							)
+						),
+						array( 'typography' => 'site_tagline' )
+					)
+				)
+			)
 		);
+		$position = array_search( 'body', array_keys( $sections ), true );
+		$after = $position === false ? count( $sections ) : $position + 1;
+		$before = array_slice( $sections, 0, $after, true );
+		$rest = array_slice( $sections, $after, null, true );
+		$before['site-title'] = $section;
 
-		return $sections;
+		return array_merge( $before, $rest );
 	}
 
 	/**
@@ -102,7 +147,7 @@ class md_logo extends md_api {
 		return array(
 			'admin_page' => array(
 				'name' => __( 'Logo', 'md' ),
-				'parent' => 'md_styles',
+				'parent' => 'md_colors',
 				'order' => 2,
 				'admin_header' => true,
 				'hide_tab' => true,
@@ -122,19 +167,6 @@ class md_logo extends md_api {
 		$defaults = $this->design()->defaults();;
 
 		include md_template( 'features', 'header/admin/logo', true );
-	}
-
-	/**
-	 * Draw the Site Title & Tagline section.
-	 *
-	 * @since 6.3
-	 */
-
-	public function section() {
-		$values = $this->design()->values();
-		$defaults = $this->design()->defaults();
-
-		include md_template( 'features', 'header/admin/logo-text', true );
 	}
 
 	/**

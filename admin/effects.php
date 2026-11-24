@@ -9,39 +9,13 @@
 class md_effects extends md_api {
 
 	/**
-	 * Add the Effects and Forms sections to Styles › Customize.
+	 * Add the Effects and Forms sections to Design.
 	 *
 	 * @since 6.2.2
 	 */
 
 	public function actions() {
-		add_filter( 'md_customize_sections', array( $this, 'customize_sections' ), 30 );
-	}
-
-	/**
-	 * The Shapes sections.
-	 *
-	 * @since 6.3
-	 */
-
-	public function customize_sections( $sections ) {
-		$group = __( 'Shapes', 'md' );
-		$sections['effects'] = array(
-			'group' => $group,
-			'label' => __( 'Effects', 'md' ),
-			'description' => __( 'Corners, borders and shadows.', 'md' ),
-			'keys' => array( array( 'effects', 'border_radius' ), array( 'effects', 'border_width' ), array( 'effects', 'box_style' ), array( 'effects', 'dividers' ), array( 'effects', 'shadow_style' ), array( 'effects', 'shadow_color' ) ),
-			'callback' => array( $this, 'section' )
-		);
-		$sections['forms'] = array(
-			'group' => $group,
-			'label' => __( 'Forms', 'md' ),
-			'description' => __( 'Search, comment and signup fields.', 'md' ),
-			'keys' => array( array( 'effects', 'field_style' ), array( 'effects', 'field_radius' ), array( 'effects', 'form_button' ), array( 'effects', 'field_join' ) ),
-			'callback' => array( $this, 'section' )
-		);
-
-		return $sections;
+		add_filter( 'md_design_sections', array( $this, 'design_sections' ), 30 );
 	}
 
 	/**
@@ -126,15 +100,136 @@ class md_effects extends md_api {
 	}
 
 	/**
-	 * Draw the Effects or Forms section.
+	 * The Shapes sections.
 	 *
 	 * @since 6.3
 	 */
 
-	public function section( $key ) {
+	public function design_sections( $sections ) {
 		$effects = $this->design()->effects();
+		$button_types = wp_list_pluck( md_button_types(), 'label' );
+		$group = __( 'Shapes', 'md' );
 
-		include md_template( "admin/customize/$key", true );
+		$sections['effects'] = array(
+			'icon' => 'dashicons-admin-customizer',
+			'group' => $group,
+			'label' => __( 'Effects', 'md' ),
+			'description' => __( 'Corners, borders and shadows.', 'md' ),
+			'callback' => array( $this->fields, 'section_rows' ),
+			'keys' => array(
+				array( 'effects', 'border_radius' ),
+				array( 'effects', 'border_width' ),
+				array( 'effects', 'box_style' ),
+				array( 'effects', 'dividers' ),
+				array( 'effects', 'shadow_style' ),
+				array( 'effects', 'shadow_color' )
+			),
+			'groups' => array(
+				array(
+					'label' => __( 'Boxes', 'md' ),
+					'description' => __( 'The cards and boxes your content sits in.', 'md' ),
+					'rows' => array(
+						array(
+							'field' => 'border_radius',
+							'args' => array(
+								'placeholder' => (int) $effects['border_radius'],
+								'min' => 0,
+								'max' => 48
+							)
+						),
+						array(
+							'field' => 'border_width',
+							'args' => array(
+								'placeholder' => (int) $effects['border_width'],
+								'min' => 0,
+								'max' => 6
+							)
+						),
+						array(
+							'field' => 'box_style',
+							'args' => array(
+								'label' => '',
+								'options' => array( 'remove' => __( 'Remove <b>Box Style</b>', 'md' ) )
+							)
+						),
+						array(
+							'field' => 'dividers',
+							'args' => array(
+								'label' => '',
+								'options' => array( 'divide' => __( '<b>Divide</b> content with lines', 'md' ) )
+							)
+						)
+					)
+				),
+				array(
+					'label' => __( 'Shadows', 'md' ),
+					'description' => __( 'Under boxes, buttons and menus.', 'md' ),
+					'rows' => array(
+						array(
+							'field' => 'shadow_style',
+							'args' => array(
+								'empty_label' => __( 'Soft', 'md' ),
+								'options' => array(
+									'hard' => __( 'Hard', 'md' ),
+									'none' => __( 'None', 'md' )
+								)
+							)
+						),
+						array(
+							'field' => 'shadow_color',
+							'args' => array( 'default' => '#000000' )
+						)
+					)
+				)
+			)
+		);
+
+		$sections['forms'] = array(
+			'icon' => 'dashicons-feedback',
+			'group' => $group,
+			'label' => __( 'Forms', 'md' ),
+			'description' => __( 'Search, comment and signup fields.', 'md' ),
+			'keys' => array( array( 'effects', 'field_style' ), array( 'effects', 'field_radius' ), array( 'effects', 'form_button' ), array( 'effects', 'field_join' ) ),
+			'callback' => array( $this->fields, 'section_rows' ),
+			'groups' => array(
+				array(
+					'rows' => array(
+						array(
+							'field' => 'field_style',
+							'args' => array(
+								'empty_label' => __( 'Box', 'md' ),
+								'options' => array( 'underline' => __( 'Underline', 'md' ) )
+							)
+						),
+						array(
+							'field' => 'field_radius',
+							'args' => array(
+								'placeholder' => (int) $effects['border_radius'],
+								'min' => 0,
+								'max' => 48
+							)
+						),
+						array(
+							'field' => 'form_button',
+							'args' => array(
+								'label' => __( 'Button Style', 'md' ),
+								'empty_label' => __( 'Primary', 'md' ),
+								'options' => $button_types
+							)
+						),
+						array(
+							'field' => 'field_join',
+							'args' => array(
+								'label' => '',
+								'options' => array( 'join' => __( '<b>Join</b> fields and buttons together', 'md' ) )
+							)
+						)
+					)
+				)
+			)
+		);
+
+		return $sections;
 	}
 
 }

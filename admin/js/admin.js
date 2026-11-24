@@ -35,8 +35,19 @@
 				dialog = document.querySelector( '.md-style-switch-dialog' ),
 				target = '';
 
+			function details( overlay, open ) {
+				overlay.hidden = ! open;
+				document.body.classList.toggle( 'modal-open', open );
+
+				if ( open )
+					overlay.querySelector( '.theme-wrap' ).focus();
+				else
+					document.querySelector( '[data-md-overlay="' + overlay.id + '"] .more-details' ).focus();
+			}
+
 			document.addEventListener( 'click', function( e ) {
-				var open = e.target.closest( '[data-md-dialog]' ),
+				var card = e.target.closest( '[data-md-overlay]' ),
+					overlay = e.target.closest( '.theme-overlay' ),
 					change = e.target.closest( '[data-md-style-switch]' ),
 					preview = e.target.closest( '[data-md-style-preview]' ),
 					choice = e.target.closest( '[data-md-switch]' ),
@@ -47,11 +58,11 @@
 						menu.open = false;
 				} );
 
-				if ( open )
-					document.getElementById( open.dataset.mdDialog ).showModal();
+				if ( card && ! e.target.closest( '.theme-actions' ) )
+					details( document.getElementById( card.dataset.mdOverlay ), true );
 
-				if ( e.target.matches( 'dialog.md-style-details' ) )
-					e.target.close();
+				if ( overlay && e.target.closest( '.close, .theme-backdrop' ) )
+					details( overlay, false );
 
 				if ( change && dialog && save.form && save.dirty() ) {
 					e.preventDefault();
@@ -82,7 +93,11 @@
 			} );
 
 			document.addEventListener( 'keydown', function( e ) {
-				var menu = document.querySelector( '.md-style-switcher-menu[open]' );
+				var menu = document.querySelector( '.md-style-switcher-menu[open]' ),
+					overlay = document.querySelector( '.theme-overlay:not([hidden])' );
+
+				if ( e.key === 'Escape' && overlay )
+					details( overlay, false );
 
 				if ( e.key === 'Escape' && menu ) {
 					menu.open = false;
@@ -577,6 +592,11 @@
 
 		// Pickers
 
+		colorFill: function( input ) {
+			var fill = $( input ).siblings( '.md-color-picker-controls' ).find( '.md-color-picker-fill' );
+
+			fill.css( 'background-color', input.value || fill.data( 'default' ) );
+		},
 		color: function() {
 			jscolor.presets.default = {
 				format: 'any',
@@ -585,12 +605,17 @@
 				width: 140,
 				height: 140,
 				paletteCols: 8,
+				onInput: function() {
+					MD.colorFill( this.valueElement );
+				},
 				onChange: function() {
 					var el = this.valueElement;
 					if ( el.value !== '' )
 						$( el ).addClass( 'md-has-color-value' );
 					else
 						$( el ).removeClass( 'md-has-color-value ' );
+
+					MD.colorFill( el );
 
 					var sourceWrap = $( el ).closest( '.md-color-source-wrap' );
 					if ( sourceWrap.length )
@@ -600,7 +625,17 @@
 			};
 			$( document ).on( 'click', '.md-color-picker-reset', function( e ) {
 				e.preventDefault();
-				$( this ).parent().parent().find( '.md-color-picker' ).removeClass( 'md-has-color-value' ).css( 'background-image', 'none' ).val( '' );
+				var wrap = $( this ).parent().parent(),
+					fill = wrap.find( '.md-color-picker-fill' );
+
+				wrap.find( '.md-color-picker' ).removeClass( 'md-has-color-value' ).css( 'background-image', 'none' ).val( '' );
+				fill.css( 'background-color', fill.data( 'default' ) );
+			});
+			$( document ).on( 'click', '.md-palette-grid .md-color-picker-fill', function() {
+				var input = $( this ).closest( '.md-color-picker-wrap' ).find( '.md-color-picker' )[0];
+
+				if ( input && input.jscolor )
+					input.jscolor.show();
 			});
 		},
 		picker: {
@@ -804,6 +839,8 @@
 					hex = option.data( 'hex' ),
 					title = option.data( 'summary-title' ),
 					meta = option.data( 'summary-meta' );
+
+				wrap.attr( 'data-mode', mode );
 
 				if ( mode === 'palette' ) {
 					var paletteKey = wrap.find( '.md-color-source-palette-value' ).val();

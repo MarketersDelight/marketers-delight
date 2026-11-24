@@ -596,6 +596,53 @@ class md_fields extends md_fields_render {
 	}
 
 	/**
+	 * Draw a section's groups: a heading and description, then a row per setting.
+	 * A row is a field (field, args) or a typography area (typography, args).
+	 *
+	 * @since 6.3
+	 */
+
+	public function section_rows( $key, $section ) {
+		echo '<div class="md-setting-rows">';
+
+		foreach ( $section['groups'] ?? array() as $group ) {
+			if ( ! empty( $group['label'] ) )
+				$this->setting_group( $group['label'], $group['description'] ?? '' );
+
+			foreach ( $group['rows'] as $row ) {
+				if ( isset( $row['typography'] ) ) {
+					$this->typography( $row['typography'], $row['args'] ?? array() );
+
+					continue;
+				}
+
+				echo '<div class="md-setting-row">';
+
+				$this->field( $row['field'], $row['args'] ?? array() );
+
+				echo '</div>';
+			}
+		}
+
+		echo '</div>';
+	}
+
+	/**
+	 * A heading and one-line description over a group of setting rows.
+	 *
+	 * @since 6.3
+	 */
+
+	public function setting_group( $label, $description = '' ) {
+		echo '<div class="md-setting-group"><h3>' . esc_html( $label ) . '</h3>';
+
+		if ( $description )
+			echo '<p>' . esc_html( $description ) . '</p>';
+
+		echo '</div>';
+	}
+
+	/**
 	 * Render checkbox groups for visibility conditions: PHP-gated (check) and
 	 * CSS-based (class). Field paths are passed directly, so it works in any
 	 * field group.

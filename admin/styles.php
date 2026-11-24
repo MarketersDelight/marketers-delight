@@ -1,12 +1,14 @@
 <?php
 /**
- * Theme → Styles: every installed style as a card, with Activate, Customize and
+ * Theme → Styles: every installed style as a card, with Activate, Edit and
  * Style Details (Reset, Delete). The work is md_styles' (api/styles.php).
  *
  * @since 6.3
  */
 
 class md_styles_screen extends md_api {
+
+	private $menu_slug = 'admin.php?page=md_colors&tab=md_styles';
 
 	/**
 	 * Register the admin page, next to Settings in the Theme menu.
@@ -20,14 +22,9 @@ class md_styles_screen extends md_api {
 		return array(
 			'admin_page' => array(
 				'name' => $name,
-				'parent_slug' => 'md_settings',
-				'capability' => 'manage_options',
-				'position' => 1,
-				'admin_header' => true,
-				'tab_name' => $name,
-				'form' => false,
-				'self_tab' => true,
-				'bar_actions' => array( $this, 'bar_actions' )
+				'parent' => 'md_colors',
+				'order' => 10,
+				'form' => false
 			)
 		);
 	}
@@ -43,11 +40,14 @@ class md_styles_screen extends md_api {
 		add_action( 'admin_post_md_style_reset', array( $this, 'reset' ) );
 		add_action( 'admin_post_md_style_delete', array( $this, 'delete' ) );
 		add_action( 'admin_init', array( $this, 'redirect_moved_tabs' ) );
+		add_action( 'admin_enqueue_scripts', array( $this, 'theme_styles' ) );
+		add_action( 'admin_menu', array( $this, 'menu_link' ), 19 );
+		add_filter( 'submenu_file', array( $this, 'menu_current' ) );
 	}
 
 	/**
-	 * Design, Typography and Logo moved from Settings to Styles in 6.3; their old
-	 * addresses go to Customize and Logo.
+	 * Old addresses of the screens that moved to the Design tab in 6.3: Settings'
+	 * Design, Typography, Logo, Header and Icons tabs, and the Styles page.
 	 *
 	 * @since 6.3
 	 */
@@ -56,17 +56,66 @@ class md_styles_screen extends md_api {
 		$page = isset( $_GET['page'] ) ? sanitize_key( $_GET['page'] ) : '';
 		$tab = isset( $_GET['tab'] ) ? sanitize_key( $_GET['tab'] ) : '';
 		$moved = array(
-			'md_colors' => 'md_colors',
-			'md_typography' => 'md_colors',
-			'md_logo' => 'md_logo'
+			'md_colors' => '',
+			'md_typography' => '',
+			'md_logo' => 'md_logo',
+			'md_header' => 'md_header',
+			'md_icons' => 'md_icons'
 		);
+		$to = null;
 
-		if ( ( $page === 'md_settings' && isset( $moved[$tab] ) ) || $page === 'md_typography' ) {
-			$to = $moved[$tab] ?? 'md_colors';
-			wp_safe_redirect( admin_url( "admin.php?page=md_styles&tab=$to" ) );
+		if ( $page === 'md_settings' && isset( $moved[$tab] ) )
+			$to = $moved[$tab];
+		elseif ( $page === 'md_typography' )
+			$to = '';
+		elseif ( $page === 'md_styles' )
+			$to = $moved[$tab] ?? 'md_styles';
+
+		if ( $to !== null ) {
+			$url = admin_url( 'admin.php?page=md_colors' );
+
+			if ( $to )
+				$url = add_query_arg( 'tab', $to, $url );
+
+			wp_safe_redirect( $url );
 
 			exit;
 		}
+	}
+
+	/**
+	 * Link to the Styles tab from the Theme menu, after Design.
+	 *
+	 * @since 6.3
+	 */
+
+	public function menu_link() {
+		$name = __( 'Styles', 'md' );
+
+		add_submenu_page( 'md_settings', $name, $name, 'manage_options', $this->menu_slug, '', 2 );
+	}
+
+	/**
+	 * Show the Theme menu link as current on the tab.
+	 *
+	 * @since 6.3
+	 */
+
+	public function menu_current( $submenu_file ) {
+		return isset( $_GET['tab'] ) && $_GET['tab'] === 'md_styles' ? $this->menu_slug : $submenu_file;
+	}
+
+	/**
+	 * The style cards use WordPress's Themes screen styles.
+	 *
+	 * @since 6.3
+	 */
+
+	public function theme_styles() {
+		$page = isset( $_GET['page'] ) ? sanitize_key( $_GET['page'] ) : '';
+
+		if ( $page === 'md_colors' && isset( $_GET['tab'] ) && $_GET['tab'] === 'md_styles' )
+			wp_enqueue_style( 'themes' );
 	}
 
 	/**
@@ -128,82 +177,6 @@ class md_styles_screen extends md_api {
 	}
 
 	/**
-	 * The style switcher, in the save bar of the Styles tabs that edit a style.
-	 *
-	 * @since 6.3
-	 */
-
-	public function bar_actions() {
-		$admin_pages = md_register( 'admin_pages' );
-		$tab = isset( $_GET['tab'] ) ? md_clean_id( sanitize_key( $_GET['tab'] ) ) : '';
-		$switcher = '';
-
-		if ( $tab && ! empty( $admin_pages[$tab]['fields'] ) )
-			$switcher = $this->switcher();
-
-		return $switcher;
-	}
-
-	/**
-	 * The switcher's markup: the edited style's name, a menu, and Save and preview while
-	 * it isn't active.
-	 *
-	 * @since 6.3
-	 */
-
-	private function switcher() {
-		$active = md_active_style();
-		$editing = $this->styles()->editing();
-		$inactive = $editing !== $active;
-		$request = isset( $_SERVER['REQUEST_URI'] ) ? wp_unslash( $_SERVER['REQUEST_URI'] ) : '';
-		$url = remove_query_arg( array( 'md_style', 'settings-updated' ), $request );
-		$names = array( 'default' => __( 'Default', 'md' ) );
-		$title = __( 'The style these settings edit', 'md' );
-		$class = 'md-style-switcher';
-		$items = '';
-		$preview = '';
-
-		foreach ( $this->styles()->all() as $slug => $style )
-			$names[$slug] = $style['name'];
-
-		foreach ( $names as $slug => $name ) {
-			$href = $slug === $active ? $url : add_query_arg( 'md_style', $slug, $url );
-			$current = $slug === $editing ? ' is-current' : '';
-			$label = $slug === $active ? '<span class="md-badge is-success">' . esc_html__( 'Active', 'md' ) . '</span>' : '';
-			$items .= '<a href="' . esc_url( $href ) . '" class="md-style-switcher-item' . $current . '" title="' . esc_attr( $name ) . '" data-md-style-switch><span class="md-style-switcher-name">' . esc_html( $name ) . '</span>' . $label . '</a>';
-		}
-
-		if ( $inactive ) {
-			$title = __( 'Not active: your changes save to this style without changing your site', 'md' );
-			$class .= ' is-inactive';
-			$link = add_query_arg( 'md_style', $editing, home_url( '/' ) );
-			$preview = '<a href="' . esc_url( $link ) . '" class="md-style-switcher-preview" target="_blank" title="' . esc_attr__( 'Save and preview', 'md' ) . '" data-md-style-preview><span class="dashicons dashicons-visibility" aria-hidden="true"></span><span class="screen-reader-text">' . esc_html__( 'Save and preview', 'md' ) . '</span></a>';
-		}
-
-		return '<div class="' . $class . '">' .
-			'<details class="md-style-switcher-menu">' .
-				'<summary title="' . esc_attr( $title ) . '"><span class="dashicons dashicons-art" aria-hidden="true"></span><b>' . esc_html( $names[$editing] ?? $editing ) . '</b></summary>' .
-				'<div class="md-style-switcher-list">' .
-					'<span class="md-style-switcher-heading">' . esc_html__( 'Edit style', 'md' ) . '</span>' .
-					$items .
-					'<span class="md-style-switcher-divider"></span>' .
-					'<a href="' . esc_url( home_url( '/' ) ) . '" class="md-style-switcher-item" target="_blank"><span class="md-style-switcher-name">' . esc_html__( 'View site', 'md' ) . '</span><span class="dashicons dashicons-external" aria-hidden="true"></span></a>' .
-					'<a href="' . esc_url( admin_url( 'admin.php?page=md_styles' ) ) . '" class="md-style-switcher-item" data-md-style-switch><span class="md-style-switcher-name">' . esc_html__( 'Manage styles', 'md' ) . '</span></a>' .
-				'</div>' .
-			'</details>' .
-			$preview .
-			'<dialog class="md-style-switch-dialog">' .
-				'<p>' . esc_html__( 'You have unsaved changes.', 'md' ) . '</p>' .
-				'<div class="md-style-details-actions">' .
-					'<button type="button" class="button button-primary" data-md-switch="save">' . esc_html__( 'Save and switch', 'md' ) . '</button>' .
-					'<button type="button" class="button" data-md-switch="discard">' . esc_html__( 'Discard and switch', 'md' ) . '</button>' .
-					'<button type="button" class="button-link" data-md-switch="cancel">' . esc_html__( 'Cancel', 'md' ) . '</button>' .
-				'</div>' .
-			'</dialog>' .
-		'</div>';
-	}
-
-	/**
 	 * Everything a card and its Style Details show, Default first.
 	 *
 	 * @since 6.3
@@ -217,6 +190,7 @@ class md_styles_screen extends md_api {
 			'version' => MD_VERSION,
 			'author' => 'Kolakube',
 			'author_uri' => 'https://marketersdelight.com/',
+			'uri' => 'https://marketersdelight.com/',
 			'tags' => array(),
 			'requires_md' => '',
 			'dir' => ''
@@ -232,6 +206,13 @@ class md_styles_screen extends md_api {
 			$card['image'] = $this->image( $style );
 			$card['includes'] = $this->folder_files( $style );
 			$card['look'] = $this->look( $slug );
+			$card['details'] = "md_style_details_$slug";
+			$card['edit'] = admin_url( 'admin.php?page=md_colors' );
+			$card['preview'] = add_query_arg( 'md_style', $slug, home_url( '/' ) );
+
+			if ( ! $card['active'] )
+				$card['edit'] = add_query_arg( 'md_style', $slug, $card['edit'] );
+
 			$cards[$slug] = $card;
 		}
 
@@ -377,7 +358,7 @@ class md_styles_screen extends md_api {
 			);
 
 		set_transient( $this->key(), $notice, HOUR_IN_SECONDS );
-		wp_safe_redirect( admin_url( 'admin.php?page=md_styles' ) );
+		wp_safe_redirect( admin_url( $this->menu_slug ) );
 
 		exit;
 	}

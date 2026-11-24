@@ -289,7 +289,8 @@ class md_api {
 	/**
 	 * Draw a page as sections: a list of links on the left and the current section
 	 * (?section=key, else the first) on the right. Each section is key => group, label,
-	 * description, callback (given the key), and optional devices and changed.
+	 * description, groups of rows (see md_fields::section_rows()), optional icon,
+	 * devices and changed, and a callback given the key and section.
 	 *
 	 * @since 6.3
 	 */

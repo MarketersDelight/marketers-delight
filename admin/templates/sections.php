@@ -27,7 +27,8 @@
 	<section class="md-sections-pane" aria-labelledby="md_section_title">
 
 		<header class="md-sections-head">
-			<div>
+			<?php if ( ! empty( $section['icon'] ) ) echo md_dropin_icon_tile( $section['icon'] ); ?>
+			<div class="md-sections-title">
 				<h2 id="md_section_title"><?php echo esc_html( $section['label'] ); ?></h2>
 				<?php if ( ! empty( $section['description'] ) ) : ?>
 				<p><?php echo esc_html( $section['description'] ); ?></p>
@@ -37,7 +38,7 @@
 		</header>
 
 		<div class="md-sections-body">
-			<?php call_user_func( $section['callback'], $current ); ?>
+			<?php call_user_func( $section['callback'], $current, $section ); ?>
 		</div>
 
 	</section>

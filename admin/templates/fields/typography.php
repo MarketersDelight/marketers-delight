@@ -31,102 +31,70 @@ if ( $source !== null && ! empty( $saved[$area]['font_family'] ) )
 	$inherit = $saved[$area]['font_family'];
 ?>
 
-<!-- Font -->
+<div class="md-setting-row">
+	<?php $this->field( array_merge( $field, array( 'font_family' ) ), array(
+		'type' => 'font',
+		'label' => __( 'Font Family', 'md' ),
+		'default_label' => isset( $args['font_family']['placeholder'] ) ? $args['font_family']['placeholder'] : __( 'Theme default', 'md' ),
+		'default_stack' => $inherit
+	) ); ?>
 
-<?php $has_bold = isset( $args['bold'] ); ?>
-
-<div class="<?php echo $has_bold ? 'mb-single' : 'columns-2 columns-single mb-single'; ?>">
-
-	<div class="col">
-
-		<?php $this->field( array_merge( $field, array( 'font_family' ) ), array(
-			'type' => 'font',
-			'label' => __( 'Font Family', 'md' ),
-			'default_label' => isset( $args['font_family']['placeholder'] ) ? $args['font_family']['placeholder'] : __( 'Theme default', 'md' ),
-			'default_stack' => $inherit
-		) ); ?>
-
-		<?php $this->field( array_merge( $field, array( 'font_type' ) ), array(
-			'type' => 'text',
-			'hidden' => true,
-			'classes' => 'md-font-type'
-		) ); ?>
-
-	</div>
-
-<?php if ( $has_bold ) : ?>
+	<?php $this->field( array_merge( $field, array( 'font_type' ) ), array(
+		'type' => 'text',
+		'hidden' => true,
+		'classes' => 'md-font-type'
+	) ); ?>
 </div>
 
-<div class="columns-2 columns-single mb-single">
+<div class="md-setting-row">
+	<?php $this->field( array_merge( $field, array( 'font_weight' ) ), array(
+		'type' => 'select',
+		'label' => __( 'Font Weight', 'md' ),
+		'empty_label' => isset( $args['font_weight']['empty_label'] ) ? $args['font_weight']['empty_label'] : __( 'Theme default', 'md' ),
+		'options' => $this->data->font_weights()
+	) ); ?>
+</div>
+
+<?php if ( isset( $args['bold'] ) ) : ?>
+<div class="md-setting-row">
+	<?php $this->field( array_merge( $field, array( 'bold' ) ), array(
+		'type' => 'select',
+		'label' => __( 'Bold Text', 'md' ),
+		'empty_label' => __( 'Theme default', 'md' ),
+		'options' => $this->data->font_weights()
+	) ); ?>
+</div>
 <?php endif; ?>
 
-	<div class="col md-full-select">
-		<?php $this->field( array_merge( $field, array( 'font_weight' ) ), array(
-			'type' => 'select',
-			'label' => __( 'Font Weight', 'md' ),
-			'empty_label' => isset( $args['font_weight']['empty_label'] ) ? $args['font_weight']['empty_label'] : __( 'Select font weight...', 'md' ),
-			'options' => $this->data->font_weights()
-		) ); ?>
-	</div>
+<?php foreach ( $fonts as $font => $label ) : ?>
 
-	<?php if ( $has_bold ) : ?>
-	<div class="col md-full-select">
-		<?php $this->field( array_merge( $field, array( 'bold' ) ), array(
-			'type' => 'select',
-			'label' => __( 'Bold Text', 'md' ),
-			'empty_label' => isset( $args['font_weight']['empty_label'] ) ? $args['font_weight']['empty_label'] : __( 'Select font weight...', 'md' ),
-			'options' => $this->data->font_weights()
-		) ); ?>
-	</div>
-	<?php endif; ?>
+<?php foreach ( $devices as $device ) : ?>
+<div class="md-setting-row md-<?php echo $device; ?>">
+	<?php $this->field( array_merge( $field, array( $font, $device ) ), array(
+		'type' => 'range',
+		'label' => "$label ($device)",
+		'placeholder' => isset( $args[$font][$device] ) ? $args[$font][$device] : '',
+		'min' => isset( $args[$font][$device] ) ? round( $args[$font][$device] * ( $g / 2 ) ) : '',
+		'max' => isset( $args[$font][$device] ) ? round( $args[$font][$device] * $g ) : ''
+	) ); ?>
+</div>
+<?php endforeach; ?>
 
+<?php endforeach; ?>
+
+<div class="md-setting-row">
+	<?php $this->field( array_merge( $field, array( 'letter_spacing' ) ), array(
+		'placeholder' => $letters['spacing']
+	) ); ?>
 </div>
 
-<!-- Size -->
-
-<div class="columns-2 columns-single mb-single">
-
-	<?php foreach ( $fonts as $font => $label ) : ?>
-
-	<div class="col">
-
-		<?php foreach ( $devices as $device ) : ?>
-		<div class="md-<?php echo $device; ?>">
-			<?php $this->field( array_merge( $field, array( $font, $device ) ), array(
-				'type' => 'range',
-				'label' => "$label ($device)",
-				'placeholder' => isset( $args[$font][$device] ) ? $args[$font][$device] : '',
-				'min' => isset( $args[$font][$device] ) ? round( $args[$font][$device] * ( $g / 2 ) ) : '',
-				'max' => isset( $args[$font][$device] ) ? round( $args[$font][$device] * $g ) : ''
-			) ); ?>
-		</div>
-		<?php endforeach; ?>
-
-	</div>
-
-	<?php endforeach; ?>
-
-</div>
-
-<!-- Letters -->
-
-<div class="columns-2 columns-single">
-
-	<div class="col">
-		<?php $this->field( array_merge( $field, array( 'letter_spacing' ) ), array(
-			'placeholder' => $letters['spacing']
-		) ); ?>
-	</div>
-
-	<div class="col md-full-select">
-		<?php $this->field( array_merge( $field, array( 'text_transform' ) ), array(
-			'empty_label' => $letters['case'],
-			'options' => array(
-				'uppercase' => __( 'Uppercase', 'md' ),
-				'lowercase' => __( 'Lowercase', 'md' ),
-				'capitalize' => __( 'Capitalize', 'md' )
-			)
-		) ); ?>
-	</div>
-
+<div class="md-setting-row">
+	<?php $this->field( array_merge( $field, array( 'text_transform' ) ), array(
+		'empty_label' => $letters['case'],
+		'options' => array(
+			'uppercase' => __( 'Uppercase', 'md' ),
+			'lowercase' => __( 'Lowercase', 'md' ),
+			'capitalize' => __( 'Capitalize', 'md' )
+		)
+	) ); ?>
 </div>
