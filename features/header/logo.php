@@ -8,6 +8,35 @@
 class md_logo extends md_api {
 
 	/**
+	 * Add the site title and tagline look to Styles › Customize.
+	 *
+	 * @since 6.3
+	 */
+
+	public function actions() {
+		add_filter( 'md_customize_sections', array( $this, 'customize_sections' ), 20 );
+	}
+
+	/**
+	 * The Site Title & Tagline section, under Type.
+	 *
+	 * @since 6.3
+	 */
+
+	public function customize_sections( $sections ) {
+		$sections['site-title'] = array(
+			'group' => __( 'Typography', 'md' ),
+			'label' => __( 'Site Title & Tagline', 'md' ),
+			'description' => __( 'How your site title and tagline look when there\'s no logo image.', 'md' ),
+			'keys' => array( array( 'logo', 'site_title' ), array( 'logo', 'site_tagline' ) ),
+			'devices' => true,
+			'callback' => array( $this, 'section' )
+		);
+
+		return $sections;
+	}
+
+	/**
 	 * Register admin settings.
 	 *
 	 * @since 6.0
@@ -43,7 +72,8 @@ class md_logo extends md_api {
 			),
 			'logo_alt' => array(
 				'type' => 'upload',
-				'upload_type' => 'media'
+				'upload_type' => 'media',
+				'label' => __( 'Logo on dark backgrounds', 'md' )
 			),
 			'logo_width' => array(
 				'desktop' => array(
@@ -72,8 +102,8 @@ class md_logo extends md_api {
 		return array(
 			'admin_page' => array(
 				'name' => __( 'Logo', 'md' ),
-				'parent' => 'md_settings',
-				'style_switcher' => true,
+				'parent' => 'md_styles',
+				'order' => 2,
 				'admin_header' => true,
 				'hide_tab' => true,
 				'fields' => $fields
@@ -92,6 +122,19 @@ class md_logo extends md_api {
 		$defaults = $this->design()->defaults();;
 
 		include md_template( 'features', 'header/admin/logo', true );
+	}
+
+	/**
+	 * Draw the Site Title & Tagline section.
+	 *
+	 * @since 6.3
+	 */
+
+	public function section() {
+		$values = $this->design()->values();
+		$defaults = $this->design()->defaults();
+
+		include md_template( 'features', 'header/admin/logo-text', true );
 	}
 
 	/**

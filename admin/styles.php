@@ -26,7 +26,8 @@ class md_styles_screen extends md_api {
 				'admin_header' => true,
 				'tab_name' => $name,
 				'form' => false,
-				'self_tab' => true
+				'self_tab' => true,
+				'bar_actions' => array( $this, 'bar_actions' )
 			)
 		);
 	}
@@ -41,7 +42,31 @@ class md_styles_screen extends md_api {
 		add_action( 'admin_post_md_style_activate', array( $this, 'activate' ) );
 		add_action( 'admin_post_md_style_reset', array( $this, 'reset' ) );
 		add_action( 'admin_post_md_style_delete', array( $this, 'delete' ) );
-		add_filter( 'md_save_bar_actions', array( $this, 'switcher' ), 10, 2 );
+		add_action( 'admin_init', array( $this, 'redirect_moved_tabs' ) );
+	}
+
+	/**
+	 * Design, Typography and Logo moved from Settings to Styles in 6.3; their old
+	 * addresses go to Customize and Logo.
+	 *
+	 * @since 6.3
+	 */
+
+	public function redirect_moved_tabs() {
+		$page = isset( $_GET['page'] ) ? sanitize_key( $_GET['page'] ) : '';
+		$tab = isset( $_GET['tab'] ) ? sanitize_key( $_GET['tab'] ) : '';
+		$moved = array(
+			'md_colors' => 'md_colors',
+			'md_typography' => 'md_colors',
+			'md_logo' => 'md_logo'
+		);
+
+		if ( ( $page === 'md_settings' && isset( $moved[$tab] ) ) || $page === 'md_typography' ) {
+			$to = $moved[$tab] ?? 'md_colors';
+			wp_safe_redirect( admin_url( "admin.php?page=md_styles&tab=$to" ) );
+
+			exit;
+		}
 	}
 
 	/**
@@ -103,31 +128,30 @@ class md_styles_screen extends md_api {
 	}
 
 	/**
-	 * The style switcher in the save bar of Design screens: the style they edit and a
-	 * menu to edit another. An inactive style adds Not active, Save and preview, and Done.
+	 * The style switcher, in the save bar of the Styles tabs that edit a style.
 	 *
 	 * @since 6.3
 	 */
 
-	public function switcher( $actions, $page ) {
+	public function bar_actions() {
 		$admin_pages = md_register( 'admin_pages' );
-		$settings = $page === 'settings' || ( $admin_pages[$page]['parent'] ?? '' ) === 'md_settings';
+		$tab = isset( $_GET['tab'] ) ? md_clean_id( sanitize_key( $_GET['tab'] ) ) : '';
 		$switcher = '';
 
-		if ( $settings && ! empty( $admin_pages[$page]['fields'] ) )
-			$switcher = $this->switcher_html( ! empty( $admin_pages[$page]['style_switcher'] ) );
+		if ( $tab && ! empty( $admin_pages[$tab]['fields'] ) )
+			$switcher = $this->switcher();
 
-		return $switcher . $actions;
+		return $switcher;
 	}
 
 	/**
 	 * The switcher's markup: the edited style's name, a menu, and Save and preview while
-	 * it isn't active. $styled is false on screens whose settings every style shares.
+	 * it isn't active.
 	 *
 	 * @since 6.3
 	 */
 
-	private function switcher_html( $styled ) {
+	private function switcher() {
 		$active = md_active_style();
 		$editing = $this->styles()->editing();
 		$inactive = $editing !== $active;
@@ -137,7 +161,6 @@ class md_styles_screen extends md_api {
 		$title = __( 'The style these settings edit', 'md' );
 		$class = 'md-style-switcher';
 		$items = '';
-		$note = '';
 		$preview = '';
 
 		foreach ( $this->styles()->all() as $slug => $style )
@@ -157,9 +180,6 @@ class md_styles_screen extends md_api {
 			$preview = '<a href="' . esc_url( $link ) . '" class="md-style-switcher-preview" target="_blank" title="' . esc_attr__( 'Save and preview', 'md' ) . '" data-md-style-preview><span class="dashicons dashicons-visibility" aria-hidden="true"></span><span class="screen-reader-text">' . esc_html__( 'Save and preview', 'md' ) . '</span></a>';
 		}
 
-		if ( ! $styled )
-			$note = '<p class="md-style-switcher-shared"><span class="dashicons dashicons-info-outline" aria-hidden="true"></span>' . esc_html__( 'This page\'s settings are the same in every style.', 'md' ) . '</p>';
-
 		return '<div class="' . $class . '">' .
 			'<details class="md-style-switcher-menu">' .
 				'<summary title="' . esc_attr( $title ) . '"><span class="dashicons dashicons-art" aria-hidden="true"></span><b>' . esc_html( $names[$editing] ?? $editing ) . '</b></summary>' .
@@ -169,7 +189,6 @@ class md_styles_screen extends md_api {
 					'<span class="md-style-switcher-divider"></span>' .
 					'<a href="' . esc_url( home_url( '/' ) ) . '" class="md-style-switcher-item" target="_blank"><span class="md-style-switcher-name">' . esc_html__( 'View site', 'md' ) . '</span><span class="dashicons dashicons-external" aria-hidden="true"></span></a>' .
 					'<a href="' . esc_url( admin_url( 'admin.php?page=md_styles' ) ) . '" class="md-style-switcher-item" data-md-style-switch><span class="md-style-switcher-name">' . esc_html__( 'Manage styles', 'md' ) . '</span></a>' .
-					$note .
 				'</div>' .
 			'</details>' .
 			$preview .

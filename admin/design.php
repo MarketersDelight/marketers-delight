@@ -12,40 +12,6 @@ class md_colors extends md_api {
 	private $colors;
 	private $palette;
 	private $resolved;
-	private $menu_slug = 'admin.php?page=md_settings&tab=md_colors';
-
-	/**
-	 * Link to the Settings tab from the Theme menu.
-	 *
-	 * @since 6.2
-	 */
-
-	public function actions() {
-		add_action( 'admin_menu', array( $this, 'menu_link' ), 20 );
-		add_filter( 'submenu_file', array( $this, 'menu_current' ) );
-	}
-
-	/**
-	 * Add the Design link right after Settings.
-	 *
-	 * @since 6.2
-	 */
-
-	public function menu_link() {
-		$name = __( 'Design', 'md' );
-
-		add_submenu_page( 'md_settings', $name, $name, 'manage_options', $this->menu_slug, '', 1 );
-	}
-
-	/**
-	 * Show the Theme menu link as current on the tab.
-	 *
-	 * @since 6.2
-	 */
-
-	public function menu_current( $submenu_file ) {
-		return isset( $_GET['tab'] ) && $_GET['tab'] === $this->_id ? $this->menu_slug : $submenu_file;
-	}
 
 	/**
 	 * Register admin page.
@@ -82,11 +48,10 @@ class md_colors extends md_api {
 
 		return array(
 			'admin_page' => array(
-				'name' => __( 'Design', 'md' ),
-				'parent' => 'md_settings',
-				'style_switcher' => true,
+				'name' => __( 'Customize', 'md' ),
+				'parent' => 'md_styles',
 				'admin_header' => true,
-				'order' => 3,
+				'order' => 1,
 				'hide_tab' => true,
 				'fields' => $fields
 			)
@@ -94,53 +59,124 @@ class md_colors extends md_api {
 	}
 
 	/**
-	 * Create admin settings fields.
+	 * Draw Styles › Customize as sections: the colors here, then the sections other
+	 * screens add through md_customize_sections.
 	 *
 	 * @since 5.0
+	 * @since 6.3 Sections.
 	 */
 
 	public function admin_page() {
 		$source = $this->styles()->editing_source();
 		$this->colors = new md_design_colors( $source );
-		$options = $this->colors->roles;
 		$values = $this->design()->values();
 		$this->resolved = $values['colors'];
 		$this->palette = $this->colors->base_palette();
+		$colors = __( 'Colors', 'md' );
+		$elements = __( 'Elements', 'md' );
+		$layout = __( 'Layout', 'md' );
+		$sections = array(
+			'palette' => array(
+				'group' => $colors,
+				'label' => __( 'Palette', 'md' ),
+				'description' => __( 'Your brand colors. Every other color starts from these.', 'md' ),
+				'keys' => array( array( 'colors', 'palette' ), array( 'colors', 'custom' ) )
+			),
+			'site' => array(
+				'group' => $colors,
+				'label' => __( 'Site Colors', 'md' ),
+				'description' => __( 'Text, links and headings across your site.', 'md' ),
+				'keys' => array( array( 'colors', 'site' ), array( 'colors', 'actions', 'status' ) )
+			),
+			'buttons' => array(
+				'group' => $elements,
+				'label' => __( 'Buttons', 'md' ),
+				'description' => __( 'Colors and shape for every button.', 'md' ),
+				'keys' => array( array( 'colors', 'actions', 'primary' ), array( 'colors', 'actions', 'secondary' ), array( 'effects', 'button_radius' ), array( 'effects', 'button_weight' ), array( 'effects', 'button_case' ), array( 'effects', 'button_shadow' ) )
+			),
+			'header' => array(
+				'group' => $elements,
+				'label' => __( 'Header', 'md' ),
+				'description' => __( 'Header bar colors.', 'md' ),
+				'keys' => array( array( 'colors', 'header', 'bg_color' ), array( 'colors', 'header', 'text_color' ), array( 'colors', 'header', 'border_color' ) )
+			),
+			'header-menu' => array(
+				'group' => $elements,
+				'label' => __( 'Header Menu', 'md' ),
+				'description' => __( 'Menu and submenu colors in your header.', 'md' ),
+				'keys' => array( array( 'colors', 'header', 'menu' ), array( 'colors', 'header', 'submenu' ) )
+			)
+		);
+		$areas = array(
+			'content' => __( 'Content', 'md' ),
+			'sidebar' => __( 'Sidebar', 'md' ),
+			'panel' => __( 'Panel', 'md' ),
+			'footer' => __( 'Footer', 'md' )
+		);
+
+		foreach ( $areas as $area => $label )
+			$sections[$area] = array(
+				'group' => $layout,
+				'label' => $label,
+				'description' => sprintf( __( 'Colors for your %s.', 'md' ), strtolower( $label ) ),
+				'keys' => array( array( 'colors', $area ) )
+			);
+
+		$sections = apply_filters( 'md_customize_sections', $sections );
+		$edits = $this->styles()->edits( $this->styles()->editing() );
+
+		foreach ( $sections as $key => $section ) {
+			$sections[$key]['callback'] = $section['callback'] ?? array( $this, 'section' );
+			$sections[$key]['changed'] = $this->changed( $edits, $section['keys'] ?? array() );
+		}
+
+		$this->sections( $sections );
+	}
+
+	/**
+	 * Draw one of the color sections.
+	 *
+	 * @since 6.3
+	 */
+
+	public function section( $key ) {
+		$options = $this->colors->roles;
 		$palette = $this->palette;
 		$own_values = $this->styles()->values( $this->styles()->editing() );
 		$own_colors = new md_design_colors( $own_values );
 		$palette_defaults = array();
-
-		foreach ( $own_colors->base_palette() as $key => $color )
-			$palette_defaults[$key] = $color['hex'];
-
+		$values = $this->design()->values();
 		$effects = $this->design()->effects();
 		$fonts = $this->design()->fonts( $values );
 		$bold = $fonts['body']['bold'];
-		$areas = array(
-			'content' => array(
-				'label' => __( 'Content', 'md' ),
-				'description' => __( 'Colors for your posts and pages', 'md' ),
-				'icon' => 'dashicons-text-page'
-			),
-			'sidebar' => array(
-				'label' => __( 'Sidebar', 'md' ),
-				'description' => __( 'Colors for your sidebars', 'md' ),
-				'icon' => 'dashicons-align-pull-right'
-			),
-			'panel' => array(
-				'label' => __( 'Panel', 'md' ),
-				'description' => __( 'Colors for your panels', 'md' ),
-				'icon' => 'dashicons-align-pull-left'
-			),
-			'footer' => array(
-				'label' => __( 'Footer', 'md' ),
-				'description' => __( 'Colors for your site footer', 'md' ),
-				'icon' => 'dashicons-table-row-after'
-			)
-		);
+		$template = in_array( $key, array( 'content', 'sidebar', 'panel', 'footer' ), true ) ? 'area' : $key;
 
-		include md_template( 'admin/design', true );
+		foreach ( $own_colors->base_palette() as $color_key => $color )
+			$palette_defaults[$color_key] = $color['hex'];
+
+		include md_template( "admin/customize/$template", true );
+	}
+
+	/**
+	 * Whether the edited style has saved values at any of a section's paths.
+	 *
+	 * @since 6.3
+	 */
+
+	private function changed( $edits, $paths ) {
+		$changed = false;
+
+		foreach ( $paths as $path ) {
+			$value = $edits;
+
+			foreach ( $path as $key )
+				$value = is_array( $value ) && isset( $value[$key] ) ? $value[$key] : null;
+
+			if ( ! empty( $value ) || $value === 0 || $value === '0' )
+				$changed = true;
+		}
+
+		return $changed;
 	}
 
 	/**

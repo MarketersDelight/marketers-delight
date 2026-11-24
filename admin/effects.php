@@ -9,13 +9,39 @@
 class md_effects extends md_api {
 
 	/**
-	 * Draw the box on the Design screen.
+	 * Add the Effects and Forms sections to Styles › Customize.
 	 *
 	 * @since 6.2.2
 	 */
 
 	public function actions() {
-		add_action( 'md_hook_admin_design', array( $this, 'admin_page' ) );
+		add_filter( 'md_customize_sections', array( $this, 'customize_sections' ), 30 );
+	}
+
+	/**
+	 * The Shapes sections.
+	 *
+	 * @since 6.3
+	 */
+
+	public function customize_sections( $sections ) {
+		$group = __( 'Shapes', 'md' );
+		$sections['effects'] = array(
+			'group' => $group,
+			'label' => __( 'Effects', 'md' ),
+			'description' => __( 'Corners, borders and shadows.', 'md' ),
+			'keys' => array( array( 'effects', 'border_radius' ), array( 'effects', 'border_width' ), array( 'effects', 'box_style' ), array( 'effects', 'dividers' ), array( 'effects', 'shadow_style' ), array( 'effects', 'shadow_color' ) ),
+			'callback' => array( $this, 'section' )
+		);
+		$sections['forms'] = array(
+			'group' => $group,
+			'label' => __( 'Forms', 'md' ),
+			'description' => __( 'Search, comment and signup fields.', 'md' ),
+			'keys' => array( array( 'effects', 'field_style' ), array( 'effects', 'field_radius' ), array( 'effects', 'form_button' ), array( 'effects', 'field_join' ) ),
+			'callback' => array( $this, 'section' )
+		);
+
+		return $sections;
 	}
 
 	/**
@@ -100,15 +126,15 @@ class md_effects extends md_api {
 	}
 
 	/**
-	 * The Effects box.
+	 * Draw the Effects or Forms section.
 	 *
-	 * @since 6.2.2
+	 * @since 6.3
 	 */
 
-	public function admin_page() {
+	public function section( $key ) {
 		$effects = $this->design()->effects();
 
-		include md_template( 'admin/effects', true );
+		include md_template( "admin/customize/$key", true );
 	}
 
 }

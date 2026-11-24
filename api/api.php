@@ -287,6 +287,27 @@ class md_api {
 	}
 
 	/**
+	 * Draw a page as sections: a list of links on the left and the current section
+	 * (?section=key, else the first) on the right. Each section is key => group, label,
+	 * description, callback (given the key), and optional devices and changed.
+	 *
+	 * @since 6.3
+	 */
+
+	protected function sections( $sections ) {
+		$current = isset( $_GET['section'] ) ? sanitize_key( $_GET['section'] ) : '';
+		$request = isset( $_SERVER['REQUEST_URI'] ) ? wp_unslash( $_SERVER['REQUEST_URI'] ) : '';
+		$url = remove_query_arg( array( 'section', 'settings-updated' ), $request );
+
+		if ( ! isset( $sections[$current] ) )
+			$current = key( $sections );
+
+		$section = $sections[$current];
+
+		include md_template( 'admin/sections', true );
+	}
+
+	/**
 	 * Get API styles class instance.
 	 *
 	 * @since 6.3

@@ -12,7 +12,7 @@
 
 		<?php foreach ( $cards as $slug => $card ) :
 			$details = "md_style_details_$slug";
-			$customize = admin_url( 'admin.php?page=md_settings&tab=md_colors' );
+			$customize = admin_url( 'admin.php?page=md_styles&tab=md_colors' );
 
 			if ( ! $card['active'] )
 				$customize = add_query_arg( 'md_style', $slug, $customize );

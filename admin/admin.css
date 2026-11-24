@@ -365,8 +365,6 @@ body {
 
 .md-form { --md-admin-width: 800px; }
 
-.md-form:has(> .md-design-page) { --md-admin-width: 1000px; }
-
 .md-form > :is(.md-header, .md-admin-header, .md-save-bar, .md-content-wrap, .md-content-wrap-med, .md-content-wrap-wide) { max-width: var(--md-admin-width); }
 
 .md-header .theme-count {
@@ -656,6 +654,10 @@ body {
 .md [class*="columns-"] {
 	display: grid;
 	grid-template-columns: minmax(0, 1fr);
+}
+
+@media (width < 900px) {
+	.md :is(.columns-half, .columns-single, .columns-mid) { row-gap: 16px; }
 }
 
 .md .gap-third { row-gap: var(--md-third); }
@@ -3350,12 +3352,16 @@ body {
 	font-size: var(--md-ui-text);
 	gap: 10px;
 	margin-inline-start: auto;
+	order: 1;
 	white-space: nowrap;
 }
 
-.md-style-switcher + .md-save-actions { margin-left: 0; }
+.md-save-actions:has(+ .md-style-switcher) {
+	margin-left: 0;
+	order: 2;
+}
 
-.md-style-switcher + .md-save-actions .md-save-status.is-clean { display: none; }
+.md-save-actions:has(+ .md-style-switcher) .md-save-status.is-clean { display: none; }
 
 .md-style-switcher-menu { position: relative; }
 
@@ -3482,26 +3488,6 @@ body {
 	width: 18px;
 }
 
-.md-style-switcher-shared {
-	background-color: var(--md-ui-gray-0);
-	border-radius: var(--md-ui-radius);
-	color: var(--md-ui-gray-60);
-	display: flex;
-	font-size: var(--md-ui-text-sm);
-	gap: 6px;
-	line-height: 1.4;
-	margin: 6px 0 0;
-	padding: 8px 10px;
-	white-space: normal;
-}
-
-.md-style-switcher-shared .dashicons {
-	flex: 0 0 auto;
-	font-size: 16px;
-	height: 16px;
-	width: 16px;
-}
-
 .md-style-switch-dialog {
 	border: 0;
 	border-radius: var(--md-ui-radius-lg);
@@ -3514,4 +3500,133 @@ body {
 .md-style-switch-dialog p {
 	font-size: var(--md-ui-text-md);
 	margin-block-start: 0;
+}
+
+/* SECTIONS */
+
+.md-sections {
+	align-items: start;
+	display: grid;
+	gap: 24px;
+	grid-template-columns: 180px minmax(0, 1fr);
+	margin-bottom: 40px;
+}
+
+.md-sections-nav {
+	display: flex;
+	flex-direction: column;
+	gap: 1px;
+	position: sticky;
+	top: 100px;
+}
+
+.md-sections-group {
+	color: var(--md-ui-gray-90);
+	font-size: var(--md-ui-text-xs);
+	font-weight: 600;
+	letter-spacing: 0.04em;
+	padding: 14px 10px 4px;
+	text-transform: uppercase;
+}
+
+.md-sections-group:first-child { padding-top: 0; }
+
+.md-sections-item {
+	align-items: center;
+	border-radius: var(--md-ui-radius);
+	color: var(--md-ui-gray-90);
+	display: flex;
+	gap: 8px;
+	padding: 6px 10px;
+	text-decoration: none;
+}
+
+.md-sections-item:hover,
+.md-sections-item:focus {
+	background-color: var(--md-ui-gray-5);
+	box-shadow: none;
+	color: var(--md-ui-gray-90);
+}
+
+.md-sections-item.is-current {
+	background-color: #fff;
+	box-shadow: var(--md-ui-shadow-sm);
+	font-weight: 600;
+}
+
+.md-sections-item.is-changed::after {
+	background-color: var(--md-ui-orange);
+	border-radius: var(--md-ui-radius-pill);
+	content: "";
+	height: 6px;
+	margin-inline-start: auto;
+	width: 6px;
+}
+
+.md-sections-pane {
+	background-color: #fff;
+	border: 1px solid var(--md-ui-gray-5);
+	border-radius: var(--md-ui-radius-lg);
+}
+
+.md-sections-head {
+	align-items: center;
+	border-bottom: 1px solid var(--md-ui-gray-5);
+	display: flex;
+	gap: 16px;
+	justify-content: space-between;
+	padding: 14px 20px 16px;
+}
+
+.md-sections-head h2 {
+	font-size: var(--md-ui-text-lg);
+	line-height: 1.3;
+	margin: 0;
+	padding: 0;
+}
+
+.md-sections-head p {
+	color: var(--md-ui-gray-50);
+	margin: 2px 0 0;
+}
+
+.md-sections-head .md-devices { flex: 0 0 auto; }
+
+.md-sections-body { padding: 20px; }
+
+.md-sections-body > div:has(> h4) + div:has(> h4) {
+	border-top: 1px solid var(--md-ui-gray-5);
+	margin-top: 24px;
+	padding-top: 20px;
+}
+
+.md-sections-body h4 {
+	font-size: var(--md-ui-text-md);
+	margin: 0 0 14px;
+}
+
+@media (max-width: 800px) {
+	.md-sections {
+		gap: 12px;
+		grid-template-columns: minmax(0, 1fr);
+	}
+	.md-sections-nav {
+		flex-flow: row wrap;
+		gap: 6px;
+		position: static;
+	}
+	.md-sections-group { display: none; }
+	.md-sections-item {
+		background-color: #fff;
+		border: 1px solid var(--md-ui-gray-5);
+		box-shadow: none;
+		padding: 5px 10px;
+	}
+	.md-sections-item.is-current {
+		background-color: var(--md-ui-gray-90);
+		border-color: var(--md-ui-gray-90);
+		color: #fff;
+	}
+	.md-sections-head { padding: 12px 16px 14px; }
+	.md-sections-body { padding: 16px; }
 }

@@ -33,7 +33,9 @@ if ( $source !== null && ! empty( $saved[$area]['font_family'] ) )
 
 <!-- Font -->
 
-<div class="columns-2 columns-single mb-single">
+<?php $has_bold = isset( $args['bold'] ); ?>
+
+<div class="<?php echo $has_bold ? 'mb-single' : 'columns-2 columns-single mb-single'; ?>">
 
 	<div class="col">
 
@@ -52,34 +54,31 @@ if ( $source !== null && ! empty( $saved[$area]['font_family'] ) )
 
 	</div>
 
+<?php if ( $has_bold ) : ?>
+</div>
+
+<div class="columns-2 columns-single mb-single">
+<?php endif; ?>
+
 	<div class="col md-full-select">
-
-		<?php if ( isset( $args['bold'] ) ) : ?>
-		<div class="columns-2 columns-single">
-		<?php endif; ?>
-
-		<div<?php echo isset( $args['bold'] ) ? ' class="col"' : ''; ?>>
-			<?php $this->field( array_merge( $field, array( 'font_weight' ) ), array(
-				'type' => 'select',
-				'label' => __( 'Font Weight', 'md' ),
-				'empty_label' => isset( $args['font_weight']['empty_label'] ) ? $args['font_weight']['empty_label'] : __( 'Select font weight...', 'md' ),
-				'options' => $this->data->font_weights()
-			) ); ?>
-		</div>
-
-		<?php if ( isset( $args['bold'] ) ) : ?>
-		<div class="col">
-			<?php $this->field( array_merge( $field, array( 'bold' ) ), array(
-				'type' => 'select',
-				'label' => __( 'Bold Text', 'md' ),
-				'empty_label' => isset( $args['font_weight']['empty_label'] ) ? $args['font_weight']['empty_label'] : __( 'Select font weight...', 'md' ),
-				'options' => $this->data->font_weights()
-			) ); ?>
-		</div>
-		</div>
-		<?php endif; ?>
-
+		<?php $this->field( array_merge( $field, array( 'font_weight' ) ), array(
+			'type' => 'select',
+			'label' => __( 'Font Weight', 'md' ),
+			'empty_label' => isset( $args['font_weight']['empty_label'] ) ? $args['font_weight']['empty_label'] : __( 'Select font weight...', 'md' ),
+			'options' => $this->data->font_weights()
+		) ); ?>
 	</div>
+
+	<?php if ( $has_bold ) : ?>
+	<div class="col md-full-select">
+		<?php $this->field( array_merge( $field, array( 'bold' ) ), array(
+			'type' => 'select',
+			'label' => __( 'Bold Text', 'md' ),
+			'empty_label' => isset( $args['font_weight']['empty_label'] ) ? $args['font_weight']['empty_label'] : __( 'Select font weight...', 'md' ),
+			'options' => $this->data->font_weights()
+		) ); ?>
+	</div>
+	<?php endif; ?>
 
 </div>
 

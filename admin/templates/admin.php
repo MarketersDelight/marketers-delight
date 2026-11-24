@@ -66,8 +66,7 @@
 		if ( ! empty( $admin_pages[$page_id]['bar_actions'] ) && is_callable( $admin_pages[$page_id]['bar_actions'] ) )
 			$save_actions .= call_user_func( $admin_pages[$page_id]['bar_actions'] );
 
-		$save_actions = apply_filters( 'md_save_bar_actions', $save_actions, $form_page );
-		$edited_style = $page === 'md_settings' && isset( $_GET['md_style'] ) ? '&md_style=' . sanitize_key( $_GET['md_style'] ) : '';
+		$edited_style = $page === 'md_styles' && isset( $_GET['md_style'] ) ? '&md_style=' . sanitize_key( $_GET['md_style'] ) : '';
 	?>
 
 	<?php if ( ! empty( $admin_tabs ) || $self_tab || $save_actions ) : ?>
