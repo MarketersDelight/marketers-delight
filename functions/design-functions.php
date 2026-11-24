@@ -36,6 +36,66 @@ function md_design_groups() {
 }
 
 /**
+ * A group's design part ($keep true) or the rest of it. $tree is the group's
+ * values or its fields; both have the same keys.
+ *
+ * @since 6.3
+ */
+
+function md_design_keys( $group, $tree, $keep = true ) {
+	$design = md_design_groups();
+	$tree = is_array( $tree ) ? $tree : array();
+
+	if ( ! isset( $design[$group] ) )
+		$tree = $keep ? array() : $tree;
+	elseif ( $design[$group] === true )
+		$tree = $keep ? $tree : array();
+	else
+		$tree = md_filter_keys( $tree, $design[$group], $keep );
+
+	return $tree;
+}
+
+/**
+ * Keep ($keep true) or drop the parts of a tree named in a tree of keys.
+ *
+ * @since 6.2 As md_settings_file::filter_fields().
+ * @since 6.3 Shared.
+ */
+
+function md_filter_keys( $tree, $keys, $keep = true ) {
+	$filtered = array();
+
+	foreach ( $tree as $key => $value ) {
+		if ( isset( $keys[$key] ) && is_array( $keys[$key] ) ) {
+			$nested = is_array( $value ) ? md_filter_keys( $value, $keys[$key], $keep ) : array();
+
+			if ( $nested )
+				$filtered[$key] = $nested;
+		}
+		elseif ( isset( $keys[$key] ) === $keep )
+			$filtered[$key] = $value;
+	}
+
+	return $filtered;
+}
+
+/**
+ * The active style's slug: the style the site is designed in.
+ *
+ * @since 6.3
+ */
+
+function md_active_style() {
+	$active = md_setting( array( 'styles', 'active' ) );
+
+	if ( ! is_string( $active ) || $active === '' )
+		$active = 'default';
+
+	return $active;
+}
+
+/**
  * Return a usable color value. Resolves palette key references to their hex.
  *
  * @since 6.0

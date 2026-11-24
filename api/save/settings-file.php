@@ -394,7 +394,7 @@ class md_settings_file {
 		if ( ! isset( $design[$group] ) || $design[$group] === true )
 			return $fields;
 
-		return $this->filter_fields( $fields, $design[$group], $section === 'design' );
+		return md_design_keys( $group, $fields, $section === 'design' );
 	}
 
 	/**
@@ -427,29 +427,6 @@ class md_settings_file {
 		}
 
 		return $values;
-	}
-
-	/**
-	 * Keep ($keep true) or drop the fields named in a tree of keys.
-	 *
-	 * @since 6.2
-	 */
-
-	private function filter_fields( $fields, $keys, $keep ) {
-		$filtered = array();
-
-		foreach ( $fields as $key => $field ) {
-			if ( isset( $keys[$key] ) && is_array( $keys[$key] ) ) {
-				$nested = $this->filter_fields( $field, $keys[$key], $keep );
-
-				if ( $nested )
-					$filtered[$key] = $nested;
-			}
-			elseif ( isset( $keys[$key] ) === $keep )
-				$filtered[$key] = $field;
-		}
-
-		return $filtered;
 	}
 
 	/**

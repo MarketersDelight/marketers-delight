@@ -1,7 +1,7 @@
 <?php
 /**
- * Read style packages: folders in wp-content/md-styles, each with a style.json
- * (format md-style) holding the style's details and its design values.
+ * Style packages (wp-content/md-styles/SLUG/style.json, format md-style) and the
+ * active style. Your edits to the active style are the site's Design values.
  *
  * @since 6.3
  */
@@ -9,6 +9,7 @@
 class md_styles {
 
 	private $dir;
+	private static $files = array();
 
 	/**
 	 * Read styles from wp-content/md-styles, or from $dir.
@@ -18,6 +19,16 @@ class md_styles {
 
 	public function __construct( $dir = null ) {
 		$this->dir = untrailingslashit( $dir ? $dir : WP_CONTENT_DIR . '/md-styles' );
+	}
+
+	/**
+	 * Keep the parked edits option out of autoload, however it's first saved.
+	 *
+	 * @since 6.3
+	 */
+
+	public function init() {
+		add_filter( 'md_save_marketers_delight_styles', array( $this, 'not_autoloaded' ) );
 	}
 
 	/**
@@ -41,28 +52,192 @@ class md_styles {
 	}
 
 	/**
-	 * One style: its details, folder and design values (group => values,
-	 * ready for md_design). A WP_Error says why it can't be used.
+	 * One style's details, folder and values trimmed to the registered Design
+	 * fields, for admin screens. A WP_Error says why it can't be used.
 	 *
 	 * @since 6.3
 	 */
 
 	public function get( $slug ) {
-		$reader = new md_settings_file;
-		$path = $this->dir . '/' . sanitize_key( $slug ) . '/style.json';
-		$style = new WP_Error( 'md_style_missing', sprintf( __( 'The `%s` style isn\'t installed.', 'md' ), $slug ) );
-
-		if ( is_readable( $path ) ) {
-			$file = $reader->read( (string) file_get_contents( $path ) );
-			$style = is_wp_error( $file ) ? $file : $this->check( $file, $slug );
-		}
+		$file = $this->file( $slug );
+		$style = is_wp_error( $file ) ? $file : $this->check( $file, $slug );
 
 		if ( ! is_wp_error( $style ) ) {
-			$style['dir'] = dirname( $path );
-			$style['values'] = $reader->design_values( $file['sections']['design'] ?? array() );
+			$reader = new md_settings_file;
+			$style['dir'] = $this->dir . '/' . $slug;
+			$style['values'] = $reader->design_values( $file['sections']['design'] );
 		}
 
 		return $style;
+	}
+
+	/**
+	 * A style's own values, kept to the Design groups. Works on every request,
+	 * without registered fields. Default has none; a missing style gives none.
+	 *
+	 * @since 6.3
+	 */
+
+	public function values( $slug ) {
+		$file = $slug === 'default' ? array() : $this->file( $slug );
+		$entries = array();
+		$values = array();
+
+		if ( $file && ! is_wp_error( $file ) && ! is_wp_error( $this->check( $file, $slug ) ) )
+			$entries = $file['sections']['design'];
+
+		foreach ( $entries as $entry ) {
+			$group = is_array( $entry ) && ( $entry['scope'] ?? '' ) === 'site' && is_array( $entry['values'] ?? null ) ? (string) ( $entry['group'] ?? '' ) : '';
+			$design = md_design_keys( $group, $entry['values'] ?? array() );
+
+			if ( $design )
+				$values[$group] = array_replace_recursive( $values[$group] ?? array(), $design );
+		}
+
+		return $values;
+	}
+
+	/**
+	 * Your edits to a style: the site's stored Design values for the active
+	 * style (never registered defaults), parked ones for the others.
+	 *
+	 * @since 6.3
+	 */
+
+	public function edits( $slug ) {
+		$edits = array();
+
+		if ( $slug === md_active_style() ) {
+			$stored = md_setting_part( array_keys( md_design_groups() ) );
+
+			foreach ( $stored as $group => $values )
+				$edits[$group] = md_design_keys( $group, $values );
+		}
+		else {
+			$parked = (array) get_option( 'marketers_delight_styles', array() );
+			$edits = $parked['edits'][$slug] ?? array();
+		}
+
+		return array_filter( (array) $edits );
+	}
+
+	/**
+	 * The design values a style prints: its own values with your edits on top,
+	 * ready for md_design and md_css.
+	 *
+	 * @since 6.3
+	 */
+
+	public function source( $slug ) {
+		return array_replace_recursive( $this->values( $slug ), $this->edits( $slug ) );
+	}
+
+	/**
+	 * The active style's source, or nothing for Default, whose values are
+	 * the site's own.
+	 *
+	 * @since 6.3
+	 */
+
+	public function active_source() {
+		$active = md_active_style();
+		$source = array();
+
+		if ( $active !== 'default' )
+			$source = $this->source( $active );
+
+		return $source;
+	}
+
+	/**
+	 * Make a style the one the site is designed in. Your edits to the outgoing
+	 * style are parked and the incoming style's come back, in one save.
+	 *
+	 * @since 6.3
+	 */
+
+	public function activate( $slug ) {
+		$current = md_active_style();
+		$result = $slug === 'default' ? true : $this->get( $slug );
+
+		if ( ! is_wp_error( $result ) && $slug !== $current ) {
+			$result = true;
+			$stored = md_setting_part( array_merge( array_keys( md_design_groups() ), array( 'styles' ) ) );
+			$parked = (array) get_option( 'marketers_delight_styles', array() );
+			$outgoing = $this->edits( $current );
+			$incoming = $parked['edits'][$slug] ?? array();
+			$styles = (array) $stored['styles'];
+			$part = array();
+
+			foreach ( array_keys( md_design_groups() ) as $group ) {
+				$branch = array_replace_recursive( md_design_keys( $group, $stored[$group], false ), $incoming[$group] ?? array() );
+				$part[$group] = $branch ? $branch : null;
+			}
+
+			$styles['active'] = $slug;
+
+			if ( $slug === 'default' )
+				unset( $styles['active'] );
+
+			$part['styles'] = $styles ? $styles : null;
+
+			unset( $parked['edits'][$slug] );
+			$parked['edits'][$current] = $outgoing;
+			$parked['edits'] = array_filter( $parked['edits'] );
+			$parked = array_filter( $parked );
+
+			md_update_setting_part( $part );
+
+			if ( $parked )
+				update_option( 'marketers_delight_styles', $this->not_autoloaded( $parked ) );
+			else
+				delete_option( 'marketers_delight_styles' );
+
+			update_option( 'md_compile_after_upgrade', true, false );
+		}
+
+		return $result;
+	}
+
+	/**
+	 * Create the parked edits option unautoloaded before its first save.
+	 *
+	 * @since 6.3
+	 */
+
+	public function not_autoloaded( $value ) {
+		add_option( 'marketers_delight_styles', array(), '', false );
+
+		return $value;
+	}
+
+	/**
+	 * A style's style.json, decoded once per request, or a WP_Error when it
+	 * isn't installed or isn't a style file.
+	 *
+	 * @since 6.3
+	 */
+
+	private function file( $slug ) {
+		$path = $this->dir . '/' . sanitize_key( $slug ) . '/style.json';
+
+		if ( ! isset( self::$files[$path] ) ) {
+			$file = new WP_Error( 'md_style_missing', sprintf( __( 'The `%s` style isn\'t installed.', 'md' ), $slug ) );
+
+			if ( is_readable( $path ) )
+				$file = json_decode( (string) file_get_contents( $path ), true, 64 );
+
+			if ( ! is_wp_error( $file ) && ( ! is_array( $file ) || ( $file['format'] ?? '' ) !== 'md-style' ) )
+				$file = new WP_Error( 'md_style_format', sprintf( __( 'The `%s` folder doesn\'t hold a style file.', 'md' ), $slug ) );
+			elseif ( ! is_wp_error( $file ) && ( ! is_numeric( $file['version'] ?? null ) || (int) $file['version'] > 1 ) )
+				$file = new WP_Error( 'md_import_version', __( 'This file was made by a newer version of MD. Update MD, then upload it again.', 'md' ) );
+			elseif ( ! is_wp_error( $file ) )
+				$file['sections']['design'] = is_array( $file['sections']['design'] ?? null ) ? $file['sections']['design'] : array();
+
+			self::$files[$path] = $file;
+		}
+
+		return self::$files[$path];
 	}
 
 	/**
@@ -87,9 +262,7 @@ class md_styles {
 			'license' => isset( $style['license'] ) && $style['license'] === 'pro' ? 'pro' : ''
 		);
 
-		if ( $file['format'] !== 'md-style' )
-			$result = new WP_Error( 'md_style_format', sprintf( __( 'The `%s` folder doesn\'t hold a style file.', 'md' ), $slug ) );
-		elseif ( $slug === 'default' || sanitize_key( $slug ) !== $slug || ! isset( $style['slug'] ) || $style['slug'] !== $slug )
+		if ( $slug === 'default' || sanitize_key( $slug ) !== $slug || ! isset( $style['slug'] ) || $style['slug'] !== $slug )
 			$result = new WP_Error( 'md_style_slug', sprintf( __( 'The `%s` style\'s slug must match its folder name, and can\'t be `default`.', 'md' ), $slug ) );
 		elseif ( $result['name'] === '' )
 			$result = new WP_Error( 'md_style_name', sprintf( __( 'The `%s` style needs a name.', 'md' ), $slug ) );

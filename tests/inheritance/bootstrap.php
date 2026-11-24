@@ -828,6 +828,10 @@ require_once dirname( __DIR__, 2 ) . '/features/page-cta/functions.php';
 require_once dirname( __DIR__, 2 ) . '/api/fields/data.php';
 require_once dirname( __DIR__, 2 ) . '/features/byline/functions.php';
 require_once dirname( __DIR__, 2 ) . '/api/api.php';
+if ( ! defined( 'WP_CONTENT_DIR' ) )
+	define( 'WP_CONTENT_DIR', sys_get_temp_dir() . '/md-test-content' );
+
+require_once dirname( __DIR__, 2 ) . '/api/styles.php';
 require_once dirname( __DIR__, 2 ) . '/api/design/colors.php';
 require_once dirname( __DIR__, 2 ) . '/functions/design-functions.php';
 

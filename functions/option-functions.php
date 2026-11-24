@@ -260,11 +260,11 @@ function md_setting_part( $keys ) {
 }
 
 /**
- * Merge changed top-level branches into the stored option before saving.
- * Programmatic writes can run where the sanitize callback that merges partial
- * options isn't available.
+ * Merge changed top-level branches into the stored option before saving; a
+ * null branch is removed. For writes that don't go through md_save.
  *
  * @since 6.0
+ * @since 6.3 Null removes a branch.
  */
 
 function md_update_setting_part( $new ) {
@@ -275,7 +275,10 @@ function md_update_setting_part( $new ) {
 	$option = is_array( $option ) ? $option : array();
 
 	foreach ( $new as $key => $value )
-		$option[$key] = $value;
+		if ( $value === null )
+			unset( $option[$key] );
+		else
+			$option[$key] = $value;
 
 	return update_option( 'marketers_delight', $option );
 }

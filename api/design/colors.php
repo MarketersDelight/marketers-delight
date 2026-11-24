@@ -287,13 +287,19 @@ class md_design_colors {
 	);
 
 	/**
-	 * Build from a set of design values, such as a style's, instead of the site's.
+	 * Build from a set of design values (md_design passes its own), or from the
+	 * active style when there's none.
 	 *
 	 * @since 6.3
 	 */
 
-	public function __construct( $source = array() ) {
+	public function __construct( $source = null ) {
 		$this->source = (array) $source;
+
+		if ( $source === null ) {
+			$styles = new md_styles;
+			$this->source = $styles->active_source();
+		}
 	}
 
 	/**

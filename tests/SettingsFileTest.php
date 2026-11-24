@@ -705,7 +705,7 @@ class SettingsFileTest extends MD_TestCase {
 
 		$result = $this->file->import( $file );
 
-		$this->assertContains( 'Unknown settings scope: `style:dark`', $result['skipped'] );
+		$this->assertContains( 'Settings for `style:dark` can\'t be imported.', $result['skipped'] );
 		$this->assertContains( 'Settings for `post:4` can\'t be imported.', $result['skipped'] );
 		$this->assertContains( 'An entry in `settings` can\'t be read.', $result['skipped'] );
 		$this->assertSame( array( 'label' => 'Ok' ), $this->settings()['share'] );

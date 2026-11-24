@@ -33,6 +33,9 @@ $GLOBALS['__test_upload_dir'] = array(
 if ( ! defined( 'MD_VERSION' ) )
 	define( 'MD_VERSION', '6.0' );
 
+if ( ! defined( 'WP_CONTENT_DIR' ) )
+	define( 'WP_CONTENT_DIR', sys_get_temp_dir() . '/md-test-content' );
+
 if ( ! defined( 'MD_DIR' ) )
 	define( 'MD_DIR', dirname( __DIR__ ) . '/' );
 
@@ -758,6 +761,7 @@ require_once dirname( __DIR__ ) . '/api/collections/rest.php';
 require_once dirname( __DIR__ ) . '/admin/collections.php';
 require_once dirname( __DIR__ ) . '/api/design/colors.php';
 require_once dirname( __DIR__ ) . '/api/design/design.php';
+require_once dirname( __DIR__ ) . '/api/styles.php';
 require_once dirname( __DIR__ ) . '/api/assets/compile.php';
 require_once dirname( __DIR__ ) . '/api/design/theme-json.php';
 require_once dirname( __DIR__ ) . '/api/assets/css.php';

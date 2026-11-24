@@ -14,15 +14,16 @@ class md_design {
 	private $source;
 
 	/**
-	 * Build from the site's design settings, or from $source: a set of design
-	 * groups (colors, typography, effects, logo text styles), such as a style's.
+	 * Build from the active style (the site's design settings for Default), or from
+	 * $source: a set of design groups (colors, typography, effects, logo text styles).
 	 *
 	 * @since 6.0
 	 * @since 6.3 $source.
 	 */
 
 	public function __construct( $source = array() ) {
-		$this->source = (array) $source;
+		$styles = new md_styles;
+		$this->source = $source ? (array) $source : $styles->active_source();
 		$this->colors = new md_design_colors( $this->source );
 	}
 

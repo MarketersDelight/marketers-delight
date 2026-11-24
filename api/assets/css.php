@@ -21,7 +21,7 @@ class md_css {
 	 */
 
 	public function __construct( $source = array() ) {
-		$this->source = (array) $source;
+		$this->source = $source ? (array) $source : null;
 		$this->compiled = new md_compiled_assets;
 		$this->files = $this->files();
 	}

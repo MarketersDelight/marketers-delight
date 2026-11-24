@@ -8,11 +8,50 @@
 
 require_once dirname( __DIR__ ) . '/api/save/widgets.php';
 require_once dirname( __DIR__ ) . '/api/save/settings-file.php';
-require_once dirname( __DIR__ ) . '/api/styles.php';
 
 if ( ! function_exists( 'esc_url_raw' ) ) {
 	function esc_url_raw( $url ) {
 		return $url;
+	}
+}
+
+if ( ! function_exists( 'add_option' ) ) {
+	function add_option( $key, $value = '', $deprecated = '', $autoload = null ) {
+		if ( ! array_key_exists( $key, $GLOBALS['__test_options'] ) ) {
+			$GLOBALS['__test_options'][$key] = $value;
+			$GLOBALS['__test_autoload'][$key] = $autoload;
+		}
+
+		return true;
+	}
+}
+
+if ( ! function_exists( 'md_setting_part' ) ) {
+	function md_setting_part( $keys ) {
+		$stored = get_option( 'marketers_delight', array() );
+		$slice = array();
+
+		foreach ( (array) $keys as $key )
+			$slice[$key] = isset( $stored[$key] ) ? $stored[$key] : array();
+
+		return $slice;
+	}
+}
+
+if ( ! function_exists( 'md_update_setting_part' ) ) {
+	function md_update_setting_part( $new ) {
+		$option = (array) get_option( 'marketers_delight', array() );
+
+		foreach ( $new as $key => $value )
+			if ( $value === null )
+				unset( $option[$key] );
+			else
+				$option[$key] = $value;
+
+		update_option( 'marketers_delight', $option );
+		$GLOBALS['__test_settings'] = $option;
+
+		return true;
 	}
 }
 
@@ -23,12 +62,16 @@ class StylesTest extends MD_TestCase {
 	protected function setUp(): void {
 		parent::setUp();
 
-		$this->dir = sys_get_temp_dir() . '/md-styles-test-' . uniqid();
-		mkdir( $this->dir );
+		$this->dir = WP_CONTENT_DIR . '/md-styles';
+		@mkdir( $this->dir, 0777, true );
+		$files = new ReflectionProperty( 'md_styles', 'files' );
+		$files->setValue( null, array() );
+		$GLOBALS['__test_autoload'] = array();
 
 		md_test_set_filter( 'md_register', array( 'admin_pages' => array(
 			'colors' => array( 'fields' => array(
-				'palette' => array( 'primary' => array( 'hex' => array( 'type' => 'text' ) ) )
+				'palette' => array( 'primary' => array( 'hex' => array( 'type' => 'text' ) ) ),
+				'site' => array( 'link_color' => array( 'type' => 'text' ) )
 			) ),
 			'typography' => array( 'fields' => array(
 				'h1' => array( 'font_family' => array( 'type' => 'text' ), 'font_weight' => array( 'type' => 'text' ) )
@@ -53,6 +96,7 @@ class StylesTest extends MD_TestCase {
 			rmdir( $folder );
 
 		rmdir( $this->dir );
+		( new ReflectionProperty( 'md_styles', 'files' ) )->setValue( null, array() );
 		parent::tearDown();
 	}
 
@@ -151,5 +195,139 @@ class StylesTest extends MD_TestCase {
 		$this->assertTrue( $groups['effects'] );
 		$this->assertArrayHasKey( 'logo_width', $groups['logo'] );
 		$this->assertArrayNotHasKey( 'logo', $groups['logo'] );
+	}
+
+	private function site() {
+		return array(
+			'colors' => array( 'site' => array( 'link_color' => '#111111' ) ),
+			'effects' => array( 'border_radius' => 4 ),
+			'logo' => array( 'logo' => 12, 'site_title' => array( 'text' => 'Mine', 'text_transform' => 'lowercase' ) ),
+			'header' => array( 'submenu_width' => 300 )
+		);
+	}
+
+	public function test_style_scopes_parse() {
+		$scope = md_scope::parse( 'style:broadsheet' );
+
+		$this->assertSame( 'style', $scope->type );
+		$this->assertSame( 'broadsheet', $scope->name );
+		$this->assertSame( '', $scope->post_type );
+		$this->assertTrue( is_wp_error( md_scope::parse( 'style:' ) ) );
+		$this->assertTrue( is_wp_error( md_scope::parse( 'style:Bad Slug' ) ) );
+	}
+
+	public function test_style_scopes_target_design_only() {
+		$this->style( 'broadsheet' );
+		md_test_set_settings( $this->site() );
+		$inactive = md_scope::parse( 'style:broadsheet' );
+		$active = md_scope::parse( 'style:default' );
+
+		$this->assertSame( 'marketers_delight_styles', $inactive->target( 'effects' )['option'] );
+		$this->assertSame( array( 'edits', 'broadsheet', 'effects' ), $inactive->target( 'effects' )['path'] );
+		$this->assertSame( 'marketers_delight', $active->target( 'effects' )['option'] );
+		$this->assertSame( array( 'effects' ), $active->target( 'effects' )['path'] );
+		$this->assertSame( array( 'site_title' => array( 'text_transform' => array( 'type' => 'select' ) ) ), $active->target( 'logo' )['fields'] );
+		$this->assertSame( 'md_save_group', $inactive->target( 'header' )->get_error_code() );
+		$this->assertSame( 'md_style_missing', md_scope::parse( 'style:nope' )->target( 'effects' )->get_error_code() );
+	}
+
+	public function test_saving_to_an_inactive_style_parks_the_edit() {
+		$this->style( 'broadsheet' );
+		md_test_set_settings( $this->site() );
+
+		$result = ( new md_save )->apply( 'style:broadsheet', 'effects', array( 'border_radius' => 3 ) );
+
+		$this->assertFalse( is_wp_error( $result ) );
+		$this->assertSame( array( 'edits' => array( 'broadsheet' => array( 'effects' => array( 'border_radius' => 3 ) ) ) ), get_option( 'marketers_delight_styles' ) );
+		$this->assertSame( array( 'border_radius' => 4 ), get_option( 'marketers_delight' )['effects'] );
+	}
+
+	public function test_a_styles_source_is_its_values_with_your_edits_on_top() {
+		$this->style( 'broadsheet', array( 'sections' => array( 'design' => array(
+			array( 'scope' => 'site', 'group' => 'effects', 'values' => array( 'border_radius' => 0, 'button_case' => 'uppercase' ) )
+		) ) ) );
+		md_test_set_settings( $this->site() );
+		md_test_set_option( 'marketers_delight_styles', array( 'edits' => array( 'broadsheet' => array( 'effects' => array( 'border_radius' => 2 ) ) ) ) );
+		$styles = new md_styles;
+
+		$this->assertSame( array( 'effects' => array( 'border_radius' => 0, 'button_case' => 'uppercase' ) ), $styles->values( 'broadsheet' ) );
+		$this->assertSame( array( 'effects' => array( 'border_radius' => 2, 'button_case' => 'uppercase' ) ), $styles->source( 'broadsheet' ) );
+		$this->assertSame( array(), $styles->values( 'default' ) );
+		$this->assertSame( array(), $styles->active_source() );
+	}
+
+	public function test_activating_a_style_and_back_restores_the_site_exactly() {
+		$this->style( 'broadsheet' );
+		md_test_set_settings( $this->site() );
+		$styles = new md_styles;
+
+		$this->assertTrue( $styles->activate( 'broadsheet' ) );
+		$site = get_option( 'marketers_delight' );
+
+		$this->assertSame( 'broadsheet', md_active_style() );
+		$this->assertArrayNotHasKey( 'effects', $site );
+		$this->assertArrayNotHasKey( 'colors', $site );
+		$this->assertSame( array( 'logo' => 12, 'site_title' => array( 'text' => 'Mine' ) ), $site['logo'] );
+		$this->assertSame( array( 'submenu_width' => 300 ), $site['header'] );
+		$this->assertSame( array(
+			'colors' => array( 'site' => array( 'link_color' => '#111111' ) ),
+			'effects' => array( 'border_radius' => 4 ),
+			'logo' => array( 'site_title' => array( 'text_transform' => 'lowercase' ) )
+		), get_option( 'marketers_delight_styles' )['edits']['default'] );
+		$this->assertFalse( $GLOBALS['__test_autoload']['marketers_delight_styles'] );
+		$this->assertSame( '0px', ( new md_design )->effects()['border_radius'] );
+
+		$this->assertTrue( $styles->activate( 'default' ) );
+
+		$this->assertSame( 'default', md_active_style() );
+		$this->assertEquals( $this->site(), get_option( 'marketers_delight' ) );
+		$this->assertFalse( get_option( 'marketers_delight_styles' ) );
+		$this->assertSame( '4px', ( new md_design )->effects()['border_radius'] );
+	}
+
+	public function test_your_edits_to_a_style_come_back_when_it_is_activated() {
+		$this->style( 'broadsheet' );
+		md_test_set_settings( $this->site() );
+		( new md_save )->apply( 'style:broadsheet', 'effects', array( 'border_radius' => 3 ) );
+
+		( new md_styles )->activate( 'broadsheet' );
+
+		$this->assertSame( array( 'border_radius' => 3 ), get_option( 'marketers_delight' )['effects'] );
+		$this->assertSame( '3px', ( new md_design )->effects()['border_radius'] );
+		$this->assertArrayNotHasKey( 'broadsheet', get_option( 'marketers_delight_styles' )['edits'] );
+	}
+
+	public function test_activating_a_missing_style_changes_nothing() {
+		md_test_set_settings( $this->site() );
+
+		$this->assertSame( 'md_style_missing', ( new md_styles )->activate( 'nope' )->get_error_code() );
+		$this->assertSame( $this->site(), get_option( 'marketers_delight' ) );
+	}
+
+	public function test_colors_follow_the_active_style_unless_given_values() {
+		$this->style( 'broadsheet', array( 'sections' => array( 'design' => array(
+			array( 'scope' => 'site', 'group' => 'colors', 'values' => array( 'palette' => array( 'primary' => array( 'hex' => '#8B1E1E' ) ) ) )
+		) ) ) );
+		md_test_set_settings( array( 'colors' => array( 'palette' => array( 'primary' => array( 'hex' => '#AA0000' ) ) ) ) );
+		( new md_styles )->activate( 'broadsheet' );
+
+		$this->assertSame( '#8B1E1E', ( new md_design_colors )->hex( 'primary' ) );
+		$this->assertSame( '#8B1E1E', md_color_hex( 'primary' ) );
+		$this->assertSame( '#8B1E1E', ( new md_design )->values()['colors']['palette']['primary'] );
+		$this->assertSame( '#123456', ( new md_design_colors( array( 'colors' => array( 'palette' => array( 'primary' => array( 'hex' => '#123456' ) ) ) ) ) )->hex( 'primary' ) );
+	}
+
+	public function test_registered_defaults_never_become_your_edits() {
+		$this->style( 'broadsheet' );
+		md_test_set_filter( 'md_setting_defaults', array( 'effects' => array( 'border_radius' => 8 ), 'colors' => array( 'site' => array( 'link_color' => 'primary' ) ) ) );
+		md_test_set_settings( array( 'logo' => array( 'logo' => 12 ) ) );
+
+		$this->assertSame( 8, md_setting( array( 'effects', 'border_radius' ) ) );
+		$this->assertSame( array(), ( new md_styles )->edits( 'default' ) );
+
+		( new md_styles )->activate( 'broadsheet' );
+
+		$this->assertFalse( get_option( 'marketers_delight_styles' ) );
+		$this->assertSame( array( 'logo' => array( 'logo' => 12 ), 'styles' => array( 'active' => 'broadsheet' ) ), get_option( 'marketers_delight' ) );
 	}
 }

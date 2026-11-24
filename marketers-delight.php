@@ -74,6 +74,7 @@ final class marketers_delight {
 		require_once MD_DIR . 'api/save/save.php';
 		require_once MD_DIR . 'api/design/colors.php';
 		require_once MD_DIR . 'api/design/design.php';
+		require_once MD_DIR . 'api/styles.php';
 		require_once MD_DIR . 'api/assets/css.php';
 		require_once MD_DIR . 'api/design/theme-json.php';
 		require_once MD_DIR . 'api/assets/js.php';
@@ -92,7 +93,6 @@ final class marketers_delight {
 			require_once MD_DIR . 'api/license.php';
 			require_once MD_DIR . 'api/save/widgets.php';
 			require_once MD_DIR . 'api/save/settings-file.php';
-			require_once MD_DIR . 'api/styles.php';
 			require_once MD_DIR . 'admin/admin.php';
 		}
 
@@ -119,7 +119,6 @@ final class marketers_delight {
 		if ( ! is_admin() ) {
 			require_once MD_DIR . 'api/save/widgets.php';
 			require_once MD_DIR . 'api/save/settings-file.php';
-			require_once MD_DIR . 'api/styles.php';
 			require_once MD_DIR . 'api/dropins/manage.php';
 
 			foreach ( array( 'dashboard', 'icons', 'page-settings', 'typography', 'design', 'effects' ) as $file )
@@ -249,6 +248,9 @@ final class marketers_delight {
 
 		$upgrade = new md_upgrade;
 		$upgrade->init();
+
+		$styles = new md_styles;
+		$styles->init();
 
 		$enqueue = new md_enqueue;
 		$enqueue->init();

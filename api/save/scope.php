@@ -3,8 +3,8 @@
  * Where settings are saved. A scope names a place settings live, and target()
  * finds where one group's values and fields are.
  *
- * Scopes: site, post_type:NAME, taxonomy:POST_TYPE/NAME, post:ID, term:ID and
- * user:ID. Saves, forms and abilities all read them the same way.
+ * Scopes: site, post_type:NAME, taxonomy:POST_TYPE/NAME, post:ID, term:ID,
+ * user:ID and style:SLUG. Saves, forms and abilities all read them the same way.
  *
  * @since 6.2
  */
@@ -41,6 +41,12 @@ class md_scope {
 
 		if ( $scope->type === 'post_type' && $value !== '' && sanitize_key( $value ) === $value ) {
 			$scope->name = $scope->post_type = $value;
+
+			return $scope;
+		}
+
+		if ( $scope->type === 'style' && $value !== '' && sanitize_key( $value ) === $value ) {
+			$scope->name = $value;
 
 			return $scope;
 		}
@@ -100,6 +106,9 @@ class md_scope {
 	public function target( $group ) {
 		if ( $this->type === 'site' )
 			return $this->site_target( $group );
+
+		if ( $this->type === 'style' )
+			return $this->style_target( $group );
 
 		if ( in_array( $this->type, array( 'post_type', 'taxonomy' ), true ) )
 			return $this->post_type_target( $group );
@@ -296,6 +305,36 @@ class md_scope {
 			'path' => array( $group ),
 			'fields' => $registered[$group]['fields']
 		);
+	}
+
+	/**
+	 * Your edits to a style, Design groups only: the site's own values for the
+	 * active style, parked in marketers_delight_styles for the others.
+	 *
+	 * @since 6.3
+	 */
+
+	private function style_target( $group ) {
+		$target = $this->site_target( $group );
+		$design = md_design_groups();
+		$styles = new md_styles;
+		$installed = $this->name === 'default' || ! is_wp_error( $styles->get( $this->name ) );
+
+		if ( ! $installed )
+			$target = new WP_Error( 'md_style_missing', sprintf( __( 'The `%s` style isn\'t installed.', 'md' ), $this->name ), array( 'status' => 400 ) );
+		elseif ( ! isset( $design[$group] ) )
+			$target = $this->unknown( $group );
+
+		if ( ! is_wp_error( $target ) ) {
+			$target['fields'] = md_design_keys( $group, $target['fields'] );
+
+			if ( $this->name !== md_active_style() ) {
+				$target['option'] = 'marketers_delight_styles';
+				$target['path'] = array( 'edits', $this->name, $group );
+			}
+		}
+
+		return $target;
 	}
 
 	/**
