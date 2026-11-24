@@ -162,7 +162,7 @@ class md_colors extends md_api {
 			$sections[$key]['changed'] = $this->changed( $edits, $section['keys'] ?? array() );
 		}
 
-		$this->sections( $sections );
+		md_admin::sections( $sections );
 	}
 
 	/**

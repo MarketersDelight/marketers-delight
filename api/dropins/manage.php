@@ -151,7 +151,7 @@ function md_install_dropin( $package, $args = array() ) {
 		return $errors && $errors->has_errors() ? $errors : new WP_Error( 'md_install_failed', __( 'Could not install the Drop-in.', 'md' ) );
 	}
 
-	$slug = $upgrader->installed_dropin;
+	$slug = $upgrader->installed;
 
 	md_protect_dropin_directory( MD_INSTALLED_DROPINS . "/$slug", $filesystem );
 	md_flush_dropin_details();
@@ -159,7 +159,7 @@ function md_install_dropin( $package, $args = array() ) {
 	$details = md_get_dropin_details( $slug );
 	$dropins = md_dropins_setting();
 	$license = md_license_setting();
-	$replaced = $upgrader->replaced_dropin;
+	$replaced = $upgrader->replaced;
 
 	if ( ! $replaced && ! empty( $details['ActivateOnInstall'] ) && current_user_can( 'manage_options' ) && md_check_dropin_requirements( $details ) === true )
 		$dropins['installed'][$slug]['status']['enable'] = true;

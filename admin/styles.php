@@ -24,7 +24,8 @@ class md_styles_screen extends md_api {
 				'name' => $name,
 				'parent' => 'md_colors',
 				'order' => 10,
-				'form' => false
+				'form' => false,
+				'bar_actions' => array( $this, 'bar_actions' )
 			)
 		);
 	}
@@ -39,6 +40,7 @@ class md_styles_screen extends md_api {
 		add_action( 'admin_post_md_style_activate', array( $this, 'activate' ) );
 		add_action( 'admin_post_md_style_reset', array( $this, 'reset' ) );
 		add_action( 'admin_post_md_style_delete', array( $this, 'delete' ) );
+		add_action( 'wp_ajax_md_install_style', array( $this, 'ajax_install' ) );
 		add_action( 'admin_init', array( $this, 'redirect_moved_tabs' ) );
 		add_action( 'admin_enqueue_scripts', array( $this, 'theme_styles' ) );
 		add_action( 'admin_menu', array( $this, 'menu_link' ), 19 );
@@ -119,6 +121,21 @@ class md_styles_screen extends md_api {
 	}
 
 	/**
+	 * Upload Styles, on the right of the save bar, for people who can upload.
+	 *
+	 * @since 6.3
+	 */
+
+	public function bar_actions() {
+		$actions = '';
+
+		if ( $this->can_upload() )
+			$actions = '<div class="md-save-actions">' . md_admin::installer_toggle( 'md_style_upload', __( 'Upload Styles', 'md' ) ) . '</div>';
+
+		return $actions;
+	}
+
+	/**
 	 * Draw the page: Default first, then the installed styles.
 	 *
 	 * @since 6.3
@@ -127,10 +144,59 @@ class md_styles_screen extends md_api {
 	public function admin_page() {
 		$cards = $this->cards();
 		$notice = get_transient( $this->key() );
+		$installer = array();
+
+		if ( $this->can_upload() )
+			$installer = array(
+				'id' => 'md_style_upload',
+				'action' => 'md_install_style',
+				'nonce' => wp_create_nonce( 'md_install_style' ),
+				'accept' => '.zip,.json',
+				'help' => __( 'If you have styles in a .zip or .json file, you may install or update them by uploading them here. Choose several at once to install them together.', 'md' ),
+				'label' => __( 'Style files', 'md' ),
+				'column' => __( 'Style', 'md' ),
+				'list_url' => admin_url( $this->menu_slug ),
+				'text' => array(
+					'replaceAllConfirm' => __( 'NOTICE: You are about to update %d styles with the uploaded versions. Any changes made directly to these style files in /md-styles/ will be overwritten. Your edits to them are kept.', 'md' ),
+					'failed' => __( 'Could not install the style.', 'md' )
+				)
+			);
 
 		delete_transient( $this->key() );
 
 		include md_template( 'admin/styles', true );
+	}
+
+	/**
+	 * Install one uploaded style .zip or .json. `overwrite` replaces an installed
+	 * copy (the Update button).
+	 *
+	 * @since 6.3
+	 */
+
+	public function ajax_install() {
+		check_ajax_referer( 'md_install_style', 'nonce' );
+
+		$file = isset( $_FILES['file'] ) ? $_FILES['file'] : array();
+		$type = strtolower( pathinfo( sanitize_file_name( $file['name'] ?? '' ), PATHINFO_EXTENSION ) );
+		$args = array(
+			'overwrite' => ! empty( $_POST['overwrite'] ),
+			'json' => $type === 'json'
+		);
+
+		if ( empty( $file['tmp_name'] ) || ( $file['error'] ?? null ) !== UPLOAD_ERR_OK || ! in_array( $type, array( 'zip', 'json' ), true ) )
+			wp_send_json_error( array( 'message' => __( 'Choose a style .zip or .json file.', 'md' ) ), 400 );
+
+		$result = $this->styles()->install( $file['tmp_name'], $args );
+
+		if ( is_wp_error( $result ) )
+			wp_send_json_error( array(
+				'code' => $result->get_error_code(),
+				'message' => wp_strip_all_tags( $result->get_error_message() ),
+				'data' => $result->get_error_data()
+			), $result->get_error_code() === 'md_style_exists' ? 409 : 400 );
+
+		wp_send_json_success( $result );
 	}
 
 	/**
@@ -322,6 +388,16 @@ class md_styles_screen extends md_api {
 			$name = is_wp_error( $style ) ? $slug : $style['name'];
 
 		return $name;
+	}
+
+	/**
+	 * Uploads need the same rights as uploading a Drop-in, and file changes on.
+	 *
+	 * @since 6.3
+	 */
+
+	private function can_upload() {
+		return current_user_can( 'install_plugins' ) && current_user_can( 'upload_plugins' );
 	}
 
 	/**

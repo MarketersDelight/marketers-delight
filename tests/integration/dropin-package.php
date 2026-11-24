@@ -11,6 +11,7 @@ require_once dirname( __DIR__, 2 ) . '/api/dropins/manage.php';
 require_once dirname( __DIR__, 2 ) . '/api/dropins/upgrader.php';
 
 $upgrader = new MD_Dropin_Upgrader( new WP_Upgrader_Skin() );
+$upgrader->install_strings();
 $method = new ReflectionMethod( $upgrader, 'discover_package' );
 $method->setAccessible( true );
 $discover = function( $directory ) use ( $upgrader, $method ) {

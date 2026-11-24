@@ -363,6 +363,174 @@ class md_styles {
 	}
 
 	/**
+	 * Install a style from an uploaded .zip (one folder holding style.json) or
+	 * .json ($args['json']). Without `overwrite`, an installed style returns a
+	 * `md_style_exists` error holding both versions.
+	 *
+	 * @since 6.3
+	 */
+
+	public function install( $package, $args = array() ) {
+		$args = wp_parse_args( $args, array(
+			'overwrite' => false,
+			'json' => false,
+			'skin' => null
+		) );
+		$filesystem = md_dropin_filesystem();
+		$result = true;
+
+		if ( ! current_user_can( 'install_plugins' ) || ! current_user_can( 'upload_plugins' ) )
+			$result = new WP_Error( 'md_cannot_install', __( 'Sorry, you are not allowed to install styles.', 'md' ) );
+		elseif ( ! $filesystem )
+			$result = new WP_Error( 'md_filesystem', __( 'Could not access the file system.', 'md' ) );
+		elseif ( ! $filesystem->exists( $this->dir ) && ! $filesystem->mkdir( $this->dir, FS_CHMOD_DIR ) )
+			$result = new WP_Error( 'md_mkdir', __( 'Could not create the md-styles folder.', 'md' ) );
+
+		if ( ! is_wp_error( $result ) ) {
+			md_protect_dropin_directory( $this->dir, $filesystem );
+
+			if ( $args['json'] )
+				$result = $this->install_json( $package, $args['overwrite'], $filesystem );
+			else
+				$result = $this->install_zip( $package, $args );
+		}
+
+		if ( ! is_wp_error( $result ) ) {
+			md_protect_dropin_directory( $this->dir . '/' . $result['slug'], $filesystem );
+			self::$files = array();
+			$style = $this->get( $result['slug'] );
+			$result['name'] = is_wp_error( $style ) ? $result['slug'] : $style['name'];
+			$result['version'] = is_wp_error( $style ) ? '' : $style['version'];
+
+			if ( $result['slug'] === md_active_style() )
+				update_option( 'md_compile_after_upgrade', true, false );
+		}
+
+		return $result;
+	}
+
+	/**
+	 * The folder styles install into.
+	 *
+	 * @since 6.3
+	 */
+
+	public function dir() {
+		return $this->dir;
+	}
+
+	/**
+	 * A style folder's details before it's installed, or a WP_Error when it
+	 * isn't a style.
+	 *
+	 * @since 6.3
+	 */
+
+	public function package( $folder, $slug ) {
+		$path = trailingslashit( $folder ) . 'style.json';
+		$result = new WP_Error( 'md_style_package', __( 'The style folder must contain style.json.', 'md' ) );
+
+		if ( is_file( $path ) && ! is_link( $path ) )
+			$result = $this->read( $path, __( 'The style folder\'s style.json isn\'t an MD style.', 'md' ) );
+
+		if ( ! is_wp_error( $result ) )
+			$result = $this->check( $result, $slug );
+
+		return $result;
+	}
+
+	/**
+	 * The error for an upload of an installed style, with the current and
+	 * uploaded details the upload panel compares.
+	 *
+	 * @since 6.3
+	 */
+
+	public function exists_error( $slug, $uploaded ) {
+		$current = $this->get( $slug );
+		$keys = array(
+			'Name' => 'name',
+			'Version' => 'version',
+			'Author' => 'author',
+			'RequiresMD' => 'requires_md'
+		);
+		$data = array(
+			'slug' => $slug,
+			'current' => array(),
+			'uploaded' => array()
+		);
+
+		foreach ( $keys as $key => $field ) {
+			$data['current'][$key] = is_wp_error( $current ) ? '' : $current[$field];
+			$data['uploaded'][$key] = is_wp_error( $uploaded ) ? '' : $uploaded[$field];
+		}
+
+		return new WP_Error( 'md_style_exists', __( 'This style is already installed.', 'md' ), $data );
+	}
+
+	/**
+	 * Write an uploaded style.json into its own folder, named by its slug.
+	 *
+	 * @since 6.3
+	 */
+
+	private function install_json( $package, $overwrite, $filesystem ) {
+		$file = $this->read( $package, __( 'This file isn\'t an MD style.', 'md' ) );
+		$slug = ! is_wp_error( $file ) && is_string( $file['style']['slug'] ?? null ) ? $file['style']['slug'] : '';
+		$folder = $this->dir . '/' . $slug;
+		$result = $file;
+
+		if ( ! is_wp_error( $file ) && $slug === '' )
+			$result = new WP_Error( 'md_style_slug', __( 'The style file needs a slug.', 'md' ) );
+		elseif ( ! is_wp_error( $file ) )
+			$result = $this->check( $file, $slug );
+
+		if ( ! is_wp_error( $result ) && ! $overwrite && is_dir( $folder ) )
+			$result = $this->exists_error( $slug, $result );
+
+		if ( ! is_wp_error( $result ) ) {
+			$replaced = is_dir( $folder );
+			$written = ( $replaced || $filesystem->mkdir( $folder, FS_CHMOD_DIR ) ) && $filesystem->put_contents( $folder . '/style.json', (string) file_get_contents( $package ), FS_CHMOD_FILE );
+			$result = array(
+				'slug' => $slug,
+				'replaced' => $replaced
+			);
+
+			if ( ! $written )
+				$result = new WP_Error( 'md_style_write', sprintf( __( 'The `%s` folder couldn\'t be written.', 'md' ), $slug ) );
+		}
+
+		return $result;
+	}
+
+	/**
+	 * Install a style .zip with WordPress's upgrader.
+	 *
+	 * @since 6.3
+	 */
+
+	private function install_zip( $package, $args ) {
+		require_once MD_DIR . 'api/styles-upgrader.php';
+
+		$skin = $args['skin'] ? $args['skin'] : new WP_Ajax_Upgrader_Skin();
+		$upgrader = new MD_Style_Upgrader( $skin, $this );
+		$result = $upgrader->install( $package, array( 'overwrite_package' => (bool) $args['overwrite'] ) );
+		$errors = method_exists( $skin, 'get_errors' ) ? $skin->get_errors() : null;
+
+		if ( ! is_wp_error( $result ) && ! $result && $errors && $errors->has_errors() )
+			$result = $errors;
+		elseif ( ! is_wp_error( $result ) && ! $result )
+			$result = new WP_Error( 'md_style_install', __( 'Could not install the style.', 'md' ) );
+		elseif ( ! is_wp_error( $result ) )
+			$result = array(
+				'slug' => $upgrader->installed,
+				'replaced' => $upgrader->replaced
+			);
+
+		return $result;
+	}
+
+	/**
 	 * Save the parked edits, deleting the option once nothing is parked.
 	 *
 	 * @since 6.3
@@ -446,21 +614,35 @@ class md_styles {
 
 		if ( ! isset( self::$files[$path] ) ) {
 			$file = new WP_Error( 'md_style_missing', sprintf( __( 'The `%s` style isn\'t installed.', 'md' ), $slug ) );
+			$not_style = sprintf( __( 'The `%s` folder doesn\'t hold a style file.', 'md' ), $slug );
 
 			if ( is_readable( $path ) )
-				$file = json_decode( (string) file_get_contents( $path ), true, 64 );
-
-			if ( ! is_wp_error( $file ) && ( ! is_array( $file ) || ( $file['format'] ?? '' ) !== 'md-style' ) )
-				$file = new WP_Error( 'md_style_format', sprintf( __( 'The `%s` folder doesn\'t hold a style file.', 'md' ), $slug ) );
-			elseif ( ! is_wp_error( $file ) && ( ! is_numeric( $file['version'] ?? null ) || (int) $file['version'] > 1 ) )
-				$file = new WP_Error( 'md_import_version', __( 'This file was made by a newer version of MD. Update MD, then upload it again.', 'md' ) );
-			elseif ( ! is_wp_error( $file ) )
-				$file['sections']['design'] = is_array( $file['sections']['design'] ?? null ) ? $file['sections']['design'] : array();
+				$file = $this->read( $path, $not_style );
 
 			self::$files[$path] = $file;
 		}
 
 		return self::$files[$path];
+	}
+
+	/**
+	 * Decode a style.json, or a WP_Error ($not_style as its message) when it
+	 * isn't one, or a newer MD made it.
+	 *
+	 * @since 6.3
+	 */
+
+	private function read( $path, $not_style ) {
+		$file = json_decode( (string) file_get_contents( $path ), true, 64 );
+
+		if ( ! is_array( $file ) || ( $file['format'] ?? '' ) !== 'md-style' )
+			$file = new WP_Error( 'md_style_format', $not_style );
+		elseif ( ! is_numeric( $file['version'] ?? null ) || (int) $file['version'] > 1 )
+			$file = new WP_Error( 'md_import_version', __( 'This file was made by a newer version of MD. Update MD, then upload it again.', 'md' ) );
+		else
+			$file['sections']['design'] = is_array( $file['sections']['design'] ?? null ) ? $file['sections']['design'] : array();
+
+		return $file;
 	}
 
 	/**

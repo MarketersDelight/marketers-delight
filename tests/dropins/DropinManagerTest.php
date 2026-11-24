@@ -74,7 +74,7 @@ class DropinManagerTest extends MD_Dropin_TestCase {
 		$nameless = $this->zip( 'nameless', array( 'nameless' => array( 'nameless.php' => "<?php\n" ) ) );
 
 		$this->assertWPError( md_install_dropin( $future ), 'incompatible_md_required_version' );
-		$this->assertWPError( md_install_dropin( $two ), 'invalid_dropin_structure' );
+		$this->assertWPError( md_install_dropin( $two ), 'invalid_folder_structure' );
 		$this->assertWPError( md_install_dropin( $nameless ), 'invalid_dropin_identity' );
 		$this->assertSame( array(), md_get_dropin_details() );
 	}

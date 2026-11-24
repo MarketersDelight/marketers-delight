@@ -6,7 +6,10 @@
 		<p><?php echo esc_html( $notice['message'] ); ?></p>
 	</div>
 
-	<?php endif; ?>
+	<?php endif;
+
+	if ( $installer )
+		md_admin::installer( $installer ); ?>
 
 	<div class="md-styles">
 

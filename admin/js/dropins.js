@@ -5,39 +5,12 @@
 
 		init: function() {
 			this.filters();
-			this.toggle();
-			this.upload();
+			this.installed();
 			this.updates();
 		},
 
 		format: function( string, value ) {
 			return string.replace( '%s', value ).replace( '%d', value );
-		},
-
-		install: function( data ) {
-			var formData = new FormData();
-
-			formData.append( 'action', 'md_install_dropin' );
-			formData.append( 'nonce', MDDropins.nonce );
-
-			$.each( data, function( key, value ) {
-				formData.append( key, value );
-			} );
-
-			return $.ajax( {
-				url: ajaxurl,
-				type: 'POST',
-				dataType: 'json',
-				data: formData,
-				contentType: false,
-				processData: false
-			} );
-		},
-
-		error: function( request ) {
-			var json = request.responseJSON;
-
-			return json && json.data ? json.data : { message: text.failed };
 		},
 
 		filters: function() {
@@ -115,174 +88,18 @@
 			window.history.replaceState( null, '', url.toString() );
 		},
 
-		toggle: function() {
-			$( '.md-upload-toggle' ).on( 'click', function() {
-				var button = $( this ),
-					panel = $( '#' + button.attr( 'aria-controls' ) ),
-					open = button.attr( 'aria-expanded' ) !== 'true';
+		installed: function() {
+			$( '#md_dropin_upload' ).on( 'md-installer-installed', function( e, row, data ) {
+				var status = row.find( '.md-installer-status' );
 
-				button.attr( 'aria-expanded', open ? 'true' : 'false' );
-				panel.prop( 'hidden', ! open );
+				if ( data.replaced )
+					$( '.md-dropins-table tr[data-slug="' + data.slug + '"] .md-dropin-title .md-badge' ).text( data.version );
+				else if ( data.active )
+					status.text( text.activated );
 
-				if ( open )
-					panel.find( 'input[type="file"]' ).trigger( 'focus' );
+				if ( data.activate_url )
+					status.append( ' ', $( '<a class="button button-small"></a>' ).attr( 'href', data.activate_url ).text( text.activate ) );
 			} );
-		},
-
-		upload: function() {
-			var form = $( '.md-dropin-upload-form' ),
-				input = form.find( 'input[type="file"]' ),
-				submit = form.find( 'input[type="submit"]' ),
-				results = $( '.md-dropin-results' ),
-				self = this;
-
-			if ( ! form.length )
-				return;
-
-			input.on( 'change', function() {
-				submit.prop( 'disabled', ! this.files.length );
-			} );
-
-			form.on( 'submit', function( e ) {
-				var files = $.makeArray( input.prop( 'files' ) );
-
-				e.preventDefault();
-
-				if ( ! files.length )
-					return;
-
-				submit.prop( 'disabled', true );
-				input.prop( 'disabled', true );
-				results.prop( 'hidden', false );
-
-				self.queue( $.map( files, function( file ) {
-					var row = $( '<tr class="md-dropin-result"><td><strong></strong></td><td class="md-dropin-result-current">—</td><td class="md-dropin-result-uploaded">—</td><td class="md-dropin-result-requires">—</td><td><span class="md-dropin-result-status"></span></td></tr>' );
-
-					self.resultState( row, 'busy' );
-					row.data( 'file', file ).find( 'strong' ).text( file.name );
-					row.find( '.md-dropin-result-status' ).text( text.installing );
-
-					results.find( 'tbody' ).append( row );
-
-					return function() {
-						return self.uploadOne( file, row, false );
-					};
-				} ) ).always( function() {
-					input.val( '' ).prop( 'disabled', false );
-				} );
-			} );
-
-			results.on( 'click', '.md-dropin-replace-all', function() {
-				var waiting = results.find( '.md-dropin-result.is-exists' );
-
-				if ( ! confirm( self.format( text.replaceAllConfirm, waiting.length ) ) )
-					return;
-
-				self.queue( waiting.map( function() {
-					var row = $( this );
-
-					return function() {
-						return self.uploadOne( row.data( 'file' ), row, true );
-					};
-				} ).get() );
-			} );
-		},
-
-		resultActions: function() {
-			var results = $( '.md-dropin-results' ),
-				waiting = results.find( '.md-dropin-result.is-exists' ).length,
-				busy = results.find( '.md-dropin-result.is-busy' ).length,
-				all = results.find( '.md-dropin-replace-all' ),
-				refresh = results.find( '.md-dropin-results-refresh' );
-
-			all.text( this.format( text.updateAll, waiting ) ).prop( 'hidden', busy || waiting < 2 );
-			refresh.prop( 'hidden', busy || ! results.find( '.is-new' ).length );
-			results.find( '.md-dropin-results-actions' ).prop( 'hidden', all.prop( 'hidden' ) && refresh.prop( 'hidden' ) );
-			results.prop( 'hidden', ! results.find( '.md-dropin-result' ).length );
-		},
-
-		queue: function( jobs ) {
-			var done = $.Deferred(),
-				index = 0;
-
-			function next() {
-				if ( index >= jobs.length ) {
-					done.resolve();
-					return;
-				}
-
-				jobs[index++]().always( next );
-			}
-
-			next();
-
-			return done.promise();
-		},
-
-		uploadOne: function( file, row, overwrite ) {
-			var self = this;
-
-			this.resultState( row, 'busy' );
-			row.find( '.md-dropin-result-status' ).text( text.installing );
-			row.find( '.md-dropin-result-buttons' ).remove();
-			this.resultActions();
-
-			return this.install( { file: file, overwrite: overwrite ? 1 : '' } ).done( function( response ) {
-				self.installed( row, response.data );
-			} ).fail( function( request ) {
-				var error = self.error( request );
-
-				if ( error.code === 'md_dropin_exists' )
-					self.compare( file, row, error.data );
-				else {
-					self.resultState( row, 'error' );
-					row.find( '.md-dropin-result-status' ).text( error.message );
-				}
-			} ).always( function() {
-				self.resultActions();
-			} );
-		},
-
-		resultState: function( row, state ) {
-			row.removeClass( 'is-busy is-done is-error is-exists' ).addClass( 'is-' + state );
-		},
-
-		installed: function( row, data ) {
-			var status = row.find( '.md-dropin-result-status' );
-
-			this.resultState( row, 'done' );
-			row.toggleClass( 'is-new', ! data.replaced );
-			row.find( 'strong' ).text( data.name );
-			row.find( '.md-dropin-result-uploaded' ).text( data.version );
-
-			if ( data.replaced )
-				$( '.md-dropins-table tr[data-slug="' + data.slug + '"] .md-dropin-title .md-badge' ).text( data.version );
-
-			status.text( data.replaced ? text.replaced : ( data.active ? text.activated : text.installed ) );
-
-			if ( data.activate_url )
-				status.append( ' ', $( '<a class="button button-small"></a>' ).attr( 'href', data.activate_url ).text( text.activate ) );
-		},
-
-		compare: function( file, row, data ) {
-			var self = this;
-
-			this.resultState( row, 'exists' );
-			row.find( 'strong' ).text( data.current.Name || file.name );
-			row.find( '.md-dropin-result-current' ).text( data.current.Version || '—' );
-			row.find( '.md-dropin-result-uploaded' ).text( data.uploaded.Version || '—' );
-			row.find( '.md-dropin-result-requires' ).text( data.uploaded.RequiresMD || '—' );
-			row.find( '.md-dropin-result-status' ).text( text.exists ).after(
-				$( '<span class="md-dropin-result-buttons"></span>' ).append(
-					$( '<button type="button" class="button button-small button-primary"></button>' ).text( text.replace ).on( 'click', function() {
-						self.uploadOne( file, row, true );
-					} ),
-					$( '<button type="button" class="button button-small"></button>' ).text( text.cancel ).on( 'click', function() {
-						row.remove();
-						self.resultActions();
-					} )
-				)
-			);
 		},
 
 		updates: function() {
@@ -326,7 +143,7 @@
 					} );
 				} );
 
-				self.queue( jobs ).always( function() {
+				MDInstaller.queue( jobs ).always( function() {
 					if ( card.find( '.md-update-row.is-error' ).length ) {
 						button.prop( 'disabled', false ).removeClass( 'is-busy' );
 						self.counts( card );

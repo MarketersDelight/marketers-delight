@@ -66,6 +66,9 @@
 		if ( ! empty( $admin_pages[$page_id]['bar_actions'] ) && is_callable( $admin_pages[$page_id]['bar_actions'] ) )
 			$save_actions .= call_user_func( $admin_pages[$page_id]['bar_actions'] );
 
+		if ( $tab && ! empty( $admin_tabs[$tab]['bar_actions'] ) && is_callable( $admin_tabs[$tab]['bar_actions'] ) )
+			$save_actions .= call_user_func( $admin_tabs[$tab]['bar_actions'] );
+
 		$edited_style = $page === 'md_colors' && isset( $_GET['md_style'] ) ? '&md_style=' . sanitize_key( $_GET['md_style'] ) : '';
 	?>
 

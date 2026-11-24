@@ -1,6 +1,6 @@
 <?php
 
-require_once ABSPATH . 'wp-admin/includes/class-wp-upgrader.php';
+require_once dirname( __DIR__ ) . '/upgrader.php';
 require_once __DIR__ . '/upgrader-skin.php';
 
 /**
@@ -11,13 +11,10 @@ require_once __DIR__ . '/upgrader-skin.php';
  * @since 5.4
  */
 
-class MD_Dropin_Upgrader extends WP_Upgrader {
+class MD_Dropin_Upgrader extends MD_Upgrader {
 
-	public $new_dropin_data = array();
-	private $expected_dropin = '';
-	private $staged_package = '';
-	public $installed_dropin = '';
-	public $replaced_dropin = false;
+	protected $type = 'dropin';
+	protected $backup = 'dropins';
 
 	/**
 	 * Set strings for various parts of the Upgrader interface (thanks, Core!)
@@ -55,6 +52,28 @@ class MD_Dropin_Upgrader extends WP_Upgrader {
 		$this->strings['process_failed'] = __( 'Drop-in installation failed.', 'md' );
 		$this->strings['process_success'] = __( 'Drop-in installed successfully.', 'md' );
 		$this->strings['process_success_specific'] = __( 'Successfully installed the Drop-in <strong>%1$s %2$s</strong>.', 'md' );
+		$this->strings['one_folder'] = __( 'The ZIP must contain one Drop-in folder.', 'md' );
+		$this->strings['valid_folder'] = __( 'The ZIP must contain one valid Drop-in folder.', 'md' );
+	}
+
+	/**
+	 * Drop-ins install into md-dropins.
+	 *
+	 * @since 6.3
+	 */
+
+	protected function folder() {
+		return MD_INSTALLED_DROPINS;
+	}
+
+	/**
+	 * A Drop-in is valid when its main file and details check out.
+	 *
+	 * @since 6.3
+	 */
+
+	protected function validate( $directory, $slug ) {
+		return md_validate_dropin_package( $directory, $slug );
 	}
 
 	/**
@@ -118,7 +137,7 @@ class MD_Dropin_Upgrader extends WP_Upgrader {
 				continue;
 			}
 
-			$this->expected_dropin = $slug;
+			$this->expected = $slug;
 
 			$result = $this->run( array(
 				'package' => $current[$path]['package'],
@@ -130,7 +149,7 @@ class MD_Dropin_Upgrader extends WP_Upgrader {
 					'dropin' => $path,
 					'type' => 'dropin',
 					'action' => 'update',
-					'temp_backup' => array( 'slug' => $slug, 'src' => MD_INSTALLED_DROPINS, 'dir' => 'dropins' )
+					'temp_backup' => array( 'slug' => $slug, 'src' => MD_INSTALLED_DROPINS, 'dir' => $this->backup )
 				)
 			) );
 
@@ -151,107 +170,13 @@ class MD_Dropin_Upgrader extends WP_Upgrader {
 	}
 
 	/**
-	 * Install a Drop-in from a local ZIP or a package URL. Without
-	 * `overwrite_package`, an installed Drop-in returns a
-	 * `md_dropin_exists` error holding both versions.
-	 *
-	 * @since 5.4
-	 */
-
-	public function install( $package, $args = array() ) {
-		$parsed_args = wp_parse_args( $args, array( 'overwrite_package' => false ) );
-
-		$this->installed_dropin = $this->expected_dropin = '';
-		$this->replaced_dropin = false;
-
-		$this->init();
-		$this->install_strings();
-
-		$connected = $this->fs_connect( array( WP_CONTENT_DIR, MD_INSTALLED_DROPINS ) );
-
-		if ( ! $connected || is_wp_error( $connected ) )
-			return $connected;
-
-		$downloaded = '';
-
-		if ( preg_match( '#^https?://#i', (string) $package ) ) {
-			$downloaded = $this->download_package( $package );
-
-			if ( is_wp_error( $downloaded ) )
-				return $downloaded;
-
-			$package = $downloaded;
-		}
-
-		$working_directory = parent::unpack_package( $package, false );
-
-		if ( is_wp_error( $working_directory ) ) {
-			$this->delete_download( $downloaded );
-
-			return $working_directory;
-		}
-
-		global $wp_filesystem;
-
-		$directory = str_replace( trailingslashit( $wp_filesystem->wp_content_dir() ), trailingslashit( WP_CONTENT_DIR ), $working_directory );
-
-		$dropin_slug = $this->discover_package( $directory );
-
-		if ( ! is_wp_error( $dropin_slug ) && ! $parsed_args['overwrite_package'] && is_dir( MD_INSTALLED_DROPINS . "/$dropin_slug" ) )
-			$dropin_slug = $this->exists_error( $dropin_slug, $directory );
-
-		if ( is_wp_error( $dropin_slug ) ) {
-			$wp_filesystem->delete( $working_directory, true );
-			$this->delete_download( $downloaded );
-
-			return $dropin_slug;
-		}
-
-		$this->expected_dropin = $dropin_slug;
-		$this->installed_dropin = $dropin_slug;
-		$this->staged_package = $working_directory;
-		$this->replaced_dropin = is_dir( MD_INSTALLED_DROPINS . "/$dropin_slug" );
-
-		add_filter( 'upgrader_source_selection', array( $this, 'check_package' ) );
-
-		$hook_extra = array( 'type' => 'dropin', 'action' => 'install' );
-
-		if ( $this->replaced_dropin )
-			$hook_extra['temp_backup'] = array( 'slug' => $dropin_slug, 'src' => MD_INSTALLED_DROPINS, 'dir' => 'dropins' );
-
-		$result = $this->run( array(
-			'package' => $package,
-			'destination' => MD_INSTALLED_DROPINS . '/' . $dropin_slug,
-			'clear_destination' => $parsed_args['overwrite_package'],
-			'clear_working' => true,
-			'hook_extra' => $hook_extra
-		) );
-
-		remove_filter( 'upgrader_source_selection', array( $this, 'check_package' ) );
-
-		if ( $wp_filesystem->exists( $working_directory ) )
-			$wp_filesystem->delete( $working_directory, true );
-
-		$this->staged_package = '';
-		$this->delete_download( $downloaded );
-
-		if ( ! $result || is_wp_error( $result ) )
-			return $result;
-
-		if ( $this->replaced_dropin )
-			do_action( 'upgrader_overwrote_package', $package, $this->new_dropin_data, 'dropin' );
-
-		return true;
-	}
-
-	/**
 	 * The error for an upload of an installed Drop-in, with the current
 	 * and uploaded details the replace screen compares.
 	 *
 	 * @since 6.2
 	 */
 
-	private function exists_error( $slug, $directory ) {
+	protected function exists_error( $slug, $directory ) {
 		$current = md_get_dropin_details( $slug );
 		$uploaded = md_read_dropin_details( trailingslashit( $directory ) . $slug, $slug );
 		$keys = array( 'Name', 'Version', 'Author', 'RequiresWP', 'RequiresPHP', 'RequiresMD' );
@@ -265,89 +190,5 @@ class MD_Dropin_Upgrader extends WP_Upgrader {
 		return new WP_Error( 'md_dropin_exists', __( 'This Drop-in is already installed.', 'md' ), $data );
 	}
 
-	/**
-	 * Remove a package downloaded from a URL.
-	 *
-	 * @since 6.2
-	 */
-
-	private function delete_download( $file ) {
-		if ( $file && is_file( $file ) )
-			wp_delete_file( $file );
-	}
-
-	/**
-	 * Identify a manual upload by its single top-level Drop-in folder.
-	 *
-	 * @since 6.0.1
-	 *
-	 * @param string $directory Local path to the unpacked ZIP contents.
-	 * @return string|WP_Error Validated Drop-in slug or a package validation error.
-	 */
-
-	private function discover_package( $directory ) {
-		$entries = is_dir( $directory ) && ! is_link( $directory ) ? scandir( $directory ) : false;
-		$entries = $entries === false ? array() : array_values( array_diff( $entries, array( '.', '..', '__MACOSX' ) ) );
-
-		if ( count( $entries ) !== 1 )
-			return new WP_Error( 'invalid_dropin_structure', __( 'The ZIP must contain one Drop-in folder.', 'md' ) );
-
-		$slug = $entries[0];
-		$folder = trailingslashit( $directory ) . $slug;
-
-		if ( ! preg_match( '/^[a-z0-9_-]+$/', $slug ) || ! is_dir( $folder ) || is_link( $folder ) )
-			return new WP_Error( 'invalid_dropin_structure', __( 'The ZIP must contain one valid Drop-in folder.', 'md' ) );
-
-		$details = md_validate_dropin_package( $folder, $slug );
-
-		return is_wp_error( $details ) ? $details : $slug;
-	}
-
-	/**
-	 * Reuse the manual upload already unpacked for slug discovery.
-	 *
-	 * @since 6.0.1
-	 */
-
-	public function unpack_package( $package, $delete_package = true ) {
-		if ( $this->staged_package ) {
-			$directory = $this->staged_package;
-			$this->staged_package = '';
-
-			return $directory;
-		}
-
-		return parent::unpack_package( $package, $delete_package );
-	}
-
-	/**
-	 * Make sure the Drop-in package contains valid file format.
-	 *
-	 * @since 5.4
-	 */
-
-	public function check_package( $source ) {
-		global $wp_filesystem;
-
-		$this->new_dropin_data = array();
-
-		if ( is_wp_error( $source ) )
-			return $source;
-
-		$content_dir = trailingslashit( $wp_filesystem->wp_content_dir() );
-		$working_directory = str_replace( $content_dir, trailingslashit( WP_CONTENT_DIR ), $source );
-
-		if ( $working_directory === $source && strpos( $source, trailingslashit( WP_CONTENT_DIR ) ) !== 0 )
-			return new WP_Error( 'invalid_dropin_source', __( 'Could not inspect the Drop-in package.', 'md' ) );
-
-		$data = md_validate_dropin_package( $working_directory, $this->expected_dropin );
-
-		if ( is_wp_error( $data ) )
-			return $data;
-
-		$this->new_dropin_data = $data;
-
-		return $source;
-	}
 
 }

@@ -6,6 +6,7 @@
 		<testsuite name="dropins">
 			<file>tests/dropins/DropinHeadersTest.php</file>
 			<file>tests/dropins/DropinManagerTest.php</file>
+			<file>tests/dropins/StyleInstallTest.php</file>
 		</testsuite>
 	</testsuites>
 </phpunit>

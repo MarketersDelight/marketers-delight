@@ -270,6 +270,7 @@ class md_admin {
 		wp_localize_script( 'marketers-delight', 'MDJS', $vars );
 		wp_register_script( 'md-color', MD_URL . 'admin/js/jscolor.js', array(), md_ver( 'admin/js/jscolor.js' ), true );
 		wp_register_script( 'md-sortable', MD_URL . 'admin/js/sortable.js', array(), md_ver( 'admin/js/sortable.js' ), true );
+		wp_register_script( 'md-installer', MD_URL . 'admin/js/installer.js', array( 'jquery' ), md_ver( 'admin/js/installer.js' ), true );
 	}
 
 	/**
@@ -383,6 +384,80 @@ class md_admin {
 		include md_template( 'admin/admin', true );
 
 		echo md_save_settings::close_form( ob_get_clean() );
+	}
+
+	/**
+	 * Draw a page as sections: a list of links on the left and the current section
+	 * (?section=key, else the first) on the right. Each section is key => group, label,
+	 * description, groups of rows (see md_fields::section_rows()), optional icon,
+	 * devices and changed, and a callback given the key and section.
+	 *
+	 * @since 6.3
+	 */
+
+	public static function sections( $sections ) {
+		$current = isset( $_GET['section'] ) ? sanitize_key( $_GET['section'] ) : '';
+		$request = isset( $_SERVER['REQUEST_URI'] ) ? wp_unslash( $_SERVER['REQUEST_URI'] ) : '';
+		$url = remove_query_arg( array( 'section', 'settings-updated' ), $request );
+
+		if ( ! isset( $sections[$current] ) )
+			$current = key( $sections );
+
+		$section = $sections[$current];
+
+		include md_template( 'admin/sections', true );
+	}
+
+	/**
+	 * Draw a package installer: an upload form that installs each file over
+	 * AJAX ($args['action'], $args['nonce']) and a results table with Replace. See
+	 * admin/js/installer.js; the button from installer_toggle() opens it.
+	 *
+	 * @since 6.3
+	 */
+
+	public static function installer( $args ) {
+		$installer = wp_parse_args( $args, array(
+			'id' => '',
+			'action' => '',
+			'nonce' => '',
+			'accept' => '.zip',
+			'help' => '',
+			'label' => '',
+			'column' => '',
+			'list_url' => '',
+			'text' => array()
+		) );
+		$text = array(
+			'installing' => __( 'Installing…', 'md' ),
+			'installed' => __( 'Installed', 'md' ),
+			'replaced' => __( 'Updated', 'md' ),
+			'exists' => __( 'Already Installed', 'md' ),
+			'replace' => __( 'Update', 'md' ),
+			'replaceAll' => __( 'Update all (%d)', 'md' ),
+			'replaceAllConfirm' => '',
+			'cancel' => __( 'Cancel', 'md' ),
+			'failed' => __( 'Could not install the file.', 'md' )
+		);
+		$config = array(
+			'action' => $installer['action'],
+			'nonce' => $installer['nonce'],
+			'text' => array_merge( $text, $installer['text'] )
+		);
+
+		wp_enqueue_script( 'md-installer' );
+
+		include md_template( 'admin/installer', true );
+	}
+
+	/**
+	 * The button that opens an installer.
+	 *
+	 * @since 6.3
+	 */
+
+	public static function installer_toggle( $id, $label ) {
+		return '<button type="button" class="button button-primary md-installer-toggle" aria-expanded="false" aria-controls="' . esc_attr( $id ) . '">' . esc_html( $label ) . '</button>';
 	}
 
 	/**

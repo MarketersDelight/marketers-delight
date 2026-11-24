@@ -70,7 +70,7 @@ class md_dropins extends md_api {
 
 		$table = self::table();
 		$search = isset( $_REQUEST['s'] ) ? sanitize_text_field( wp_unslash( $_REQUEST['s'] ) ) : '';
-		$upload = current_user_can( 'upload_plugins' ) ? '<button type="button" class="button button-primary md-upload-toggle" aria-expanded="false" aria-controls="md_dropin_upload">' . esc_html__( 'Upload Drop-ins', 'md' ) . '</button>' : '';
+		$upload = current_user_can( 'upload_plugins' ) ? md_admin::installer_toggle( 'md_dropin_upload', __( 'Upload Drop-ins', 'md' ) ) : '';
 
 		return '<div class="md-save-actions md-dropins-actions">' .
 			'<form method="get" class="md-dropins-search" role="search">' .
@@ -247,21 +247,13 @@ class md_dropins extends md_api {
 
 		$script = 'admin/js/dropins.js';
 
-		wp_enqueue_script( 'md-dropins', MD_URL . $script, array( 'jquery' ), md_ver( $script ), true );
+		wp_enqueue_script( 'md-dropins', MD_URL . $script, array( 'jquery', 'md-installer' ), md_ver( $script ), true );
 		wp_localize_script( 'md-dropins', 'MDDropins', array(
 			'nonce' => wp_create_nonce( 'md-dropins' ),
 			'updatesNonce' => wp_create_nonce( 'updates' ),
 			'theme' => get_template(),
 			'text' => array(
-				'installing' => __( 'Installing…', 'md' ),
-				'installed' => __( 'Installed', 'md' ),
 				'activated' => __( 'Installed and activated', 'md' ),
-				'replaced' => __( 'Updated', 'md' ),
-				'exists' => __( 'Already Installed', 'md' ),
-				'replace' => __( 'Update', 'md' ),
-				'replaceAllConfirm' => __( 'NOTICE: You are about to update %d Drop-ins with the uploaded versions. Any changes made directly to these Drop-in files in /md-dropins/ will be overwritten.', 'md' ),
-				'cancel' => __( 'Cancel', 'md' ),
-				'failed' => __( 'Could not install the Drop-in.', 'md' ),
 				'activate' => __( 'Activate', 'md' ),
 				'updated' => __( 'Updated to %s', 'md' ),
 				'updating' => __( 'Updating…', 'md' ),
@@ -299,6 +291,19 @@ class md_dropins extends md_api {
 		}
 
 		$table = self::table();
+		$installer = array(
+			'id' => 'md_dropin_upload',
+			'action' => 'md_install_dropin',
+			'nonce' => wp_create_nonce( 'md-dropins' ),
+			'help' => __( 'If you have Drop-ins in a .zip format, you may install or update them by uploading them here. Choose several at once to install them together.', 'md' ),
+			'label' => __( 'Drop-in zip files', 'md' ),
+			'column' => __( 'Drop-in', 'md' ),
+			'list_url' => admin_url( 'admin.php?page=md_dropins' ),
+			'text' => array(
+				'replaceAllConfirm' => __( 'NOTICE: You are about to update %d Drop-ins with the uploaded versions. Any changes made directly to these Drop-in files in /md-dropins/ will be overwritten.', 'md' ),
+				'failed' => __( 'Could not install the Drop-in.', 'md' )
+			)
+		);
 
 		include md_template( 'admin/dropins/list', true );
 	}
