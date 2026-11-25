@@ -67,7 +67,7 @@
 	width: 100%;
 }
 
-.media-latest > .tag {
+.media-latest > .taglink {
 	inset-block-start: var(--md-half);
 	inset-inline-start: var(--md-half);
 	position: absolute;
