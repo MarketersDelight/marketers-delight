@@ -8,7 +8,7 @@ $posted = sprintf( __( '%s ago', 'md' ), human_time_diff( get_post_time( 'U', tr
 if ( has_post_thumbnail( $latest ) )
 	echo get_the_post_thumbnail( $latest, $size === 'full' ? 'medium_large' : $size );
 
-echo '<time class="tag" datetime="' . esc_attr( get_the_date( 'c', $latest ) ) . '" title="' . esc_attr( get_the_date( '', $latest ) ) . '">' . esc_html( apply_filters( 'md_latest_media_label', $posted, $latest ) ) . '</time>';
+echo '<time class="taglink" datetime="' . esc_attr( get_the_date( 'c', $latest ) ) . '" title="' . esc_attr( get_the_date( '', $latest ) ) . '">' . esc_html( apply_filters( 'md_latest_media_label', $posted, $latest ) ) . '</time>';
 
 if ( $terms && ! is_wp_error( $terms ) )
 	echo '<p class="lede">' . esc_html( $terms[0]->name ) . '</p>';
