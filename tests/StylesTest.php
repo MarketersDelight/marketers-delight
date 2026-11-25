@@ -1,6 +1,6 @@
 <?php
 /**
- * Tests md_styles (api/styles.php): reading style packages from md-styles
+ * Tests md_styles (api/styles/styles.php): reading style packages from md-styles
  * folders, refusing ones that can't be used, and trimming their values to Design.
  *
  * @since 6.3
@@ -302,7 +302,7 @@ class StylesTest extends MD_TestCase {
 		md_test_set_settings( $this->site() );
 		$styles = new md_styles;
 
-		$this->assertTrue( $styles->activate( 'broadsheet' ) );
+		$this->assertTrue( $styles->make_default( 'broadsheet' ) );
 		$site = get_option( 'marketers_delight' );
 
 		$this->assertSame( 'broadsheet', md_active_style() );
@@ -318,7 +318,7 @@ class StylesTest extends MD_TestCase {
 		$this->assertFalse( $GLOBALS['__test_autoload']['marketers_delight_styles'] );
 		$this->assertSame( '0px', ( new md_design )->effects()['border_radius'] );
 
-		$this->assertTrue( $styles->activate( 'default' ) );
+		$this->assertTrue( $styles->make_default( 'default' ) );
 
 		$this->assertSame( 'default', md_active_style() );
 		$this->assertEquals( $this->site(), get_option( 'marketers_delight' ) );
@@ -331,7 +331,7 @@ class StylesTest extends MD_TestCase {
 		md_test_set_settings( $this->site() );
 		( new md_save )->apply( 'style:broadsheet', 'effects', array( 'border_radius' => 3 ) );
 
-		( new md_styles )->activate( 'broadsheet' );
+		( new md_styles )->make_default( 'broadsheet' );
 
 		$this->assertSame( array( 'border_radius' => 3 ), get_option( 'marketers_delight' )['effects'] );
 		$this->assertSame( '3px', ( new md_design )->effects()['border_radius'] );
@@ -361,19 +361,90 @@ class StylesTest extends MD_TestCase {
 		$this->assertSame( array( 'submenu_width' => 300 ), $site['header'] );
 	}
 
+	public function test_resetting_paths_clears_only_those_edits_on_the_active_style() {
+		md_test_set_settings( array_merge( $this->site(), array( 'colors' => array(
+			'site' => array( 'link_color' => '#111111' ),
+			'header' => array( 'bg_color' => '#222222', 'menu' => array( 'link_color' => '#333333' ) )
+		) ) ) );
+
+		$this->assertTrue( ( new md_styles )->reset( 'default', array( array( 'colors', 'header' ), array( 'effects', 'border_radius' ) ) ) );
+		$site = get_option( 'marketers_delight' );
+
+		$this->assertSame( array( 'site' => array( 'link_color' => '#111111' ) ), $site['colors'] );
+		$this->assertArrayNotHasKey( 'effects', $site );
+		$this->assertSame( array( 'logo' => 12, 'site_title' => array( 'text' => 'Mine', 'text_transform' => 'lowercase' ) ), $site['logo'], 'Other settings and design values outside the paths stay.' );
+	}
+
+	public function test_resetting_paths_on_an_inactive_style_trims_its_parked_edits() {
+		$this->style( 'broadsheet' );
+		md_test_set_settings( $this->site() );
+		md_test_set_option( 'marketers_delight_styles', array( 'edits' => array( 'broadsheet' => array(
+			'colors' => array( 'header' => array( 'bg_color' => '#222222' ), 'site' => array( 'link_color' => '#111111' ) ),
+			'effects' => array( 'border_radius' => 2 )
+		) ) ) );
+		$styles = new md_styles;
+
+		$styles->reset( 'broadsheet', array( array( 'colors', 'header' ) ) );
+
+		$this->assertSame( array( 'colors' => array( 'site' => array( 'link_color' => '#111111' ) ), 'effects' => array( 'border_radius' => 2 ) ), $styles->edits( 'broadsheet' ) );
+
+		$styles->reset( 'broadsheet', array( array( 'colors', 'site' ), array( 'effects', 'border_radius' ) ) );
+
+		$this->assertFalse( get_option( 'marketers_delight_styles' ), 'Clearing the last edits removes the option.' );
+	}
+
 	public function test_the_active_or_a_missing_style_cant_be_deleted() {
 		$this->style( 'broadsheet' );
 		md_test_set_settings( $this->site() );
-		( new md_styles )->activate( 'broadsheet' );
+		( new md_styles )->make_default( 'broadsheet' );
 
 		$this->assertSame( 'md_style_active', ( new md_styles )->delete( 'broadsheet' )->get_error_code() );
 		$this->assertSame( 'md_style_missing', ( new md_styles )->delete( 'nope' )->get_error_code() );
 	}
 
+	public function test_active_styles_start_with_the_default_and_skip_missing_ones() {
+		$this->style( 'broadsheet' );
+		md_test_set_settings( array( 'styles' => array( 'chooser' => array( 'broadsheet', 'gone', 'default' ) ) ) );
+
+		$this->assertSame( array( 'default', 'broadsheet' ), ( new md_styles )->active_styles() );
+	}
+
+	public function test_activating_adds_to_the_active_styles_and_the_default_stays() {
+		$this->style( 'broadsheet' );
+		md_test_set_settings( array() );
+		$styles = new md_styles;
+
+		$this->assertTrue( $styles->activate( 'broadsheet' ) );
+		$this->assertSame( 'default', md_active_style() );
+		$this->assertSame( array( 'default', 'broadsheet' ), $styles->active_styles() );
+		$this->assertSame( 'md_style_default', $styles->activate( 'default', false )->get_error_code() );
+		$this->assertSame( 'md_style_active', $styles->delete( 'broadsheet' )->get_error_code() );
+
+		$this->assertTrue( $styles->activate( 'broadsheet', false ) );
+		$this->assertSame( array( 'default' ), $styles->active_styles() );
+		$this->assertArrayNotHasKey( 'styles', (array) get_option( 'marketers_delight' ) );
+	}
+
+	public function test_make_default_swaps_a_lone_default_and_keeps_others_active() {
+		$this->style( 'broadsheet' );
+		$this->style( 'square' );
+		md_test_set_settings( array() );
+		$styles = new md_styles;
+
+		$styles->make_default( 'broadsheet' );
+
+		$this->assertSame( array( 'broadsheet' ), $styles->active_styles(), 'A lone default swaps, so no chooser appears.' );
+
+		$styles->activate( 'square' );
+		$styles->make_default( 'square' );
+
+		$this->assertSame( array( 'square', 'broadsheet' ), $styles->active_styles(), 'With others active, the old default stays active.' );
+	}
+
 	public function test_activating_a_missing_style_changes_nothing() {
 		md_test_set_settings( $this->site() );
 
-		$this->assertSame( 'md_style_missing', ( new md_styles )->activate( 'nope' )->get_error_code() );
+		$this->assertSame( 'md_style_missing', ( new md_styles )->make_default( 'nope' )->get_error_code() );
 		$this->assertSame( $this->site(), get_option( 'marketers_delight' ) );
 	}
 
@@ -382,7 +453,7 @@ class StylesTest extends MD_TestCase {
 			array( 'scope' => 'site', 'group' => 'colors', 'values' => array( 'palette' => array( 'primary' => array( 'hex' => '#8B1E1E' ) ) ) )
 		) ) ) );
 		md_test_set_settings( array( 'colors' => array( 'palette' => array( 'primary' => array( 'hex' => '#AA0000' ) ) ) ) );
-		( new md_styles )->activate( 'broadsheet' );
+		( new md_styles )->make_default( 'broadsheet' );
 
 		$this->assertSame( '#8B1E1E', ( new md_design_colors )->hex( 'primary' ) );
 		$this->assertSame( '#8B1E1E', md_color_hex( 'primary' ) );
@@ -398,7 +469,7 @@ class StylesTest extends MD_TestCase {
 		$this->assertSame( 8, md_setting( array( 'effects', 'border_radius' ) ) );
 		$this->assertSame( array(), ( new md_styles )->edits( 'default' ) );
 
-		( new md_styles )->activate( 'broadsheet' );
+		( new md_styles )->make_default( 'broadsheet' );
 
 		$this->assertFalse( get_option( 'marketers_delight_styles' ) );
 		$this->assertSame( array( 'logo' => array( 'logo' => 12 ), 'styles' => array( 'active' => 'broadsheet' ) ), get_option( 'marketers_delight' ) );
@@ -422,7 +493,7 @@ class StylesTest extends MD_TestCase {
 		$this->style( 'square' );
 		file_put_contents( "{$this->dir}/square/css.php", '<?php echo $scope; ?> .post-title { border-bottom: 3px double; }' );
 		md_test_set_settings( array() );
-		( new md_styles )->activate( 'square' );
+		( new md_styles )->make_default( 'square' );
 
 		$css = new md_css;
 		$style_css = new ReflectionMethod( 'md_css', 'style_css' );

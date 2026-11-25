@@ -169,6 +169,123 @@ function md_color_luminance( $color ) {
 }
 
 /**
+ * The WCAG contrast ratio of two colors, from 1 to 21. A color that can't be
+ * measured counts as readable (21), so nothing changes it.
+ *
+ * @since 6.3
+ */
+
+function md_color_contrast( $first, $second ) {
+	$first = md_color_luminance( $first );
+	$second = md_color_luminance( $second );
+	$ratio = 21;
+
+	if ( $first !== null && $second !== null )
+		$ratio = ( max( $first, $second ) + 0.05 ) / ( min( $first, $second ) + 0.05 );
+
+	return $ratio;
+}
+
+/**
+ * A hex color as hue (0-360), saturation and lightness (0-1).
+ *
+ * @since 6.3
+ */
+
+function md_color_hsl( $hex ) {
+	$hex = preg_replace( '/^#?([a-f0-9])([a-f0-9])([a-f0-9])$/i', '$1$1$2$2$3$3', ltrim( $hex, '#' ) );
+	$channels = array_map( 'hexdec', str_split( substr( $hex, 0, 6 ), 2 ) );
+	$r = $channels[0] / 255;
+	$g = $channels[1] / 255;
+	$b = $channels[2] / 255;
+	$max = max( $r, $g, $b );
+	$min = min( $r, $g, $b );
+	$l = ( $max + $min ) / 2;
+	$h = 0;
+	$s = 0;
+
+	if ( $max !== $min ) {
+		$d = $max - $min;
+		$s = $l > 0.5 ? $d / ( 2 - $max - $min ) : $d / ( $max + $min );
+
+		if ( $max === $r )
+			$h = ( $g - $b ) / $d + ( $g < $b ? 6 : 0 );
+		elseif ( $max === $g )
+			$h = ( $b - $r ) / $d + 2;
+		else
+			$h = ( $r - $g ) / $d + 4;
+
+		$h *= 60;
+	}
+
+	return array( $h, $s, $l );
+}
+
+/**
+ * A hue, saturation and lightness array (see md_color_hsl()) as a hex color.
+ *
+ * @since 6.3
+ */
+
+function md_color_from_hsl( $hsl ) {
+	$h = $hsl[0];
+	$s = $hsl[1];
+	$l = $hsl[2];
+	$c = ( 1 - abs( 2 * $l - 1 ) ) * $s;
+	$x = $c * ( 1 - abs( fmod( $h / 60, 2 ) - 1 ) );
+	$m = $l - $c / 2;
+	$sector = (int) floor( $h / 60 ) % 6;
+	$rgb = array(
+		array( $c, $x, 0 ),
+		array( $x, $c, 0 ),
+		array( 0, $c, $x ),
+		array( 0, $x, $c ),
+		array( $x, 0, $c ),
+		array( $c, 0, $x )
+	);
+	$hex = '#';
+
+	foreach ( $rgb[$sector] as $channel )
+		$hex .= sprintf( '%02X', (int) round( ( $channel + $m ) * 255 ) );
+
+	return $hex;
+}
+
+/**
+ * A color with its lightness flipped (light gray becomes dark gray), kept off
+ * pure black and white.
+ *
+ * @since 6.3
+ */
+
+function md_color_flip( $hex ) {
+	$hsl = md_color_hsl( $hex );
+	$hsl[2] = 0.07 + ( 1 - $hsl[2] ) * 0.86;
+
+	return md_color_from_hsl( $hsl );
+}
+
+/**
+ * A color made lighter or darker, keeping its hue, until it reaches $ratio
+ * contrast with $background.
+ *
+ * @since 6.3
+ */
+
+function md_color_readable( $hex, $background, $ratio = 4.5 ) {
+	$hsl = md_color_hsl( $hex );
+	$step = md_color_is_light( $background ) ? -0.02 : 0.02;
+	$color = $hex;
+
+	while ( md_color_contrast( $color, $background ) < $ratio && $hsl[2] > 0 && $hsl[2] < 1 ) {
+		$hsl[2] = max( 0, min( 1, $hsl[2] + $step ) );
+		$color = md_color_from_hsl( $hsl );
+	}
+
+	return $color;
+}
+
+/**
  * Check whether a palette color or hex is light enough for dark text. Dark
  * text reads better above a relative luminance of about 0.18, light text
  * below it. Anything that isn't a palette color or hex counts as dark.

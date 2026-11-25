@@ -59,7 +59,7 @@
 	</div>
 
 	<?php
-		$save_actions = md_save_settings::actions();
+		$save_actions = $has_form ? md_save_settings::actions() : '';
 		$self_tab = ! empty( $admin_pages[$page_id]['self_tab'] );
 		$bar_content = ! empty( $admin_pages[$page_id]['bar_content'] ) && is_callable( $admin_pages[$page_id]['bar_content'] ) ? call_user_func( $admin_pages[$page_id]['bar_content'] ) : '';
 
@@ -70,6 +70,10 @@
 			$save_actions .= call_user_func( $admin_tabs[$tab]['bar_actions'] );
 
 		$edited_style = $page === 'md_colors' && isset( $_GET['md_style'] ) ? '&md_style=' . sanitize_key( $_GET['md_style'] ) : '';
+		$self_name = isset( $admin_pages[$page_id]['tab_name'] ) ? $admin_pages[$page_id]['tab_name'] : ( $admin_pages[$page_id]['name'] ?? '' );
+		$self_class = $tab === '' ? 'md-submenu-item md-submenu-active' : 'md-submenu-item';
+		$self_link = '<a href="?page=' . urlencode( $page ) . $edited_style . '" class="' . $self_class . '">' . esc_html( wp_strip_all_tags( $self_name ) ) . '</a>';
+		$self_printed = ! $self_tab || $bar_content;
 	?>
 
 	<?php if ( ! empty( $admin_tabs ) || $self_tab || $save_actions ) : ?>
@@ -84,15 +88,14 @@
 
 			<?php echo $bar_content; ?>
 
-			<?php elseif ( $self_tab ) : ?>
-
-			<a href="?page=<?php echo urlencode( $page ) . $edited_style; ?>" class="md-submenu-item<?php echo $tab === '' ? ' md-submenu-active' : ''; ?>">
-				<?php echo esc_html( wp_strip_all_tags( isset( $admin_pages[$page_id]['tab_name'] ) ? $admin_pages[$page_id]['tab_name'] : $admin_pages[$page_id]['name'] ) ); ?>
-			</a>
-
 			<?php endif; ?>
 
 			<?php foreach ( (array) $admin_order as $admin_tab => $order ) :
+				if ( ! $self_printed && $order >= 0 ) {
+					echo $self_link;
+					$self_printed = true;
+				}
+
 				$child = $admin_tabs[$admin_tab];
 				$tab_url = "&tab=$admin_tab";
 
@@ -112,6 +115,8 @@
 			</a>
 
 			<?php endforeach; ?>
+
+			<?php if ( ! $self_printed ) echo $self_link; ?>
 
 		</div>
 

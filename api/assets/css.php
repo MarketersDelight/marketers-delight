@@ -16,13 +16,14 @@ class md_css {
 	private $design_css;
 
 	/**
-	 * Set properties. $style compiles that style instead of the active one.
+	 * Set properties. $style compiles that style instead of the active one, and
+	 * $source compiles these design values with that style's fonts and css.php.
 	 *
 	 * @since 4.9.4
-	 * @since 6.3 $style.
+	 * @since 6.3 $style, $source.
 	 */
 
-	public function __construct( $style = null ) {
+	public function __construct( $style = null, $source = null ) {
 		$styles = new md_styles;
 		$this->style = md_active_style();
 		$this->source = null;
@@ -31,6 +32,9 @@ class md_css {
 			$this->style = $style;
 			$this->source = $styles->source( $style );
 		}
+
+		if ( $source !== null )
+			$this->source = $source;
 
 		$this->design = new md_design( $this->source );
 		$this->design_css = new md_design_css( $this->design );
@@ -373,6 +377,8 @@ class md_css {
 		}
 
 		$gradients = $design_colors->editor_gradients( $palette );
+		$color_scheme = md_color_is_light( $colors['palette']['background'] ) ? 'light' : 'dark';
+		$color_scheme = $design_css->css( 'color-scheme', $color_scheme, 'light' );
 		$variables = $design_css->variables();
 		$small = $spacers['small']['desktop'];
 		$third = $spacers['third']['desktop'];

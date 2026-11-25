@@ -75,7 +75,8 @@ final class marketers_delight {
 		require_once MD_DIR . 'api/design/colors.php';
 		require_once MD_DIR . 'api/design/design.php';
 		require_once MD_DIR . 'api/design/css.php';
-		require_once MD_DIR . 'api/styles.php';
+		require_once MD_DIR . 'api/styles/styles.php';
+		require_once MD_DIR . 'api/styles/palettes.php';
 		require_once MD_DIR . 'api/assets/css.php';
 		require_once MD_DIR . 'api/design/theme-json.php';
 		require_once MD_DIR . 'api/assets/js.php';
@@ -252,6 +253,9 @@ final class marketers_delight {
 
 		$styles = new md_styles;
 		$styles->init();
+
+		$palettes = new md_palettes;
+		$palettes->init();
 
 		$enqueue = new md_enqueue;
 		$enqueue->init();

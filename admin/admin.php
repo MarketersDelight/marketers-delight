@@ -390,12 +390,13 @@ class md_admin {
 	 * Draw a page as sections: a list of links on the left and the current section
 	 * (?section=key, else the first) on the right. Each section is key => group, label,
 	 * description, groups of rows (see md_fields::section_rows()), optional icon,
-	 * devices and changed, and a callback given the key and section.
+	 * devices and changed, and a callback given the key and section. $fields draws
+	 * the desktop and mobile switch for sections with devices.
 	 *
 	 * @since 6.3
 	 */
 
-	public static function sections( $sections ) {
+	public static function sections( $sections, $fields ) {
 		$current = isset( $_GET['section'] ) ? sanitize_key( $_GET['section'] ) : '';
 		$request = isset( $_SERVER['REQUEST_URI'] ) ? wp_unslash( $_SERVER['REQUEST_URI'] ) : '';
 		$url = remove_query_arg( array( 'section', 'settings-updated' ), $request );

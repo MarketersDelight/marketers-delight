@@ -16,6 +16,7 @@
 			this.media();
 			this.fileUpload();
 			this.color();
+			this.palette();
 			this.picker.init();
 			this.font.init();
 			this.tokens();
@@ -105,10 +106,10 @@
 				}
 			} );
 
-			document.addEventListener( 'submit', function( e ) {
-				var message = e.target.dataset ? e.target.dataset.mdConfirm : '';
+			document.addEventListener( 'click', function( e ) {
+				var link = e.target.closest( '[data-md-confirm]' );
 
-				if ( message && ! window.confirm( message ) )
+				if ( link && ! window.confirm( link.dataset.mdConfirm ) )
 					e.preventDefault();
 			} );
 		},
@@ -636,6 +637,93 @@
 
 				if ( input && input.jscolor )
 					input.jscolor.show();
+			});
+		},
+		palette: function() {
+			$( document ).on( 'click', '[data-md-palette-show]', function() {
+				var pane = $( this ).closest( '.md-sections-pane' );
+
+				pane.attr( 'data-md-palette-view', $( this ).attr( 'data-md-palette-show' ) );
+				pane.find( '[data-md-palette-show]' ).attr( 'aria-pressed', 'false' );
+				$( this ).attr( 'aria-pressed', 'true' );
+			});
+			function picker( wrap, palette, key ) {
+				return wrap.find( '[data-md-palette="' + palette + '"] [data-md-color-key="' + key + '"] .md-color-picker' )[0];
+			}
+
+			function effective( input ) {
+				return input.value || $( input ).siblings( '.md-color-picker-controls' ).find( '.md-color-picker-fill' ).data( 'default' ) || '';
+			}
+
+			function set( input, hex ) {
+				if ( input.jscolor && hex )
+					input.jscolor.fromString( hex );
+				else
+					input.value = hex;
+
+				$( input ).toggleClass( 'md-has-color-value', hex !== '' );
+				MD.colorFill( input );
+				input.dispatchEvent( new Event( 'input', { bubbles: true } ) );
+				input.dispatchEvent( new Event( 'change', { bubbles: true } ) );
+			}
+
+			$( document ).on( 'click', '[data-md-palette-fill]', function() {
+				var wrap = $( this ).closest( '.md-palette-sets' );
+
+				$.each( $( this ).data( 'md-palette-fill' ), function( key, hex ) {
+					var input = picker( wrap, 'alternate', key );
+
+					if ( input )
+						set( input, hex );
+				});
+
+				wrap.addClass( 'has-alternate' );
+			});
+			$( document ).on( 'click', '[data-md-palette-swap]', function() {
+				var wrap = $( this ).closest( '.md-palette-sets' ),
+					labels = $( this ).closest( '.md-sections-pane' ).find( '[data-md-swap-labels] .md-palette-switch-item' ),
+					first = labels.eq( 0 ).html();
+
+				wrap.find( '[data-md-palette="palette"] [data-md-color-key]' ).each( function() {
+					var key = $( this ).attr( 'data-md-color-key' ),
+						main = picker( wrap, 'palette', key ),
+						alternate = picker( wrap, 'alternate', key ),
+						hex = effective( main );
+
+					if ( ! alternate )
+						return;
+
+					set( main, effective( alternate ) );
+					set( alternate, hex );
+				});
+
+				if ( labels.length ) {
+					labels.eq( 0 ).html( labels.eq( 1 ).html() );
+					labels.eq( 1 ).html( first );
+				}
+
+				wrap.find( '[data-md-swap-text]' ).each( function() {
+					var text = $( this ).text();
+
+					$( this ).text( $( this ).attr( 'data-md-swap-text' ) );
+					$( this ).attr( 'data-md-swap-text', text );
+				});
+
+				MD.liveSave.save();
+			});
+			$( document ).on( 'click', '[data-md-palette-remove]', function() {
+				var wrap = $( this ).closest( '.md-palette-sets' );
+
+				if ( ! window.confirm( $( this ).attr( 'data-md-palette-remove' ) ) )
+					return;
+
+				wrap.find( '[data-md-palette="alternate"] .md-color-picker' ).each( function() {
+					set( this, '' );
+				});
+
+				wrap.removeClass( 'has-alternate' );
+				wrap.find( '[data-md-palette-show="palette"]' ).trigger( 'click' );
+				MD.liveSave.save();
 			});
 		},
 		picker: {

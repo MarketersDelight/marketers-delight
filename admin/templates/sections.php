@@ -34,7 +34,11 @@
 				<p><?php echo esc_html( $section['description'] ); ?></p>
 				<?php endif; ?>
 			</div>
-			<?php if ( ! empty( $section['devices'] ) ) $this->fields->devices( false ); ?>
+			<?php if ( ! empty( $section['devices'] ) ) $fields->devices( false ); ?>
+			<?php if ( ! empty( $section['reset'] ) ) : ?>
+			<a href="<?php echo esc_url( $section['reset'] ); ?>" class="md-sections-reset" data-md-confirm="<?php echo esc_attr( $section['reset_confirm'] ); ?>"><?php esc_html_e( 'Reset', 'md' ); ?></a>
+			<?php endif; ?>
+			<?php if ( ! empty( $section['head'] ) ) call_user_func( $section['head'], $current, $section ); ?>
 		</header>
 
 		<div class="md-sections-body">

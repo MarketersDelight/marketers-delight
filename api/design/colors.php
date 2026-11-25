@@ -345,6 +345,32 @@ class md_design_colors {
 	}
 
 	/**
+	 * This palette in the opposite scheme, as key => hex: grays and surfaces flip
+	 * with the page, colors keep their hue at 4.5:1 on it. White is left out.
+	 *
+	 * @since 6.3
+	 */
+
+	public function opposite() {
+		$palette = $this->base_palette();
+		$page = md_color_flip( $palette['background']['hex'] );
+		$surfaces = array( 'background', 'surface', 'card', 'divider', 'highlight' );
+		$opposite = array();
+
+		unset( $palette['white'] );
+
+		foreach ( $palette as $key => $color ) {
+			$hsl = md_color_hsl( $color['hex'] );
+			$opposite[$key] = md_color_readable( $color['hex'], $page );
+
+			if ( $hsl[1] < 0.2 || in_array( $key, $surfaces, true ) )
+				$opposite[$key] = md_color_flip( $color['hex'] );
+		}
+
+		return $opposite;
+	}
+
+	/**
 	 * Saved colors from the values set, or the site's when built from the site.
 	 *
 	 * @since 6.3
@@ -558,7 +584,7 @@ class md_design_colors {
 		if ( ! $bg )
 			$bg = $this->role_color( array( 'content', 'main_bg_color' ) );
 
-		if ( ! $bg || $this->contrast( $color, $bg ) >= $this->min_contrast )
+		if ( ! $bg || md_color_contrast( $color, $bg ) >= $this->min_contrast )
 			return $color;
 
 		$light = md_color_is_light( $bg );
@@ -569,24 +595,7 @@ class md_design_colors {
 
 		$text = $this->role_color( array( 'site', $light ? 'text_color' : 'contrast_text_color' ) );
 
-		return $this->contrast( $text, $bg ) >= $this->min_contrast ? $text : $fixed;
-	}
-
-	/**
-	 * The WCAG contrast ratio of two colors. A color that can't be measured
-	 * counts as readable, so nothing changes it.
-	 *
-	 * @since 6.2
-	 */
-
-	private function contrast( $first, $second ) {
-		$first = md_color_luminance( $first );
-		$second = md_color_luminance( $second );
-
-		if ( $first === null || $second === null )
-			return 21;
-
-		return ( max( $first, $second ) + 0.05 ) / ( min( $first, $second ) + 0.05 );
+		return md_color_contrast( $text, $bg ) >= $this->min_contrast ? $text : $fixed;
 	}
 
 	/**

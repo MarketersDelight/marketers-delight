@@ -100,14 +100,59 @@ class md_effects extends md_api {
 	}
 
 	/**
-	 * The Shapes sections.
+	 * The Forms and Effects sections, in the Elements group after Buttons.
 	 *
 	 * @since 6.3
 	 */
 
 	public function design_sections( $sections ) {
 		$effects = $this->design()->effects();
-		$group = __( 'Shapes', 'md' );
+		$group = __( 'Elements', 'md' );
+
+		$sections['forms'] = array(
+			'icon' => 'dashicons-feedback',
+			'group' => $group,
+			'label' => __( 'Forms', 'md' ),
+			'description' => __( 'Search, comment and signup fields.', 'md' ),
+			'keys' => array( array( 'effects', 'field_style' ), array( 'effects', 'field_radius' ), array( 'effects', 'form_button' ), array( 'effects', 'field_join' ) ),
+			'callback' => array( $this->fields, 'section_rows' ),
+			'groups' => array(
+				array(
+					'rows' => array(
+						array(
+							'field' => 'field_style',
+							'args' => array(
+								'empty_label' => __( 'Box', 'md' ),
+								'options' => array( 'underline' => __( 'Underline', 'md' ) )
+							)
+						),
+						array(
+							'field' => 'field_radius',
+							'args' => array(
+								'placeholder' => (int) $effects['border_radius'],
+								'min' => 0,
+								'max' => 48
+							)
+						),
+						array(
+							'field' => 'form_button',
+							'args' => array(
+								'label' => __( 'Button Style', 'md' ),
+								'empty_label' => __( 'Primary', 'md' ),
+								'options' => $this->fields->data->button_types()
+							)
+						),
+						array(
+							'field' => 'field_join',
+							'args' => array(
+								'label' => '',
+								'options' => array( 'join' => __( '<b>Join</b> fields and buttons together', 'md' ) )
+							)
+						)
+					)
+				)
+			)
+		);
 
 		$sections['effects'] = array(
 			'icon' => 'dashicons-admin-customizer',
@@ -177,51 +222,6 @@ class md_effects extends md_api {
 						array(
 							'field' => 'shadow_color',
 							'args' => array( 'default' => '#000000' )
-						)
-					)
-				)
-			)
-		);
-
-		$sections['forms'] = array(
-			'icon' => 'dashicons-feedback',
-			'group' => $group,
-			'label' => __( 'Forms', 'md' ),
-			'description' => __( 'Search, comment and signup fields.', 'md' ),
-			'keys' => array( array( 'effects', 'field_style' ), array( 'effects', 'field_radius' ), array( 'effects', 'form_button' ), array( 'effects', 'field_join' ) ),
-			'callback' => array( $this->fields, 'section_rows' ),
-			'groups' => array(
-				array(
-					'rows' => array(
-						array(
-							'field' => 'field_style',
-							'args' => array(
-								'empty_label' => __( 'Box', 'md' ),
-								'options' => array( 'underline' => __( 'Underline', 'md' ) )
-							)
-						),
-						array(
-							'field' => 'field_radius',
-							'args' => array(
-								'placeholder' => (int) $effects['border_radius'],
-								'min' => 0,
-								'max' => 48
-							)
-						),
-						array(
-							'field' => 'form_button',
-							'args' => array(
-								'label' => __( 'Button Style', 'md' ),
-								'empty_label' => __( 'Primary', 'md' ),
-								'options' => $this->fields->data->button_types()
-							)
-						),
-						array(
-							'field' => 'field_join',
-							'args' => array(
-								'label' => '',
-								'options' => array( 'join' => __( '<b>Join</b> fields and buttons together', 'md' ) )
-							)
 						)
 					)
 				)

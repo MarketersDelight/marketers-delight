@@ -13,14 +13,19 @@
 
 	<div class="md-styles">
 
+	<h2 class="md-dashboard-title"><?php esc_html_e( 'Your styles', 'md' ); ?></h2>
+
 	<div class="theme-browser rendered">
 		<div class="themes wp-clearfix">
 
 		<?php foreach ( $cards as $slug => $card ) : ?>
 
-			<div class="theme<?php echo $card['active'] ? ' active' : ''; ?>" data-md-overlay="<?php echo esc_attr( $card['details'] ); ?>">
+			<div class="theme<?php echo $card['default'] ? ' active' : ''; ?>" data-md-overlay="<?php echo esc_attr( $card['details'] ); ?>">
 
 				<div class="theme-screenshot">
+					<?php if ( $card['active'] && ! $card['default'] ) : ?>
+					<span class="md-style-state"><?php esc_html_e( 'Active', 'md' ); ?></span>
+					<?php endif; ?>
 					<?php include md_template( 'admin/styles-look', true ); ?>
 				</div>
 
@@ -28,24 +33,19 @@
 
 				<div class="theme-id-container">
 
-					<h2 class="theme-name"><?php if ( $card['active'] ) : ?><span><?php esc_html_e( 'Active:', 'md' ); ?></span> <?php endif; ?><?php echo esc_html( $card['name'] ); ?></h2>
+					<h2 class="theme-name"><?php if ( $card['default'] ) : ?><span><?php esc_html_e( 'Default:', 'md' ); ?></span> <?php endif; ?><?php echo esc_html( $card['name'] ); ?></h2>
 
 					<div class="theme-actions">
 
-						<?php if ( ! $card['active'] ) : ?>
-						<form method="post" action="<?php echo esc_url( admin_url( 'admin-post.php' ) ); ?>">
-							<?php wp_nonce_field( 'md_style_activate' ); ?>
-							<input type="hidden" name="action" value="md_style_activate" />
-							<input type="hidden" name="md_style" value="<?php echo esc_attr( $slug ); ?>" />
-							<button type="submit" class="button button-compact activate"><?php esc_html_e( 'Activate', 'md' ); ?></button>
-						</form>
-						<?php endif; ?>
-
-						<?php if ( $card['active'] ) : ?>
+						<?php if ( $card['default'] ) : ?>
 						<a href="<?php echo esc_url( $card['edit'] ); ?>" class="button button-compact button-primary"><?php esc_html_e( 'Edit', 'md' ); ?></a>
-						<?php else : ?>
+						<?php elseif ( $card['active'] ) : ?>
+						<a href="<?php echo esc_url( $card['deactivate'] ); ?>" class="button button-compact md-style-deactivate"><?php esc_html_e( 'Deactivate', 'md' ); ?></a>
 						<a href="<?php echo esc_url( $card['edit'] ); ?>" class="button button-compact"><?php esc_html_e( 'Edit', 'md' ); ?></a>
-						<a href="<?php echo esc_url( $card['preview'] ); ?>" class="button button-compact button-primary" target="_blank"><?php esc_html_e( 'Live Preview', 'md' ); ?></a>
+						<a href="<?php echo esc_url( $card['make_default'] ); ?>" class="button button-compact button-primary"><?php esc_html_e( 'Make Default', 'md' ); ?></a>
+						<?php else : ?>
+						<a href="<?php echo esc_url( $card['activate'] ); ?>" class="button button-compact activate"><?php esc_html_e( 'Activate', 'md' ); ?></a>
+						<a href="<?php echo esc_url( $card['preview'] ); ?>" class="button button-compact button-primary" target="_blank"><?php esc_html_e( 'Preview', 'md' ); ?></a>
 						<?php endif; ?>
 
 					</div>
@@ -59,9 +59,51 @@
 		</div>
 	</div>
 
+	<?php if ( $more ) : ?>
+
+	<h2 class="md-dashboard-title"><?php esc_html_e( 'More styles', 'md' ); ?></h2>
+
+	<?php if ( ! md_has_license_key() ) : ?>
+	<div class="md-dropins-upsell"><p><strong><?php esc_html_e( 'Get every style with MD Pro.', 'md' ); ?></strong> <?php esc_html_e( 'Install them here, then preview, activate or make one your default.', 'md' ); ?></p><a href="<?php echo esc_url( MD_THEME_UPDATER_URL . '/pricing/' ); ?>" class="button" target="_blank" rel="noopener noreferrer"><?php esc_html_e( 'See MD Pro', 'md' ); ?></a></div>
+	<?php endif; ?>
+
+	<div class="theme-browser rendered">
+		<div class="themes wp-clearfix">
+
+		<?php foreach ( $more as $slug => $style ) : ?>
+
+			<div class="theme md-style-locked">
+
+				<div class="theme-screenshot">
+					<?php if ( $style['image'] ) : ?>
+					<img src="<?php echo esc_url( $style['image'] ); ?>" alt="" />
+					<?php endif; ?>
+				</div>
+
+				<div class="theme-id-container">
+
+					<h2 class="theme-name"><?php echo esc_html( $style['name'] ); ?> <span class="md-badge"><?php esc_html_e( 'Pro', 'md' ); ?></span></h2>
+
+					<?php if ( $style['url'] ) : ?>
+					<div class="theme-actions">
+						<a href="<?php echo esc_url( $style['url'] ); ?>" class="button button-compact button-primary" target="_blank" rel="noopener noreferrer"><?php esc_html_e( 'Unlock with Pro', 'md' ); ?></a>
+					</div>
+					<?php endif; ?>
+
+				</div>
+
+			</div>
+
+		<?php endforeach; ?>
+
+		</div>
+	</div>
+
+	<?php endif; ?>
+
 	<?php foreach ( $cards as $slug => $card ) : ?>
 
-		<div id="<?php echo esc_attr( $card['details'] ); ?>" class="theme-overlay<?php echo $card['active'] ? ' active' : ''; ?>" role="dialog" aria-label="<?php esc_attr_e( 'Style Details', 'md' ); ?>" hidden>
+		<div id="<?php echo esc_attr( $card['details'] ); ?>" class="theme-overlay<?php echo $card['default'] ? ' active' : ''; ?>" role="dialog" aria-label="<?php esc_attr_e( 'Style Details', 'md' ); ?>" hidden>
 			<div class="theme-backdrop"></div>
 			<div class="theme-wrap wp-clearfix" role="document" tabindex="-1">
 
@@ -77,7 +119,9 @@
 
 					<div class="theme-info">
 
-						<?php if ( $card['active'] ) : ?>
+						<?php if ( $card['default'] ) : ?>
+						<span class="current-label"><?php esc_html_e( 'Default Style', 'md' ); ?></span>
+						<?php elseif ( $card['active'] ) : ?>
 						<span class="current-label"><?php esc_html_e( 'Active Style', 'md' ); ?></span>
 						<?php endif; ?>
 
@@ -92,6 +136,13 @@
 						<?php endif; ?>
 
 						<dl class="md-style-meta">
+							<?php if ( $card['palettes'] ) : ?>
+							<dt><?php esc_html_e( 'Palettes', 'md' ); ?></dt>
+							<dd>
+								<a href="<?php echo esc_url( $card['palettes']['main'] ); ?>" class="button button-compact" target="_blank"><?php esc_html_e( 'Preview main', 'md' ); ?></a>
+								<a href="<?php echo esc_url( $card['palettes']['alternate'] ); ?>" class="button button-compact" target="_blank"><?php esc_html_e( 'Preview alternate', 'md' ); ?></a>
+							</dd>
+							<?php endif; ?>
 							<?php if ( $card['includes'] ) : ?>
 							<dt><?php esc_html_e( 'Includes', 'md' ); ?></dt>
 							<dd><?php echo esc_html( implode( ', ', $card['includes'] ) ); ?></dd>
@@ -114,36 +165,26 @@
 
 				<div class="theme-actions">
 
-					<?php if ( ! $card['active'] ) : ?>
-					<form method="post" action="<?php echo esc_url( admin_url( 'admin-post.php' ) ); ?>">
-						<?php wp_nonce_field( 'md_style_activate' ); ?>
-						<input type="hidden" name="action" value="md_style_activate" />
-						<input type="hidden" name="md_style" value="<?php echo esc_attr( $slug ); ?>" />
-						<button type="submit" class="button button-compact activate"><?php esc_html_e( 'Activate', 'md' ); ?></button>
-					</form>
-
-					<a href="<?php echo esc_url( $card['edit'] ); ?>" class="button button-compact"><?php esc_html_e( 'Edit', 'md' ); ?></a>
-					<a href="<?php echo esc_url( $card['preview'] ); ?>" class="button button-compact button-primary" target="_blank"><?php esc_html_e( 'Live Preview', 'md' ); ?></a>
-					<?php else : ?>
+					<?php if ( $card['default'] ) : ?>
 					<a href="<?php echo esc_url( $card['edit'] ); ?>" class="button button-compact button-primary"><?php esc_html_e( 'Edit', 'md' ); ?></a>
+					<?php elseif ( $card['active'] ) : ?>
+					<a href="<?php echo esc_url( $card['make_default'] ); ?>" class="button button-compact button-primary"><?php esc_html_e( 'Make Default', 'md' ); ?></a>
+					<a href="<?php echo esc_url( $card['edit'] ); ?>" class="button button-compact"><?php esc_html_e( 'Edit', 'md' ); ?></a>
+					<a href="<?php echo esc_url( $card['preview'] ); ?>" class="button button-compact" target="_blank"><?php esc_html_e( 'Preview', 'md' ); ?></a>
+					<a href="<?php echo esc_url( $card['deactivate'] ); ?>" class="button button-compact md-style-deactivate"><?php esc_html_e( 'Deactivate', 'md' ); ?></a>
+					<?php else : ?>
+					<a href="<?php echo esc_url( $card['preview'] ); ?>" class="button button-compact button-primary" target="_blank"><?php esc_html_e( 'Preview', 'md' ); ?></a>
+					<a href="<?php echo esc_url( $card['activate'] ); ?>" class="button button-compact activate"><?php esc_html_e( 'Activate', 'md' ); ?></a>
+					<a href="<?php echo esc_url( $card['make_default'] ); ?>" class="button button-compact"><?php esc_html_e( 'Make Default', 'md' ); ?></a>
+					<a href="<?php echo esc_url( $card['edit'] ); ?>" class="button button-compact"><?php esc_html_e( 'Edit', 'md' ); ?></a>
 					<?php endif; ?>
 
 					<?php if ( $card['edits'] ) : ?>
-					<form method="post" action="<?php echo esc_url( admin_url( 'admin-post.php' ) ); ?>" data-md-confirm="<?php echo esc_attr( sprintf( __( 'Clear your edits to %s? It goes back to its own values.', 'md' ), $card['name'] ) ); ?>">
-						<?php wp_nonce_field( 'md_style_reset' ); ?>
-						<input type="hidden" name="action" value="md_style_reset" />
-						<input type="hidden" name="md_style" value="<?php echo esc_attr( $slug ); ?>" />
-						<button type="submit" class="button button-compact"><?php esc_html_e( 'Reset', 'md' ); ?></button>
-					</form>
+					<a href="<?php echo esc_url( $card['reset'] ); ?>" class="button button-compact" data-md-confirm="<?php echo esc_attr( $card['reset_confirm'] ); ?>"><?php esc_html_e( 'Reset', 'md' ); ?></a>
 					<?php endif; ?>
 
 					<?php if ( ! $card['active'] && $slug !== 'default' ) : ?>
-					<form method="post" action="<?php echo esc_url( admin_url( 'admin-post.php' ) ); ?>" data-md-confirm="<?php echo esc_attr( sprintf( __( 'Delete %s and your edits to it? This can\'t be undone.', 'md' ), $card['name'] ) ); ?>">
-						<?php wp_nonce_field( 'md_style_delete' ); ?>
-						<input type="hidden" name="action" value="md_style_delete" />
-						<input type="hidden" name="md_style" value="<?php echo esc_attr( $slug ); ?>" />
-						<button type="submit" class="button button-compact delete-theme"><?php esc_html_e( 'Delete', 'md' ); ?></button>
-					</form>
+					<a href="<?php echo esc_url( $card['delete'] ); ?>" class="button button-compact delete-theme" data-md-confirm="<?php echo esc_attr( $card['delete_confirm'] ); ?>"><?php esc_html_e( 'Delete', 'md' ); ?></a>
 					<?php endif; ?>
 
 				</div>

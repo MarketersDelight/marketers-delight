@@ -259,13 +259,84 @@ class md_styles {
 	}
 
 	/**
-	 * Make a style the one the site is designed in. Your edits to the outgoing
-	 * style are parked and the incoming style's come back, in one save.
+	 * The active styles, Default first: the default style, then the others in the
+	 * Style Chooser (styles.chooser) that are still installed.
 	 *
 	 * @since 6.3
 	 */
 
-	public function activate( $slug ) {
+	public function active_styles() {
+		$default = md_active_style();
+		$stored = md_setting_part( array( 'styles' ) );
+		$chooser = (array) ( $stored['styles']['chooser'] ?? array() );
+		$active = array( $default );
+
+		foreach ( $chooser as $slug )
+			if ( is_string( $slug ) && ! in_array( $slug, $active, true ) && ( $slug === 'default' || ! is_wp_error( $this->get( $slug ) ) ) )
+				$active[] = $slug;
+
+		return $active;
+	}
+
+	/**
+	 * Add a style to the active styles, or take it out ($on false). The default
+	 * style stays active.
+	 *
+	 * @since 6.3
+	 */
+
+	public function activate( $slug, $on = true ) {
+		$result = $slug === 'default' ? true : $this->get( $slug );
+
+		if ( ! is_wp_error( $result ) && $slug === md_active_style() )
+			$result = new WP_Error( 'md_style_default', __( 'Make another style the default before deactivating this one.', 'md' ) );
+
+		if ( ! is_wp_error( $result ) ) {
+			$active = $this->active_styles();
+			$active = array_slice( $active, 1 );
+			$active = array_diff( $active, array( $slug ) );
+			$active = array_values( $active );
+			$result = true;
+
+			if ( $on )
+				$active[] = $slug;
+
+			$this->save_chooser( $active );
+		}
+
+		return $result;
+	}
+
+	/**
+	 * Save the active styles besides the default.
+	 *
+	 * @since 6.3
+	 */
+
+	private function save_chooser( $chooser ) {
+		$stored = md_setting_part( array( 'styles' ) );
+		$styles = (array) $stored['styles'];
+		$styles['chooser'] = $chooser;
+
+		if ( ! $chooser )
+			unset( $styles['chooser'] );
+
+		if ( ! $styles )
+			$styles = null;
+
+		md_update_setting_part( array( 'styles' => $styles ) );
+	}
+
+	/**
+	 * Make a style the default: the one the site is designed in. Your edits to the
+	 * outgoing style are parked and the incoming style's come back, in one save.
+	 * When the default was the only active style, the two swap; otherwise the
+	 * outgoing style stays active.
+	 *
+	 * @since 6.3
+	 */
+
+	public function make_default( $slug ) {
 		$current = md_active_style();
 		$result = $slug === 'default' ? true : $this->get( $slug );
 
@@ -283,10 +354,22 @@ class md_styles {
 				$part[$group] = $branch ? $branch : null;
 			}
 
+			$chooser = $this->active_styles();
+			$chooser = array_slice( $chooser, 1 );
+
+			if ( $chooser )
+				$chooser[] = $current;
+
+			$chooser = array_diff( $chooser, array( $slug ) );
+			$chooser = array_values( $chooser );
 			$styles['active'] = $slug;
+			$styles['chooser'] = $chooser;
 
 			if ( $slug === 'default' )
 				unset( $styles['active'] );
+
+			if ( ! $chooser )
+				unset( $styles['chooser'] );
 
 			$part['styles'] = $styles ? $styles : null;
 
@@ -302,13 +385,14 @@ class md_styles {
 	}
 
 	/**
-	 * Clear your edits to a style, so it shows its own values again. For the
+	 * Clear your edits to a style, so it shows its own values again: all of them,
+	 * or only $paths (lists of keys, like array( 'colors', 'header' )). For the
 	 * active style that clears the site's Design values.
 	 *
 	 * @since 6.3
 	 */
 
-	public function reset( $slug ) {
+	public function reset( $slug, $paths = array() ) {
 		$result = $slug === 'default' ? true : $this->get( $slug );
 
 		if ( ! is_wp_error( $result ) && $slug === md_active_style() ) {
@@ -317,7 +401,11 @@ class md_styles {
 			$part = array();
 
 			foreach ( array_keys( md_design_groups() ) as $group ) {
-				$branch = $this->design_keys( $group, $stored[$group], false );
+				if ( $paths )
+					$branch = $this->without( $stored[$group], $paths, $group );
+				else
+					$branch = $this->design_keys( $group, $stored[$group], false );
+
 				$part[$group] = $branch ? $branch : null;
 			}
 
@@ -327,11 +415,56 @@ class md_styles {
 		elseif ( ! is_wp_error( $result ) ) {
 			$result = true;
 			$parked = (array) get_option( 'marketers_delight_styles', array() );
-			unset( $parked['edits'][$slug] );
+			$edits = $this->edits( $slug );
+			$kept = array();
+
+			if ( $paths )
+				foreach ( $edits as $group => $values )
+					$kept[$group] = $this->without( $values, $paths, $group );
+
+			$parked['edits'][$slug] = array_filter( $kept );
 			$this->save_parked( $parked );
 		}
 
 		return $result;
+	}
+
+	/**
+	 * A group's values without the paths that start in it, emptied branches
+	 * dropped. Paths in other groups are skipped.
+	 *
+	 * @since 6.3
+	 */
+
+	private function without( $tree, $paths, $group ) {
+		$tree = is_array( $tree ) ? $tree : array();
+
+		foreach ( $paths as $path )
+			if ( isset( $path[0] ) && $path[0] === $group )
+				$tree = $this->unset_path( $tree, array_slice( $path, 1 ) );
+
+		return $tree;
+	}
+
+	/**
+	 * Remove one key path from a tree, dropping branches it leaves empty.
+	 *
+	 * @since 6.3
+	 */
+
+	private function unset_path( $tree, $path ) {
+		$key = array_shift( $path );
+
+		if ( ! $path )
+			unset( $tree[$key] );
+		elseif ( isset( $tree[$key] ) && is_array( $tree[$key] ) ) {
+			$tree[$key] = $this->unset_path( $tree[$key], $path );
+
+			if ( ! $tree[$key] )
+				unset( $tree[$key] );
+		}
+
+		return $tree;
 	}
 
 	/**
@@ -345,8 +478,8 @@ class md_styles {
 
 		$result = $this->get( $slug );
 
-		if ( ! is_wp_error( $result ) && $slug === md_active_style() )
-			$result = new WP_Error( 'md_style_active', __( 'Activate another style before deleting this one.', 'md' ) );
+		if ( ! is_wp_error( $result ) && in_array( $slug, $this->active_styles(), true ) )
+			$result = new WP_Error( 'md_style_active', __( 'Deactivate this style before deleting it.', 'md' ) );
 
 		if ( ! is_wp_error( $result ) ) {
 			require_once ABSPATH . 'wp-admin/includes/file.php';
@@ -510,7 +643,7 @@ class md_styles {
 	 */
 
 	private function install_zip( $package, $args ) {
-		require_once MD_DIR . 'api/styles-upgrader.php';
+		require_once MD_DIR . 'api/styles/upgrader.php';
 
 		$skin = $args['skin'] ? $args['skin'] : new WP_Ajax_Upgrader_Skin();
 		$upgrader = new MD_Style_Upgrader( $skin, $this );

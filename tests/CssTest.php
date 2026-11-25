@@ -50,6 +50,7 @@ class CssTest extends MD_TestCase {
 			$sizes = $design_css->sizes( $typography );
 			$fonts = $design->fonts( $values );
 			$h1_font_family = $design_css->css( 'heading-font-family', $fonts['heading']['font_family'] );
+			$color_scheme = $design_css->css( 'color-scheme', 'light' );
 			$variables = $design_css->variables();
 
 			ob_start();

@@ -106,7 +106,7 @@ class md_icons extends md_api {
 				'name' => __( 'Icons', 'md' ),
 				'tab_name' => __( 'Icons', 'md' ),
 				'parent' => 'md_colors',
-				'order' => 4,
+				'order' => 1,
 				'fields' => array(
 					'data' => array(
 						'type' => 'group',

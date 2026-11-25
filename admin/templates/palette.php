@@ -39,32 +39,70 @@
 
 <div class="md-setting-rows">
 
-<?php foreach ( $groups as $group ) : ?>
+<div class="md-palette-sets<?php echo $alternate ? ' has-alternate' : ''; ?>">
 
-<?php $this->fields->setting_group( $group['label'], $group['description'] ); ?>
+	<div class="md-palette-actions">
+		<span class="md-palette-fill">
+			<button type="button" class="button button-compact" data-md-palette-fill="<?php echo esc_attr( wp_json_encode( $fills['copy'] ) ); ?>"><?php esc_html_e( 'Copy Palette', 'md' ); ?></button>
+			<button type="button" class="button button-compact button-primary" data-md-palette-fill="<?php echo esc_attr( wp_json_encode( $fills['draft'] ) ); ?>"><?php esc_html_e( 'Suggest a Draft', 'md' ); ?></button>
+		</span>
+		<button type="button" class="button button-compact" data-md-palette-swap data-md-swap-text="<?php echo esc_attr( $actions['swap_after'] ); ?>"><?php echo esc_html( $actions['swap'] ); ?></button>
+		<button type="button" class="button-link button-link-delete" data-md-palette-remove="<?php echo esc_attr( $remove ); ?>" data-md-swap-text="<?php echo esc_attr( $actions['remove_after'] ); ?>"><?php echo esc_html( $actions['remove'] ); ?></button>
+	</div>
 
-<div class="md-palette-grid">
+	<?php foreach ( $views as $view => $view_defaults ) : ?>
 
-	<?php foreach ( $group['keys'] as $color_key ) :
-		if ( ! isset( $palette[$color_key] ) )
-			continue;
+	<div class="md-palette-set" data-md-palette="<?php echo esc_attr( $view ); ?>">
 
-	?>
+		<?php if ( $view === 'alternate' ) : ?>
 
-	<div class="md-palette-item">
-		<?php $this->fields->field( array( 'palette', $color_key, 'hex' ), array(
-			'hex_only' => true,
-			'label' => $palette[$color_key]['name'],
-			'default' => $palette_defaults[$color_key],
-			'preview' => false
-		) ); ?>
+		<p class="md-palette-start"><?php echo esc_html( $start ); ?></p>
+
+		<?php endif; ?>
+
+		<div class="md-palette-colors">
+
+		<?php foreach ( $groups as $group ) : ?>
+
+		<?php $this->fields->setting_group( $group['label'], $group['description'] ); ?>
+
+		<div class="md-palette-grid">
+
+			<?php foreach ( $group['keys'] as $color_key ) :
+				if ( ! isset( $palette[$color_key] ) )
+					continue;
+			?>
+
+			<div class="md-palette-item" data-md-color-key="<?php echo esc_attr( $color_key ); ?>">
+				<?php $this->fields->field( array( $view, $color_key, 'hex' ), array(
+					'hex_only' => true,
+					'label' => $palette[$color_key]['name'],
+					'default' => $view_defaults[$color_key],
+					'preview' => false
+				) ); ?>
+			</div>
+
+			<?php endforeach; ?>
+
+		</div>
+
+		<?php endforeach; ?>
+
+		</div>
+
+		<?php if ( $view === 'alternate' ) : ?>
+
+		<?php if ( $hex_roles ) : ?>
+		<p class="md-palette-hex-note"><?php echo esc_html( $hex_note ); ?></p>
+		<?php endif; ?>
+
+		<?php endif; ?>
+
 	</div>
 
 	<?php endforeach; ?>
 
 </div>
-
-<?php endforeach; ?>
 
 <?php $this->fields->field( 'custom', array(
 	'button_text' => __( 'Add Color', 'md' ),

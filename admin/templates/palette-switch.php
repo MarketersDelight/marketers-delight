@@ -1,0 +1,4 @@
+<div class="md-devices md-palette-switch" role="group" aria-label="<?php esc_attr_e( 'Palette', 'md' ); ?>"<?php if ( $swap_labels ) : ?> data-md-swap-labels<?php endif; ?>>
+	<button type="button" class="md-palette-switch-item" data-md-palette-show="palette" aria-pressed="true" title="<?php esc_attr_e( 'Main palette', 'md' ); ?>"><span class="md-palette-switch-icon" aria-hidden="true"><?php echo $labels['palette']['icon']; ?></span><?php echo esc_html( $labels['palette']['label'] ); ?></button>
+	<button type="button" class="md-palette-switch-item" data-md-palette-show="alternate" aria-pressed="false" title="<?php esc_attr_e( 'Alternate palette', 'md' ); ?>"><span class="md-palette-switch-icon" aria-hidden="true"><?php echo $labels['alternate']['icon']; ?></span><?php echo esc_html( $labels['alternate']['label'] ); ?></button>
+</div>

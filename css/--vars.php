@@ -1,6 +1,7 @@
 <style type="text/css">
 
 :root {
+	color-scheme: <?php echo $color_scheme; ?>;
 	--md-font-size: <?php echo $sizes['body']['font_size']; ?>;
 	--md-font-size-small: <?php echo $sizes['small']['font_size']; ?>;
 	--md-font-size-tiny: <?php echo $sizes['tiny']['font_size']; ?>;

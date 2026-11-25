@@ -1,7 +1,7 @@
 <?php
 /**
- * Theme → Styles: every installed style as a card, with Activate, Edit and
- * Style Details (Reset, Delete). The work is md_styles' (api/styles.php).
+ * Design → Styles: every installed style as a card, Default first, then the other
+ * active styles, then the rest. The work is md_styles' (api/styles/styles.php).
  *
  * @since 6.3
  */
@@ -11,19 +11,18 @@ class md_styles_screen extends md_api {
 	private $menu_slug = 'admin.php?page=md_colors&tab=md_styles';
 
 	/**
-	 * Register the admin page, next to Settings in the Theme menu.
+	 * Register Styles as a Design tab, after Design.
 	 *
 	 * @since 6.3
 	 */
 
 	public function register() {
-		$name = __( 'Styles', 'md' );
-
 		return array(
 			'admin_page' => array(
-				'name' => $name,
+				'name' => __( 'Styles', 'md' ),
+				'tab_name' => __( 'Styles', 'md' ),
 				'parent' => 'md_colors',
-				'order' => 10,
+				'order' => -1,
 				'form' => false,
 				'bar_actions' => array( $this, 'bar_actions' )
 			)
@@ -37,56 +36,20 @@ class md_styles_screen extends md_api {
 	 */
 
 	public function actions() {
+		add_action( 'admin_post_md_style_default', array( $this, 'make_default' ) );
 		add_action( 'admin_post_md_style_activate', array( $this, 'activate' ) );
+		add_action( 'admin_post_md_style_deactivate', array( $this, 'deactivate' ) );
 		add_action( 'admin_post_md_style_reset', array( $this, 'reset' ) );
 		add_action( 'admin_post_md_style_delete', array( $this, 'delete' ) );
 		add_action( 'wp_ajax_md_install_style', array( $this, 'ajax_install' ) );
-		add_action( 'admin_init', array( $this, 'redirect_moved_tabs' ) );
+		add_action( 'admin_menu', array( $this, 'redirect_moved_tabs' ), 999 );
 		add_action( 'admin_enqueue_scripts', array( $this, 'theme_styles' ) );
 		add_action( 'admin_menu', array( $this, 'menu_link' ), 19 );
 		add_filter( 'submenu_file', array( $this, 'menu_current' ) );
 	}
 
 	/**
-	 * Old addresses of the screens that moved to the Design tab in 6.3: Settings'
-	 * Design, Typography, Logo, Header and Icons tabs, and the Styles page.
-	 *
-	 * @since 6.3
-	 */
-
-	public function redirect_moved_tabs() {
-		$page = isset( $_GET['page'] ) ? sanitize_key( $_GET['page'] ) : '';
-		$tab = isset( $_GET['tab'] ) ? sanitize_key( $_GET['tab'] ) : '';
-		$moved = array(
-			'md_colors' => '',
-			'md_typography' => '',
-			'md_logo' => 'md_logo',
-			'md_header' => 'md_header',
-			'md_icons' => 'md_icons'
-		);
-		$to = null;
-
-		if ( $page === 'md_settings' && isset( $moved[$tab] ) )
-			$to = $moved[$tab];
-		elseif ( $page === 'md_typography' )
-			$to = '';
-		elseif ( $page === 'md_styles' )
-			$to = $moved[$tab] ?? 'md_styles';
-
-		if ( $to !== null ) {
-			$url = admin_url( 'admin.php?page=md_colors' );
-
-			if ( $to )
-				$url = add_query_arg( 'tab', $to, $url );
-
-			wp_safe_redirect( $url );
-
-			exit;
-		}
-	}
-
-	/**
-	 * Link to the Styles tab from the Theme menu, after Design.
+	 * Link to the Styles tab from the Theme menu, above Import & Export.
 	 *
 	 * @since 6.3
 	 */
@@ -94,7 +57,7 @@ class md_styles_screen extends md_api {
 	public function menu_link() {
 		$name = __( 'Styles', 'md' );
 
-		add_submenu_page( 'md_settings', $name, $name, 'manage_options', $this->menu_slug, '', 2 );
+		add_submenu_page( 'md_settings', $name, $name, 'manage_options', $this->menu_slug );
 	}
 
 	/**
@@ -104,7 +67,45 @@ class md_styles_screen extends md_api {
 	 */
 
 	public function menu_current( $submenu_file ) {
-		return isset( $_GET['tab'] ) && $_GET['tab'] === 'md_styles' ? $this->menu_slug : $submenu_file;
+		$tab = isset( $_GET['tab'] ) ? sanitize_key( $_GET['tab'] ) : '';
+
+		if ( $tab === 'md_styles' )
+			$submenu_file = $this->menu_slug;
+
+		return $submenu_file;
+	}
+
+	/**
+	 * Old addresses of the screens that moved in 6.3: Settings' Design, Typography,
+	 * Logo, Header and Icons tabs go to Design. Runs before WordPress turns away
+	 * pages that no longer exist.
+	 *
+	 * @since 6.3
+	 */
+
+	public function redirect_moved_tabs() {
+		$page = isset( $_GET['page'] ) ? sanitize_key( $_GET['page'] ) : '';
+		$tab = isset( $_GET['tab'] ) ? sanitize_key( $_GET['tab'] ) : '';
+		$design = admin_url( 'admin.php?page=md_colors' );
+		$moved = array(
+			'md_colors' => '',
+			'md_typography' => '',
+			'md_logo' => 'md_logo',
+			'md_header' => 'md_header',
+			'md_icons' => 'md_icons'
+		);
+		$url = '';
+
+		if ( $page === 'md_settings' && isset( $moved[$tab] ) )
+			$url = $moved[$tab] ? add_query_arg( 'tab', $moved[$tab], $design ) : $design;
+		elseif ( $page === 'md_typography' )
+			$url = $design;
+
+		if ( $url ) {
+			wp_safe_redirect( $url );
+
+			exit;
+		}
 	}
 
 	/**
@@ -116,7 +117,9 @@ class md_styles_screen extends md_api {
 	public function theme_styles() {
 		$page = isset( $_GET['page'] ) ? sanitize_key( $_GET['page'] ) : '';
 
-		if ( $page === 'md_colors' && isset( $_GET['tab'] ) && $_GET['tab'] === 'md_styles' )
+		$tab = isset( $_GET['tab'] ) ? sanitize_key( $_GET['tab'] ) : '';
+
+		if ( $page === 'md_colors' && $tab === 'md_styles' )
 			wp_enqueue_style( 'themes' );
 	}
 
@@ -136,13 +139,14 @@ class md_styles_screen extends md_api {
 	}
 
 	/**
-	 * Draw the page: Default first, then the installed styles.
+	 * The style cards: Default, then the other active styles, then the rest.
 	 *
 	 * @since 6.3
 	 */
 
 	public function admin_page() {
 		$cards = $this->cards();
+		$more = $this->more();
 		$notice = get_transient( $this->key() );
 		$installer = array();
 
@@ -165,6 +169,33 @@ class md_styles_screen extends md_api {
 		delete_transient( $this->key() );
 
 		include md_template( 'admin/styles', true );
+	}
+
+	/**
+	 * Styles you can get but haven't installed, from the md_more_styles filter:
+	 * slug => name, image (card picture) and url (where to get it).
+	 *
+	 * @since 6.3
+	 */
+
+	private function more() {
+		$installed = $this->styles()->all();
+		$list = apply_filters( 'md_more_styles', array() );
+		$more = array();
+
+		foreach ( (array) $list as $slug => $style ) {
+			$slug = sanitize_key( $slug );
+			$name = is_array( $style ) && is_string( $style['name'] ?? null ) ? $style['name'] : '';
+
+			if ( $slug && $name !== '' && ! isset( $installed[$slug] ) )
+				$more[$slug] = array(
+					'name' => $name,
+					'image' => esc_url_raw( (string) ( $style['image'] ?? '' ) ),
+					'url' => esc_url_raw( (string) ( $style['url'] ?? '' ) )
+				);
+		}
+
+		return $more;
 	}
 
 	/**
@@ -200,7 +231,21 @@ class md_styles_screen extends md_api {
 	}
 
 	/**
-	 * Make a style the one the site is designed in.
+	 * Make a style the default, the one the site is designed in.
+	 *
+	 * @since 6.3
+	 */
+
+	public function make_default() {
+		$slug = $this->verify( 'md_style_default' );
+		$result = $this->styles()->make_default( $slug );
+		$message = sprintf( __( '%s is now your default style.', 'md' ), $this->name( $slug ) );
+
+		$this->back( $result, $message );
+	}
+
+	/**
+	 * Add a style to the active styles visitors can choose from.
 	 *
 	 * @since 6.3
 	 */
@@ -208,7 +253,21 @@ class md_styles_screen extends md_api {
 	public function activate() {
 		$slug = $this->verify( 'md_style_activate' );
 		$result = $this->styles()->activate( $slug );
-		$message = sprintf( __( '%s is now your active style.', 'md' ), $this->name( $slug ) );
+		$message = sprintf( __( '%s is now active.', 'md' ), $this->name( $slug ) );
+
+		$this->back( $result, $message );
+	}
+
+	/**
+	 * Take a style out of the active styles.
+	 *
+	 * @since 6.3
+	 */
+
+	public function deactivate() {
+		$slug = $this->verify( 'md_style_deactivate' );
+		$result = $this->styles()->activate( $slug, false );
+		$message = sprintf( __( '%s was deactivated.', 'md' ), $this->name( $slug ) );
 
 		$this->back( $result, $message );
 	}
@@ -243,15 +302,15 @@ class md_styles_screen extends md_api {
 	}
 
 	/**
-	 * Everything a card and its Style Details show, Default first.
+	 * Everything a card and its Style Details show: Default, then active, then inactive.
 	 *
 	 * @since 6.3
 	 */
 
 	private function cards() {
-		$default = array(
+		$built_in = array(
 			'slug' => 'default',
-			'name' => __( 'Default', 'md' ),
+			'name' => __( 'Marketers Delight', 'md' ),
 			'description' => __( 'Marketers Delight\'s own look.', 'md' ),
 			'version' => MD_VERSION,
 			'author' => 'Kolakube',
@@ -261,13 +320,20 @@ class md_styles_screen extends md_api {
 			'requires_md' => '',
 			'dir' => ''
 		);
-		$styles = array_merge( array( 'default' => $default ), $this->styles()->all() );
-		$active = md_active_style();
+		$styles = array_merge( array( 'default' => $built_in ), $this->styles()->all() );
+		$default = md_active_style();
+		$active = $this->styles()->active_styles();
+		$palettes = new md_palettes;
 		$cards = array();
+		$inactive = array();
+
+		foreach ( $active as $slug )
+			$cards[$slug] = array();
 
 		foreach ( $styles as $slug => $style ) {
 			$card = $style;
-			$card['active'] = $slug === $active;
+			$card['default'] = $slug === $default;
+			$card['active'] = in_array( $slug, $active, true );
 			$card['edits'] = (bool) $this->styles()->edits( $slug );
 			$card['image'] = $this->image( $style );
 			$card['includes'] = $this->folder_files( $style );
@@ -275,17 +341,33 @@ class md_styles_screen extends md_api {
 			$card['details'] = "md_style_details_$slug";
 			$card['edit'] = admin_url( 'admin.php?page=md_colors' );
 			$card['preview'] = add_query_arg( 'md_style', $slug, home_url( '/' ) );
+			$card['make_default'] = $this->action_url( 'md_style_default', $slug );
+			$card['activate'] = $this->action_url( 'md_style_activate', $slug );
+			$card['deactivate'] = $this->action_url( 'md_style_deactivate', $slug );
+			$card['reset'] = $this->action_url( 'md_style_reset', $slug );
+			$card['delete'] = $this->action_url( 'md_style_delete', $slug );
+			$card['reset_confirm'] = sprintf( __( 'Clear your edits to %s? It goes back to its own values.', 'md' ), $card['name'] );
+			$card['delete_confirm'] = sprintf( __( 'Delete %s and your edits to it? This can\'t be undone.', 'md' ), $card['name'] );
+			$card['palettes'] = array();
 
-			if ( ! $card['active'] )
+			if ( $palettes->alternate( $slug ) )
+				$card['palettes'] = array(
+					'main' => add_query_arg( array( 'md_style' => $slug, 'md_palette' => 'main' ), home_url( '/' ) ),
+					'alternate' => add_query_arg( array( 'md_style' => $slug, 'md_palette' => 'alternate' ), home_url( '/' ) )
+				);
+
+			if ( ! $card['default'] )
 				$card['edit'] = add_query_arg( 'md_style', $slug, $card['edit'] );
 
-			$cards[$slug] = $card;
+			if ( $card['active'] )
+				$cards[$slug] = $card;
+			else
+				$inactive[$slug] = $card;
 		}
 
-		if ( isset( $cards[$active] ) )
-			$cards = array_merge( array( $active => $cards[$active] ), $cards );
+		$cards = array_filter( $cards );
 
-		return $cards;
+		return array_merge( $cards, $inactive );
 	}
 
 	/**
@@ -382,7 +464,7 @@ class md_styles_screen extends md_api {
 
 	private function name( $slug ) {
 		$style = $this->styles()->get( $slug );
-		$name = __( 'Default', 'md' );
+		$name = __( 'Marketers Delight', 'md' );
 
 		if ( $slug !== 'default' )
 			$name = is_wp_error( $style ) ? $slug : $style['name'];
@@ -412,7 +494,22 @@ class md_styles_screen extends md_api {
 
 		check_admin_referer( $action );
 
-		return isset( $_POST['md_style'] ) ? sanitize_key( wp_unslash( $_POST['md_style'] ) ) : '';
+		return isset( $_REQUEST['md_style'] ) ? sanitize_key( wp_unslash( $_REQUEST['md_style'] ) ) : '';
+	}
+
+	/**
+	 * A nonce link to one of the admin-post actions for a style.
+	 *
+	 * @since 6.3
+	 */
+
+	private function action_url( $action, $slug ) {
+		$url = add_query_arg( array(
+			'action' => $action,
+			'md_style' => $slug
+		), admin_url( 'admin-post.php' ) );
+
+		return wp_nonce_url( $url, $action );
 	}
 
 	/**
