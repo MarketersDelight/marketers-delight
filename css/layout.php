@@ -127,7 +127,8 @@
 	.compact .content-wrap:not(:last-child) { margin-block-end: 0; }
 	.compact .content:not(:last-child) { margin-block-end: 0; }
 	.compact .content {
-		flex: 0 1 <?php echo round( $content_width / $site_width * 100 ); ?>%;
+		flex: 1 1 <?php echo round( $content_width / $site_width * 100 ); ?>%;
+		max-width: var(--md-width-content);
 		min-width: 0;
 	}
 	.compact .sidebar {

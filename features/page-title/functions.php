@@ -181,14 +181,43 @@ function md_the_title( $context = 'post', $args = array() ) {
 		if ( $h !== "h$level" )
 			$h_class = " h$level" . $h_class;
 
+		if ( empty( $title ) && ( $args['loop']['loop'] ?? '' ) === 'list' && ( $args['loop']['content'] ?? '' ) === 'hide' )
+			$title = md_first_words( get_post(), 14 );
+
 		if ( ! empty( $title ) )
 			$title = '<a href="' . get_permalink() . '">' . $title . '</a>';
 	}
 
 	$has_inside = md_has_title_meta( 'inside_title', $context, $args );
+	$is_inside_byline = $has_inside && $context === 'post';
+	$inside_args = array_merge( $args, array( 'html' => 'span' ) );
 	$has_category_icon = ! empty( $args['category_icon'] );
 
 	include md_template( 'features', 'page-title/the-title', true );
+}
+
+/**
+ * Another post's linked title between its own Before and After Title
+ * bylines, for one-post cards like the Latest item and Featured Post.
+ *
+ * @since 6.3
+ */
+
+function md_get_post_title_html( $post ) {
+	$url = get_permalink( $post );
+	$title = get_the_title( $post );
+	$byline_args = array( 'post' => $post );
+	$before = md_get_byline_html( 'before_title', $byline_args );
+	$after = md_get_byline_html( 'after_title', $byline_args );
+
+	if ( $title === '' )
+		$title = md_first_words( $post, 14 );
+
+	$html = $before;
+	$html .= '<p class="title h4"><a class="clickable" href="' . esc_url( $url ) . '">' . esc_html( $title ) . '</a></p>';
+	$html .= $after;
+
+	return $html;
 }
 
 /**
@@ -320,10 +349,22 @@ function md_title_template( $context, $data, $args = array() ) {
 	$args['loop'] = ! empty( $args['loop'] ) ? $args['loop'] : array();
 	$media_position = $context == 'post' && empty( $media['author'] ) && ! empty( $loop['featured_image'] ) ? md_loop_media_position( $loop ) : ( $media['position'] ?? '' );
 
-	// An untitled post keeps its title area only to hold an image beside the title
+	// An untitled post keeps its title area only to hold an image beside the title, or in a List without content, its first words
 
-	if ( $context === 'post' && ! $data['title'] && ! ( $media && in_array( $media_position, $title_images, true ) ) )
+	$is_title_list = ( $loop['loop'] ?? '' ) === 'list' && ( $loop['content'] ?? '' ) === 'hide';
+
+	if ( $context === 'post' && ! $data['title'] && ! $is_title_list && ! ( $media && in_array( $media_position, $title_images, true ) ) )
 		return;
+
+	// A CTA that prints nothing takes no room, so its HTML is built once here
+
+	$cta = $args['data']['cta'] ?? array();
+	$cta_type = $cta['page_cta'] ?? '';
+
+	if ( $cta_type && $cta_type !== 'remove' && empty( $cta['html'] ) ) {
+		$cta['html'] = md_get_cta_html( $context, $cta );
+		$args['data']['cta'] = $cta['html'] === '' ? array() : $cta;
+	}
 
 	// Anything placed in Title Aside splits the title into main and side regions
 

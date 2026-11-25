@@ -14,6 +14,20 @@ function md_byline_items( $post_type = null ) {
 }
 
 /**
+ * Where a byline item shows until its Position is saved: its registered
+ * position, Inside Title for Edit, else Before Title.
+ *
+ * @since 6.3
+ */
+
+function md_byline_position( $type, $items = array() ) {
+	$defaults = array( 'edit' => 'inside_title' );
+	$position = $items[$type]['position'] ?? ( $defaults[$type] ?? 'before_title' );
+
+	return $position;
+}
+
+/**
  * A valet way to render byline item classes in template files.
  *
  * @since 6.0
@@ -31,24 +45,16 @@ function md_byline_classes( $fields, $classes = '' ) {
 }
 
 /**
- * Call the template of a single byline item with
- * passable settings.
+ * Print one byline item: its own template callback, or the theme's
+ * byline/$type template. $data reuses an already loaded item registry.
  *
  * @since 6.0
  */
 
-function md_byline_item( $type, $fields = array() ) {
-	md_byline_render( $type, $fields, md_byline_items() );
-}
+function md_byline_item( $type, $fields = array(), $data = array() ) {
+	if ( ! $data )
+		$data = md_byline_items();
 
-/**
- * Render one byline item from a loaded item registry: its own template
- * callback, or the theme's byline/$type template.
- *
- * @since 6.2.4
- */
-
-function md_byline_render( $type, $fields, $data ) {
 	if ( isset( $data[$type]['template'] ) )
 		call_user_func( $data[$type]['template'], $fields );
 	else
@@ -81,38 +87,61 @@ function md_byline_stack( $items ) {
  */
 
 function md_byline( $location = 'before_title', $args = array() ) {
+	echo md_get_byline_html( $location, $args );
+}
+
+/**
+ * A byline's HTML at one position, empty when it has no items. $args['post']
+ * builds another post's archive byline, like a Query Loop item's.
+ *
+ * @since 6.3
+ */
+
+function md_get_byline_html( $location = 'before_title', $args = array() ) {
+	$post_id = get_the_ID();
+
+	if ( ! empty( $args['post'] ) ) {
+		$post_id = $args['post_id'] = $args['post']->ID;
+		$args['loop'] = array(
+			'query' => true,
+			'post_type' => $args['post']->post_type
+		);
+	}
+
 	$data = $args['byline_items'] = md_byline_items();
 	$items = md_get_byline( $location, $args );
+	$byline_html = '';
 
-	if ( empty( $items ) )
-		return;
+	if ( $items ) {
+		$stack = md_byline_stack( $items );
 
-	$stack = md_byline_stack( $items );
+		foreach ( $stack as $type => $groups )
+			$items[$type] = array_diff_key( $items[$type], $groups );
 
-	foreach ( $stack as $type => $groups )
-		$items[$type] = array_diff_key( $items[$type], $groups );
+		$items = array_filter( $items );
 
-	$items = array_filter( $items );
+		$post_type = $args['loop']['post_type'] ?? get_post_type();
+		$c = 1;
+		$classes = array( 'byline' );
+		$classes[] = str_replace( '_', '-', $location );
+		$html = isset( $args['html'] ) ? $args['html'] : 'div';
+		$total = count( $items );
 
-	$post_type = $args['loop']['post_type'] ?? get_post_type();
-	$c = 1;
-	$classes = array( 'byline' );
-	$classes[] = str_replace( '_', '-', $location );
-	$html = isset( $args['html'] ) ? $args['html'] : 'div';
-	$total = count( $items );
+		if ( isset( $args['classes'] ) )
+			$classes[] = $args['classes'];
 
-	if ( isset( $args['classes'] ) )
-		$classes[] = $args['classes'];
+		if ( $total >= 3 )
+			$classes[] = 'can-wrap';
 
-	if ( $total >= 3 )
-		$classes[] = 'can-wrap';
+		if ( ! empty( $items['share'] ) )
+			$classes[] = 'has-share';
 
-	if ( ! empty( $items['share'] ) )
-		$classes[] = 'has-share';
+		$classes = join( ' ', $classes );
 
-	$classes = join( ' ', $classes );
+		include md_template( 'features', 'byline/byline', true );
+	}
 
-	include md_template( 'features', 'byline/byline', true );
+	return $byline_html;
 }
 
 /**
@@ -135,6 +164,7 @@ function md_get_byline( $position, $args = array() ) {
 	// Build data from user options based on page type in WP
 
 	$builder = md_get_post_type_builder( 'byline', $post_type, true );
+	$registered = $args['byline_items'] ?? md_byline_items();
 
 	// Check if items set manually in $args, or show default items while options empty
 
@@ -169,21 +199,23 @@ function md_get_byline( $position, $args = array() ) {
 				$context = 'archives';
 		}
 
-		// Build bylines by area
+		// Build bylines by area, unsaved positions using the item's own default
 
-		foreach ( $builder as $id => $fields )
-			if ( $context == $fields['builder_area'] && $position == ( ( $fields['position'] ?? '' ) ?: 'before_title' ) ) {
-				$type = $fields['builder_type'];
+		foreach ( $builder as $id => $fields ) {
+			$type = $fields['builder_type'];
+			$item_position = ( $fields['position'] ?? '' ) ?: md_byline_position( $type, $registered );
+
+			if ( $context == $fields['builder_area'] && $position == $item_position ) {
 				$byline[$type][$id] = $fields;
 				$byline[$type][$id]['id'] = $id;
 			}
+		}
 	}
 
 	$byline = apply_filters( 'md_filter_byline_items', $byline, $position, $args );
 
 	// Items made for other post types don't show
 
-	$registered = $args['byline_items'] ?? md_byline_items();
 	$available = md_builder_items_for( $registered, $args['loop']['post_type'] ?? get_post_type() );
 
 	foreach ( $byline as $item => $groups )

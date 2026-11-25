@@ -152,6 +152,16 @@ class TitleRenderTest extends MD_InheritanceTestCase {
 		$this->assertGreaterThan( strpos( $html, '<div class="title-aside">' ), strpos( $html, 'Join' ), 'The CTA prints in the aside' );
 	}
 
+	public function test_cta_that_prints_nothing_makes_no_aside() {
+		$html = $this->render( $this->data( array(
+			'cta' => array( 'page_cta' => 'custom', 'custom_html' => '', 'title_position' => 'byline_aside' )
+		) ) );
+
+		$this->assertStringNotContainsString( 'has-aside', $html );
+		$this->assertStringNotContainsString( 'title-aside', $html );
+		$this->assertStringNotContainsString( 'class="cta', $html );
+	}
+
 	public function test_cta_placed_before_the_title() {
 		$html = $this->render( $this->data( array(
 			'cta' => array( 'page_cta' => 'custom', 'custom_html' => '<a href="#join">Join</a>', 'title_position' => 'before_title' )

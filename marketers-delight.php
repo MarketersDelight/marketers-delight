@@ -171,6 +171,7 @@ final class marketers_delight {
 		require_once MD_DIR . 'features/page-title/document-title.php';
 		require_once MD_DIR . 'features/wordpress.php';
 		require_once MD_DIR . 'features/page-cta/functions.php';
+		require_once MD_DIR . 'features/page-cta/featured.php';
 		require_once MD_DIR . 'features/byline/functions.php';
 		require_once MD_DIR . 'features/header/functions.php';
 		require_once MD_DIR . 'features/loop/functions.php';

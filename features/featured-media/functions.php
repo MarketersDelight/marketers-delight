@@ -311,9 +311,27 @@ function md_get_caption( $id = null ) {
  */
 
 function md_latest_media_id() {
+	$args = md_archive_scope_args();
+	$args = apply_filters( 'md_latest_media_query', $args );
+	$query = new WP_Query( $args );
+	$id = 0;
+
+	if ( $query->posts )
+		$id = $query->posts[0];
+
+	return $id;
+}
+
+/**
+ * Query args for one post ID from the current context: the term (with a
+ * shared taxonomy's post types), author or post type. Pages use posts.
+ *
+ * @since 6.2.4
+ */
+
+function md_archive_scope_args() {
 	$object = get_queried_object();
 	$post_type = md_get_post_type();
-	$id = 0;
 
 	if ( ! $post_type || $post_type === 'page' )
 		$post_type = 'post';
@@ -340,12 +358,7 @@ function md_latest_media_id() {
 	elseif ( is_author() )
 		$args['author'] = get_queried_object_id();
 
-	$query = new WP_Query( apply_filters( 'md_latest_media_query', $args ) );
-
-	if ( $query->posts )
-		$id = $query->posts[0];
-
-	return $id;
+	return $args;
 }
 
 /**

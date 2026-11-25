@@ -310,8 +310,9 @@ class md_byline extends md_api {
 	public function item_fields( $group, $type, $fields, $row = array() ) {
 		$items = md_byline_items();
 		$callback = $items[$type]['admin_callback'] ?? null;
+		$byline_args = array( 'position' => md_byline_position( $type, $items ) );
 
-		$fields->byline_fields( $group );
+		$fields->byline_fields( $group, $byline_args );
 
 		if ( is_callable( $callback ) )
 			call_user_func( $callback, $group, $type, $fields, $row );

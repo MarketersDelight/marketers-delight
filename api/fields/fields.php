@@ -690,6 +690,8 @@ class md_fields extends md_fields_render {
 
 		if ( array_key_exists( 'position', $row ) )
 			$position['default'] = $row['position'];
+		elseif ( ! empty( $args['position'] ) )
+			$position['default'] = $args['position'];
 
 		$this->field( array( 'builder', $group, 'position' ), $position );
 

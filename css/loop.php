@@ -122,12 +122,12 @@
 
 .single .content.loop > .entry:not(:last-child),
 .row > .box-group:not(:last-child),
-.box-entry.row.full > .item:not(:last-child),
+.box-entry.row.full > .item:not(:last-child, :empty),
 .box-entry.row.full > .entry:not(:last-child) { margin-block-end: var(--md-single); }
 
 .box-entry.loop-article.full > .entry { margin-inline: calc(-1 * clamp(0px, calc((var(--md-width-site) + 2 * var(--md-half) - 100vw) / 2), var(--md-half))); }
 
-.box-entry > .entry > :where(.item),
+.box-entry > .entry > :where(.item:not(:empty)),
 .box-entry > .entry > :not(.loop) > :where(.item),
 .loop-article.box-group > .entry > :where(.item),
 .loop-article.box-group > .entry > :not(.loop) > :where(.item) { padding: var(--md-loop-item-padding); }
@@ -153,7 +153,7 @@
 .compact .plain-style.loop-article.row > .entry,
 .plain-style.row > .entry > .post-title:not(:last-child),
 .plain-style.row > .entry > :not(.loop) > .post-title:not(:last-child),
-.plain-style.loop-article.row > .entry > .item:not(:last-child) { margin-block-end: var(--md-single); }
+.plain-style.loop-article.row > .entry > .item:not(:last-child, :empty) { margin-block-end: var(--md-single); }
 
 .plain-style.columns > .entry > *:not(:last-child) { margin-block-end: var(--md-half); }
 
@@ -209,10 +209,11 @@
 	font-family: inherit;
 	font-size: inherit;
 	font-weight: normal;
+	letter-spacing: inherit;
 	line-height: inherit;
 }
 
-.loop-list > .entry > .post-title .title a {
+.loop-list > .entry > .post-title .title > a {
 	color: var(--md-links);
 	text-decoration: underline;
 }
@@ -223,11 +224,11 @@
 	width: 100%;
 }
 
-.loop-list > .entry > .post-title .title a:hover { text-decoration: none; }
+.loop-list > .entry > .post-title .title > a:hover { text-decoration: none; }
 
 .loop-list > .entry:has(> .the-content) > .post-title .title { font-weight: var(--md-bold); }
 
-.loop-list > .entry:has(> .the-content) > .post-title .title a { color: var(--md-headline-links); }
+.loop-list > .entry:has(> .the-content) > .post-title .title > a { color: var(--md-headline-links); }
 
 .loop-list > .entry > .the-content { color: var(--md-text-muted); }
 
