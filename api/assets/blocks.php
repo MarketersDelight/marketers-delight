@@ -72,7 +72,7 @@ class md_blocks {
 
 	/**
 	 * Keep core's layout classes and CSS only where a block uses them: rows,
-	 * stacks and grids users can edit, custom widths and gaps, child sizing.
+	 * stacks, grids and constrained groups, custom widths and gaps, child sizing.
 	 *
 	 * @since 6.2.3
 	 */
@@ -92,7 +92,7 @@ class md_blocks {
 
 		$custom = array_intersect_key( $layout, array_flip( array( 'contentSize', 'wideSize', 'justifyContent' ) ) );
 
-		if ( in_array( $type, array( 'flex', 'grid' ), true ) || $custom || ! empty( $attrs['style']['spacing']['blockGap'] ) || ! empty( $attrs['style']['layout'] ) )
+		if ( in_array( $type, array( 'constrained', 'flex', 'grid' ), true ) || $custom || ! empty( $attrs['style']['spacing']['blockGap'] ) || ! empty( $attrs['style']['layout'] ) )
 			$result = wp_render_layout_support_flag( $block_content, $block );
 
 		return $result;
