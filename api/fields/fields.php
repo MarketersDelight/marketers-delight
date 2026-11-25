@@ -606,6 +606,8 @@ class md_fields extends md_fields_render {
 		echo '<div class="md-setting-rows">';
 
 		foreach ( $section['groups'] ?? array() as $group ) {
+			echo '<div class="md-setting-section">';
+
 			if ( ! empty( $group['label'] ) )
 				$this->setting_group( $group['label'], $group['description'] ?? '' );
 
@@ -622,6 +624,8 @@ class md_fields extends md_fields_render {
 
 				echo '</div>';
 			}
+
+			echo '</div>';
 		}
 
 		echo '</div>';

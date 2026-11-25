@@ -60,7 +60,6 @@ class md_typography extends md_api {
 		$own = $own_values['typography'] ?? array();
 		$spacing = $values['typography']['h1']['letter_spacing'] ?? '';
 		$from_h1 = __( 'Inherit from <h1>', 'md' );
-		$smaller = array();
 		$body = $this->sizes( $defaults['body'] );
 		$body['bold'] = true;
 		$h1 = $this->heading_args( 'h1', $defaults, $own, __( 'Inherit from body', 'md' ) );
@@ -70,14 +69,28 @@ class md_typography extends md_api {
 		$huge['font_weight'] = array( 'empty_label' => $from_h1 );
 		$huge['letters'] = array( 'spacing' => $spacing, 'case' => $from_h1 );
 
+		$headings = array(
+			array(
+				'label' => __( 'Heading (h1)', 'md' ),
+				'description' => __( 'Page and post titles.', 'md' ),
+				'rows' => array( array( 'typography' => 'h1', 'args' => $h1 ) )
+			)
+		);
+
 		foreach ( array( 'h2', 'h3', 'h4', 'h5', 'h6' ) as $h ) {
 			$args = $this->heading_args( $h, $defaults, $own, $from_h1 );
 			$args['letters'] = array( 'spacing' => $spacing, 'case' => $from_h1 );
-			$smaller[] = array(
+			$headings[] = array(
 				'label' => sprintf( __( 'Heading (%s)', 'md' ), $h ),
 				'rows' => array( array( 'typography' => $h, 'args' => $args ) )
 			);
 		}
+
+		$headings[] = array(
+			'label' => __( 'Huge', 'md' ),
+			'description' => __( 'Titles set to the Huge size.', 'md' ),
+			'rows' => array( array( 'typography' => 'huge', 'args' => $huge ) )
+		);
 
 		$type = array(
 			'body' => array(
@@ -91,28 +104,10 @@ class md_typography extends md_api {
 			),
 			'headings' => array(
 				'icon' => 'dashicons-heading',
-				'label' => __( 'Headings', 'md' ),
-				'description' => __( 'H1 sets the font, weight, spacing and case of every heading.', 'md' ),
-				'areas' => array( 'h1', 'huge' ),
-				'groups' => array(
-					array(
-						'label' => __( 'Heading (h1)', 'md' ),
-						'description' => __( 'Page and post titles.', 'md' ),
-						'rows' => array( array( 'typography' => 'h1', 'args' => $h1 ) )
-					),
-					array(
-						'label' => __( 'Huge', 'md' ),
-						'description' => __( 'Titles set to the Huge size.', 'md' ),
-						'rows' => array( array( 'typography' => 'huge', 'args' => $huge ) )
-					)
-				)
-			),
-			'smaller-headings' => array(
-				'icon' => 'dashicons-editor-textcolor',
-				'label' => __( 'H2 to H6', 'md' ),
-				'description' => __( 'Sizes and overrides for smaller headings.', 'md' ),
-				'areas' => array( 'h2', 'h3', 'h4', 'h5', 'h6' ),
-				'groups' => $smaller
+				'label' => __( 'Headings (h1–h6)', 'md' ),
+				'description' => __( 'H1 sets the look; H2 to H6 set sizes.', 'md' ),
+				'areas' => array( 'h1', 'h2', 'h3', 'h4', 'h5', 'h6', 'huge' ),
+				'groups' => $headings
 			)
 		);
 		$areas = array(

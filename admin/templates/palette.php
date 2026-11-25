@@ -64,6 +64,8 @@
 
 		<?php foreach ( $groups as $group ) : ?>
 
+		<div class="md-setting-section">
+
 		<?php $this->fields->setting_group( $group['label'], $group['description'] ); ?>
 
 		<div class="md-palette-grid">
@@ -83,6 +85,8 @@
 			</div>
 
 			<?php endforeach; ?>
+
+		</div>
 
 		</div>
 

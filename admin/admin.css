@@ -3796,8 +3796,8 @@ body {
 	z-index: 2;
 }
 
-.md-setting-rows > .md-setting-group:first-child,
-[data-md-palette="palette"] .md-palette-colors > .md-setting-group:first-child { margin-top: -14px; }
+.md-setting-rows > .md-setting-section:first-child > .md-setting-group:first-child,
+[data-md-palette="palette"] .md-palette-colors > .md-setting-section:first-child > .md-setting-group:first-child { margin-top: -14px; }
 
 .md-setting-row {
 	align-items: center;
