@@ -11,7 +11,7 @@ button {
 	font: inherit;
 }
 
-input[type="submit"], .link, .tag, .button, .wp-element-button {
+input[type="submit"], .link, .taglink, .button, .wp-element-button {
 	align-items: center;
 	display: inline-flex;
 	gap: var(--md-third);
@@ -70,7 +70,7 @@ input[type="submit"], .link, .tag, .button, .wp-element-button {
 
 /* TAGS */
 
-.tag {
+.taglink {
 	background-color: var(--md-tag-background);
 	border-radius: 50px;
 	box-shadow: inset 0 0 0 1px var(--md-border);
@@ -81,18 +81,18 @@ input[type="submit"], .link, .tag, .button, .wp-element-button {
 	transition: var(--md-transition);
 }
 
-.tag:hover {
+.taglink:hover {
 	background-color: var(--md-border);
 	color: var(--md-links);
 }
 
-.tag.active {
+.taglink.active {
 	background-color: transparent;
 	box-shadow: inset 0 0 0 1px var(--md-links);
 	color: var(--md-links);
 }
 
-.tag-outline, .tag-outline:hover { background-color: var(--md-content-box-background); }
+.taglink-outline, .taglink-outline:hover { background-color: var(--md-content-box-background); }
 
 /* BUTTONS */
 

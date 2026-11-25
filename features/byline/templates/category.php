@@ -50,7 +50,7 @@ foreach ( $visible_terms as $term ) {
 	$term_icon = '';
 
 	if ( $style === 'tag' )
-		$link_classes[] = 'tag tag-outline';
+		$link_classes[] = 'taglink taglink-outline';
 	elseif ( $style === 'icon' ) {
 		$identity = md_category_identity( $term );
 

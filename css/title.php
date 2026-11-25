@@ -200,7 +200,7 @@
 
 .header-cover.has-image > .overlay { background-image: linear-gradient(to bottom, color-mix(in srgb, var(--md-overlay, var(--md-page-cover-overlay)) 100%, transparent), transparent 60%); }
 
-.cover.text-white .tag {
+.cover.text-white .taglink {
 	background-color: color-mix(in srgb, currentColor 16%, transparent);
 	box-shadow: inset 0 0 0 1px color-mix(in srgb, currentColor 35%, transparent);
 	color: inherit;
