@@ -94,6 +94,14 @@ class ResolveTest extends MD_InheritanceTestCase {
 		}
 	}
 
+	public function test_tag_pages_skip_the_post_type_when_it_should_not_inherit() {
+		md_test_set_option( 'marketers_delight', array( 'post' => array( 'archives_title' => 'Blog' ) ) );
+		md_test_set_query( array( 'is_tag' => true, 'post_type' => 'post' ) );
+
+		$this->assertSame( 'Tag name', md_value( array( 'key' => 'archives_title', 'default' => 'Tag name', 'page' => true, 'inherit_post_type' => false ) ) );
+		$this->assertSame( 'Blog', md_value( array( 'key' => 'archives_title', 'page' => true ) ) );
+	}
+
 	public function test_search_reads_the_site() {
 		md_test_set_option( 'marketers_delight', array(
 			'loop' => array( 'columns' => 2 ),

@@ -107,8 +107,8 @@ class md_values {
 
 	/**
 	 * Levels for the page being viewed. Singles use the post in the loop, unless
-	 * $id names another. Tag and date pages read the post type, then the site;
-	 * search, which mixes post types, reads the site.
+	 * $id names another. Tags read like categories, then the site; date pages read
+	 * the post type, then the site; search, which mixes post types, reads the site.
 	 *
 	 * @since 6.2.2
 	 */
@@ -140,6 +140,16 @@ class md_values {
 			);
 		}
 
+		// Tags: the term, its taxonomy, the post type, then the site
+
+		if ( is_tag() )
+			return array(
+				array( 'type' => 'term', 'id' => $id ),
+				array( 'type' => 'taxonomy', 'taxonomy' => 'post_tag', 'post_type' => $post_type ),
+				array( 'type' => 'post_type', 'post_type' => $post_type, 'inherited' => true ),
+				array( 'type' => 'site' )
+			);
+
 		// Singles and 404: the post (in the loop, or $id), then its post type
 
 		if ( is_singular() || is_404() )
@@ -151,7 +161,7 @@ class md_values {
 		if ( is_search() )
 			return array( array( 'type' => 'site' ) );
 
-		// Tag and date archives
+		// Date archives
 
 		return array(
 			array( 'type' => 'post_type', 'post_type' => $post_type ),
