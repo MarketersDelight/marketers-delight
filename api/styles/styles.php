@@ -496,6 +496,42 @@ class md_styles {
 	}
 
 	/**
+	 * Styles MD.com lists for this license that aren't installed, from the last
+	 * update check: included ones (with a package) and upgrade ones.
+	 *
+	 * @since 6.3
+	 */
+
+	public function available() {
+		$listed = md_license_setting( 'styles', array() );
+		$installed = $this->all();
+		$available = array();
+
+		foreach ( (array) $listed as $slug => $style )
+			if ( is_array( $style ) && ! isset( $installed[$slug] ) && $slug !== 'default' )
+				$available[$slug] = $style;
+
+		return $available;
+	}
+
+	/**
+	 * Install a style the license includes, from its package on MD.com.
+	 *
+	 * @since 6.3
+	 */
+
+	public function install_available( $slug ) {
+		$available = $this->available();
+		$style = $available[$slug] ?? array();
+		$result = new WP_Error( 'md_style_unavailable', __( 'That style is not available to install.', 'md' ) );
+
+		if ( ( $style['status'] ?? '' ) === 'included' && ! empty( $style['package'] ) )
+			$result = $this->install( $style['package'] );
+
+		return $result;
+	}
+
+	/**
 	 * Install a style from an uploaded .zip (one folder holding style.json) or
 	 * .json ($args['json']). Without `overwrite`, an installed style returns a
 	 * `md_style_exists` error holding both versions.

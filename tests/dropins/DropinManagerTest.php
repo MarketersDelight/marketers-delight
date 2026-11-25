@@ -401,10 +401,12 @@ class MD_Dropin_Test_MDcom {
 
 	private $dropins;
 	private $claim;
+	private $styles;
 
-	public function __construct( $dropins, $claim = null ) {
+	public function __construct( $dropins, $claim = null, $styles = array() ) {
 		$this->dropins = $dropins;
 		$this->claim = $claim;
+		$this->styles = $styles;
 	}
 
 	public function respond( $response, $args, $url ) {
@@ -427,7 +429,8 @@ class MD_Dropin_Test_MDcom {
 				'last_updated' => '2026-11-03',
 				'package' => '',
 				'download_link' => '',
-				'dropins' => $this->dropins
+				'dropins' => $this->dropins,
+				'styles' => $this->styles
 			);
 
 		return array(

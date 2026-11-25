@@ -123,6 +123,35 @@ class StyleInstallTest extends MD_Dropin_TestCase {
 		$this->assertSame( $code, $value->get_error_code(), $value->get_error_message() );
 	}
 
+	public function test_the_update_check_lists_styles_and_installs_included_ones() {
+		$this->styles()->install( $this->json_file( 'owned', $this->style_json( 'owned' ) ), array( 'json' => true ) );
+		$zip = $this->zip( 'inkwell-remote', array( 'inkwell' => array( 'style.json' => $this->style_json( 'inkwell' ) ) ) );
+
+		add_filter( 'pre_http_request', array( new MD_Dropin_Test_MDcom( array(), null, array(
+			array( 'slug' => 'inkwell', 'name' => 'Inkwell', 'status' => 'included', 'version' => '1.0', 'image' => 'https://example.com/inkwell.png', 'package' => 'https://example.com/inkwell.zip' ),
+			array( 'slug' => 'console', 'name' => 'Console', 'status' => 'upgrade', 'upgrade_url' => 'https://example.com/pro/' ),
+			array( 'slug' => 'owned', 'name' => 'Owned', 'status' => 'included', 'package' => 'https://example.com/owned.zip' ),
+			array( 'slug' => 'broken', 'name' => 'No package', 'status' => 'included' ),
+			array( 'slug' => 'odd', 'name' => 'Odd', 'status' => 'beta', 'package' => 'https://example.com/odd.zip' )
+		) ), 'respond' ), 10, 3 );
+		add_filter( 'pre_http_request', array( new MD_Dropin_Test_Download( 'https://example.com/inkwell.zip', $zip ), 'respond' ), 10, 3 );
+
+		$this->assertSame( 'success', md_check_dropin_updates() );
+
+		$styles = new md_styles( $this->dir );
+		$available = $styles->available();
+
+		$this->assertSame( array( 'inkwell', 'console' ), array_keys( $available ), 'Installed, packageless and unknown ones are left out.' );
+		$this->assertSame( 'upgrade', $available['console']['status'] );
+		$this->assertWPError( $styles->install_available( 'console' ), 'md_style_unavailable' );
+
+		$result = $styles->install_available( 'inkwell' );
+
+		$this->assertIsArray( $result, is_wp_error( $result ) ? $result->get_error_message() : '' );
+		$this->assertFileExists( $this->dir . '/inkwell/style.json' );
+		$this->assertSame( array( 'console' ), array_keys( ( new md_styles( $this->dir ) )->available() ) );
+	}
+
 	public function test_needs_the_right_to_upload() {
 		wp_set_current_user( 0 );
 

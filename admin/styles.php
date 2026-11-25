@@ -37,6 +37,7 @@ class md_styles_screen extends md_api {
 
 	public function actions() {
 		add_action( 'admin_post_md_style_default', array( $this, 'make_default' ) );
+		add_action( 'admin_post_md_style_install', array( $this, 'install' ) );
 		add_action( 'admin_post_md_style_activate', array( $this, 'activate' ) );
 		add_action( 'admin_post_md_style_deactivate', array( $this, 'deactivate' ) );
 		add_action( 'admin_post_md_style_reset', array( $this, 'reset' ) );
@@ -172,27 +173,26 @@ class md_styles_screen extends md_api {
 	}
 
 	/**
-	 * Styles you can get but haven't installed, from the md_more_styles filter:
-	 * slug => name, image (card picture) and url (where to get it).
+	 * Styles MD.com lists for this license that aren't installed: Install for
+	 * included ones, a link to a plan for upgrade ones.
 	 *
 	 * @since 6.3
 	 */
 
 	private function more() {
-		$installed = $this->styles()->all();
-		$list = apply_filters( 'md_more_styles', array() );
 		$more = array();
 
-		foreach ( (array) $list as $slug => $style ) {
-			$slug = sanitize_key( $slug );
-			$name = is_array( $style ) && is_string( $style['name'] ?? null ) ? $style['name'] : '';
+		foreach ( $this->styles()->available() as $slug => $style ) {
+			$included = $style['status'] === 'included';
+			$more[$slug] = array(
+				'name' => $style['name'] ?? $slug,
+				'image' => $style['image'] ?? '',
+				'included' => $included,
+				'url' => $style['upgrade_url'] ?? MD_THEME_UPDATER_URL . '/pricing/'
+			);
 
-			if ( $slug && $name !== '' && ! isset( $installed[$slug] ) )
-				$more[$slug] = array(
-					'name' => $name,
-					'image' => esc_url_raw( (string) ( $style['image'] ?? '' ) ),
-					'url' => esc_url_raw( (string) ( $style['url'] ?? '' ) )
-				);
+			if ( $included )
+				$more[$slug]['url'] = $this->action_url( 'md_style_install', $slug );
 		}
 
 		return $more;
@@ -228,6 +228,22 @@ class md_styles_screen extends md_api {
 			), $result->get_error_code() === 'md_style_exists' ? 409 : 400 );
 
 		wp_send_json_success( $result );
+	}
+
+	/**
+	 * Install a style the license includes.
+	 *
+	 * @since 6.3
+	 */
+
+	public function install() {
+		$slug = $this->verify( 'md_style_install' );
+		$available = $this->styles()->available();
+		$name = $available[$slug]['name'] ?? $slug;
+		$result = $this->styles()->install_available( $slug );
+		$message = sprintf( __( '%s is installed.', 'md' ), $name );
+
+		$this->back( $result, $message );
 	}
 
 	/**

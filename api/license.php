@@ -335,7 +335,7 @@ class md_license {
 
 			$update_data = $response;
 
-			unset( $license['updates'], $license['dropins'], $license['available'], $license['network'] );
+			unset( $license['updates'], $license['dropins'], $license['available'], $license['network'], $license['styles'] );
 
 			if ( $network )
 				$license['network'] = $network;
@@ -355,6 +355,9 @@ class md_license {
 
 			if ( ! empty( $update_data->dropins ) )
 				$license = $this->dropin_updates( $license, $update_data->dropins );
+
+			if ( ! empty( $update_data->styles ) )
+				$license['styles'] = $this->listed_styles( $update_data->styles );
 		}
 		else unset( $license['updates'] );
 
@@ -433,6 +436,39 @@ class md_license {
 			'ready' => isset( $fields->ready ) ? ( $fields->ready ? '1' : '0' ) : '',
 			'package' => esc_url_raw( $fields->package ?? '' )
 		), 'strlen' );
+	}
+
+	/**
+	 * Styles MD.com lists for this license: included ones come with a package to
+	 * install, upgrade ones with a link to a plan that has them.
+	 *
+	 * @since 6.3
+	 */
+
+	private function listed_styles( $styles ) {
+		$listed = array();
+
+		foreach ( $styles as $fields ) {
+			$slug = sanitize_key( $fields->slug ?? '' );
+			$status = sanitize_key( $fields->status ?? '' );
+			$package = esc_url_raw( $fields->package ?? '' );
+
+			if ( ! $slug || ! in_array( $status, array( 'included', 'upgrade' ), true ) || ( $status === 'included' && ! $package ) )
+				continue;
+
+			$listed[$slug] = array_filter( array(
+				'name' => sanitize_text_field( $fields->name ?? $slug ),
+				'slug' => $slug,
+				'status' => $status,
+				'version' => sanitize_text_field( $fields->version ?? '' ),
+				'description' => sanitize_text_field( $fields->description ?? '' ),
+				'image' => esc_url_raw( $fields->image ?? '' ),
+				'upgrade_url' => esc_url_raw( $fields->upgrade_url ?? '' ),
+				'package' => $package
+			), 'strlen' );
+		}
+
+		return $listed;
 	}
 
 	/**

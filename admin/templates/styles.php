@@ -63,16 +63,12 @@
 
 	<h2 class="md-dashboard-title"><?php esc_html_e( 'More styles', 'md' ); ?></h2>
 
-	<?php if ( ! md_has_license_key() ) : ?>
-	<div class="md-dropins-upsell"><p><strong><?php esc_html_e( 'Get every style with MD Pro.', 'md' ); ?></strong> <?php esc_html_e( 'Install them here, then preview, activate or make one your default.', 'md' ); ?></p><a href="<?php echo esc_url( MD_THEME_UPDATER_URL . '/pricing/' ); ?>" class="button" target="_blank" rel="noopener noreferrer"><?php esc_html_e( 'See MD Pro', 'md' ); ?></a></div>
-	<?php endif; ?>
-
 	<div class="theme-browser rendered">
 		<div class="themes wp-clearfix">
 
 		<?php foreach ( $more as $slug => $style ) : ?>
 
-			<div class="theme md-style-locked">
+			<div class="theme<?php echo $style['included'] ? '' : ' md-style-locked'; ?>">
 
 				<div class="theme-screenshot">
 					<?php if ( $style['image'] ) : ?>
@@ -82,13 +78,15 @@
 
 				<div class="theme-id-container">
 
-					<h2 class="theme-name"><?php echo esc_html( $style['name'] ); ?> <span class="md-badge"><?php esc_html_e( 'Pro', 'md' ); ?></span></h2>
+					<h2 class="theme-name"><?php echo esc_html( $style['name'] ); ?><?php if ( ! $style['included'] ) : ?> <span class="md-badge"><?php esc_html_e( 'Pro', 'md' ); ?></span><?php endif; ?></h2>
 
-					<?php if ( $style['url'] ) : ?>
 					<div class="theme-actions">
+						<?php if ( $style['included'] ) : ?>
+						<a href="<?php echo esc_url( $style['url'] ); ?>" class="button button-compact button-primary"><?php esc_html_e( 'Install', 'md' ); ?></a>
+						<?php else : ?>
 						<a href="<?php echo esc_url( $style['url'] ); ?>" class="button button-compact button-primary" target="_blank" rel="noopener noreferrer"><?php esc_html_e( 'Unlock with Pro', 'md' ); ?></a>
+						<?php endif; ?>
 					</div>
-					<?php endif; ?>
 
 				</div>
 
