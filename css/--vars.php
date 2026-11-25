@@ -8,6 +8,7 @@
 	--md-line-height: <?php echo $this->fluid( $line_height['desktop'], $line_height['mobile'] ); ?>;
 	--md-line-height-small: <?php echo $this->fluid( md_text_scale( $line_height['desktop'] ), md_text_scale( $line_height['mobile'] ) ); ?>;
 	--md-line-height-tiny: <?php echo $this->fluid( md_text_scale( $line_height['desktop'], 2 ), md_text_scale( $line_height['mobile'], 2 ) ); ?>;
+	--md-line-height-intro: <?php echo $this->fluid( round( $line_height['desktop'] * 1.2 ), round( $line_height['mobile'] * 1.2 ) ); ?>;
 	--md-bold: <?php echo $bold; ?>;
 
 	--md-huge: <?php echo $this->fluid( $typography['huge']['font_size']['desktop'], $typography['huge']['font_size']['mobile'] ); ?>;

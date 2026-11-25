@@ -61,7 +61,7 @@ code, pre {
 
 .format { word-wrap: break-word; }
 
-:where(.format) :where(ul, ol, p, hr, table, blockquote, pre, .wp-caption, .wp-block-image, .wp-block-table) { margin-block-end: var(--md-single); }
+:where(.format) :where(ul, ol, p, hr, table, blockquote, pre, .wp-caption, .wp-block-gallery, .wp-block-image, .wp-block-query, .wp-block-table) { margin-block-end: var(--md-single); }
 
 <?php include md_css( 'headings', true ); ?>
 

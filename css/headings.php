@@ -6,12 +6,12 @@
 
 $headings = array(
     'huge' => '.huge-title',
-    'h1' => 'h1, .h1, .wp-block-post-title',
+    'h1' => 'h1, .h1',
     'h2' => 'h2, .h2',
     'h3' => 'h3, .h3',
-    'h4' => 'h4, .h4, .widget-title, .widget .wp-block-heading',
-    'h5' => 'h5, .h5',
-    'h6' => 'h6, .h6'
+    'h4' => 'h4, .h4, .widget-title, .widget .wp-block-heading, :where(.wp-block-column, .wp-block-media-text__content) h2',
+    'h5' => 'h5, .h5, :where(.wp-block-column, .wp-block-media-text__content) h3, :where(.wp-block-post-template.is-layout-grid) .wp-block-post-title',
+    'h6' => 'h6, .h6, :where(.wp-block-column, .wp-block-media-text__content) :is(h4, h5)'
 );
 
 $heading_sizes = array(
@@ -72,7 +72,7 @@ echo
 	".has-tiny-font-size { font-size: var(--md-font-size-tiny); line-height: var(--md-line-height-tiny); }\n".
 	".has-small-font-size { font-size: var(--md-font-size-small); line-height: var(--md-line-height-small); }\n".
 	".has-normal-font-size { font-size: var(--md-font-size); line-height: var(--md-line-height); }\n".
-	".has-intro-font-size { font-size: var(--md-font-size-intro); line-height: var(--md-h6-line-height); }\n".
+	".has-intro-font-size { font-size: var(--md-font-size-intro); line-height: var(--md-line-height-intro); }\n".
 	".has-body-font-family { font-family: var(--wp--preset--font-family--body); }\n";
 
 if ( ! empty( $typography['h1']['font_family'] ) )
