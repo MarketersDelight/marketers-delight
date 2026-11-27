@@ -298,7 +298,7 @@
 	.image-title.wide .wrap { column-gap: var(--md-mid); }
 	.wide .byline { width: 100%; }
 	.expanded .wide .byline, :where(.header-cover .main) > .wide .byline { justify-content: center; }
-	.wide:is(.image-inline, .has-aside) .byline, .wide:is(.title-left, .title-right) .wrap .byline { justify-content: flex-start; }
+	.wide:is(.image-inline, .has-aside, .title-left, .title-right) .byline { justify-content: flex-start; }
 	.wide .title-inline > .inside-title {
 		justify-content: flex-start;
 		max-width: none;
