@@ -26,34 +26,17 @@ function md_get_title( $context = 'post' ) {
 
 	if ( is_home() || is_post_type_archive() || is_singular( 'post' ) ) {
 		$post_type_title = post_type_archive_title( '', false );
-		$title = md_parse_text( md_value( array(
-			'key' => 'archives_title',
-			'default' => $post_type_title,
-			'post_type' => md_get_post_type()
-		) ), 'archive' );
+		$title = md_parse_text( md_archive_value( 'archives_title', $post_type_title ), 'archive' );
 	}
 	elseif ( is_tax() || is_category() || is_tag() ) {
-		$title = md_term_meta( array( 'hero', 'archives_title' ) );
-
-		if ( ! $title )
-			$title = md_value( array(
-				'key' => 'archives_title',
-				'default' => single_term_title( '', false ),
-				'page' => true,
-				'inherit_post_type' => false
-			) );
-
-		$title = md_parse_text( $title, 'term' );
+		$term_title = single_term_title( '', false );
+		$title = md_parse_text( md_archive_value( 'archives_title', $term_title ), 'term' );
 	}
 	elseif ( is_search() )
 		$title = sprintf( esc_html__( 'Search Results For: %s', 'md' ), '<span class="search-query">' . get_search_query() . '</span>' );
 	elseif ( is_author() ) {
-		$title = md_value( array(
-			'key' => 'archives_title',
-			'default' => get_the_author_meta( 'display_name', get_queried_object_id() ),
-			'post_type' => 'author'
-		) );
-		$title = md_parse_text( $title, 'archive' );
+		$author_name = get_the_author_meta( 'display_name', get_queried_object_id() );
+		$title = md_parse_text( md_archive_value( 'archives_title', $author_name ), 'archive' );
 	}
 	elseif ( is_year() )
 		$title = get_the_date( 'Y' ) ?: get_query_var( 'year' );
@@ -63,6 +46,36 @@ function md_get_title( $context = 'post' ) {
 		$title = get_the_date( 'F j, Y' ) ?: date_i18n( 'F j, Y', mktime( 0, 0, 0, (int) get_query_var( 'monthnum' ), (int) get_query_var( 'day' ), (int) get_query_var( 'year' ) ) );
 
 	return wp_kses_post( trim( (string) $title ) );
+}
+
+/**
+ * An archive's Page Title setting (archives_title, archives_text...) for the page
+ * being viewed: a term's own, then its taxonomy's; a post type's or author's. A
+ * single post reads its post type's, for the archive header shown above it.
+ *
+ * @since 6.2.3
+ */
+
+function md_archive_value( $key, $default = '' ) {
+	$value = '';
+	$args = array(
+		'key' => $key,
+		'default' => $default,
+		'page' => true,
+		'inherit_post_type' => false
+	);
+
+	if ( is_singular() ) {
+		$args['page'] = false;
+		$args['post_type'] = md_get_post_type();
+	}
+	elseif ( is_category() || is_tag() || is_tax() )
+		$value = md_term_meta( array( 'hero', $key ) );
+
+	if ( ! $value )
+		$value = md_value( $args );
+
+	return $value;
 }
 
 /**
@@ -79,26 +92,8 @@ function md_title_size( $context = 'post' ) {
 		if ( md_is_queried_post() )
 			$size = md_post_meta( array( 'page_text', 'title_size' ) );
 	}
-	elseif ( is_home() || is_post_type_archive() || is_singular( 'post' ) )
-		$size = md_value( array(
-			'key' => 'archives_title_size',
-			'post_type' => md_get_post_type()
-		) );
-	elseif ( is_tax() || is_category() || is_tag() ) {
-		$size = md_term_meta( array( 'hero', 'archives_title_size' ) );
-
-		if ( ! $size )
-			$size = md_value( array(
-				'key' => 'archives_title_size',
-				'page' => true,
-				'inherit_post_type' => false
-			) );
-	}
-	elseif ( is_author() )
-		$size = md_value( array(
-			'key' => 'archives_title_size',
-			'post_type' => 'author'
-		) );
+	elseif ( is_home() || is_post_type_archive() || is_singular( 'post' ) || is_tax() || is_category() || is_tag() || is_author() )
+		$size = md_archive_value( 'archives_title_size' );
 
 	return $size === 'huge' ? 'huge' : '';
 }
@@ -446,7 +441,7 @@ function md_get_description( $context = 'post' ) {
 	}
 	elseif ( $context == 'page' ) {
 		if ( is_post_type_archive() || is_home() )
-			$description = md_parse_text( md_value( array( 'key' => 'archives_text', 'post_type' => md_get_post_type() ) ), 'archive' );
+			$description = md_parse_text( md_archive_value( 'archives_text' ), 'archive' );
 		elseif ( ( is_category() || is_tag() || is_tax() ) && get_queried_object() ) {
 			$description = md_term_meta( array( 'hero', 'archives_text' ) );
 
@@ -454,12 +449,7 @@ function md_get_description( $context = 'post' ) {
 				$description = category_description();
 
 			if ( ! $description )
-				$description = md_value( array(
-					'key' => 'archives_text',
-					'taxonomy' => get_queried_object()->taxonomy,
-					'post_type' => md_get_post_type(),
-					'inherit_post_type' => false
-				) );
+				$description = md_archive_value( 'archives_text' );
 
 			$description = md_parse_text( $description, 'term' );
 		}
@@ -467,11 +457,7 @@ function md_get_description( $context = 'post' ) {
 			$description = get_the_author_meta( 'description', get_queried_object_id() );
 
 			if ( empty( $description ) )
-				$description = md_value( array(
-					'key' => 'archives_text',
-					'default' => '',
-					'post_type' => 'author'
-				) );
+				$description = md_archive_value( 'archives_text' );
 
 			$description = md_parse_text( $description, 'archive' );
 		}
