@@ -432,27 +432,26 @@ class md_api {
 	}
 
 	/**
-	 * Add registered MD term meta boxes to this post type.
+	 * Give this post type's taxonomies MD's term screens. $taxonomy is one name
+	 * or a list, ex: array( 'category', 'post_tag' ).
 	 *
 	 * @since 6.0
+	 * @since 6.2.3 A list of taxonomies.
 	 */
 
 	public function term_meta( $taxonomies ) {
-		$taxonomies[] = $this->taxonomy;
-
-		return $taxonomies;
+		return array_merge( $taxonomies, (array) $this->taxonomy );
 	}
 
 	/**
-	 * Give this taxonomy a edit settings screen.
+	 * Give this post type's taxonomies a settings tab.
 	 *
 	 * @since 6.0
+	 * @since 6.2.3 A list of taxonomies.
 	 */
 
 	public function taxonomy_meta( $taxonomies ) {
-		$taxonomies[] = $this->taxonomy;
-
-		return $taxonomies;
+		return array_merge( $taxonomies, (array) $this->taxonomy );
 	}
 
 	/**
@@ -468,11 +467,15 @@ class md_api {
 		// Only manipulate post type archives
 
 		$post_type = $this->post_type;
-		$taxonomy = $this->taxonomy;
+		$taxonomy = '';
+
+		foreach ( (array) $this->taxonomy as $name )
+			if ( ! $taxonomy && isset( $wp->query[$name] ) )
+				$taxonomy = $name;
 
 		$context = ( $wp->is_post_type_archive || $wp->is_tax ) && (
 			( isset( $wp->query['post_type'] ) && $wp->query['post_type'] == $post_type ) ||
-			( $taxonomy && isset( $wp->query[$taxonomy] ) )
+			$taxonomy
 		);
 
 		if ( ! $context )

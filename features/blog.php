@@ -8,7 +8,7 @@
 class md_post extends md_api {
 
 	public $post_type = 'post';
-	public $taxonomy = 'category';
+	public $taxonomy = array( 'category', 'post_tag' );
 
 	/**
 	 * Create admin page and meta box.
@@ -30,32 +30,6 @@ class md_post extends md_api {
 			),
 			'taxonomy' => true
 		);
-	}
-
-	/**
-	 * Tags get MD's term screens, like categories.
-	 *
-	 * @since 6.2.3
-	 */
-
-	public function term_meta( $taxonomies ) {
-		$taxonomies = parent::term_meta( $taxonomies );
-		$taxonomies[] = 'post_tag';
-
-		return $taxonomies;
-	}
-
-	/**
-	 * Tags get a settings tab under Blog, like categories.
-	 *
-	 * @since 6.2.3
-	 */
-
-	public function taxonomy_meta( $taxonomies ) {
-		$taxonomies = parent::taxonomy_meta( $taxonomies );
-		$taxonomies[] = 'post_tag';
-
-		return $taxonomies;
 	}
 
 	/**
