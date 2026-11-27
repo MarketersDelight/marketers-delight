@@ -96,7 +96,6 @@ select {
 .input-field { gap: 0; }
 
 <?php if ( $buttons['form'] ) : ?>
-/* FORM BUTTONS */
 input[type="submit"], .button.submit, .wp-block-search__button {<?php echo $design->button_vars( $buttons['form'] ); ?> }
 <?php endif; ?>
 
@@ -105,25 +104,25 @@ input[type="submit"], .button.submit, .wp-block-search__button {<?php echo $desi
 .inputs { gap: var(--md-field-gap); }
 
 .inputs > :not(:first-child) {
-	border-start-start-radius: var(--md-field-inner-radius);
 	border-end-start-radius: var(--md-field-inner-radius);
+	border-start-start-radius: var(--md-field-inner-radius);
 	margin-inline-start: var(--md-field-overlap);
 }
 
 .inputs > :not(:last-child) {
-	border-start-end-radius: var(--md-field-inner-radius);
 	border-end-end-radius: var(--md-field-inner-radius);
+	border-start-end-radius: var(--md-field-inner-radius);
 }
 
 .search-form > .inputs > :last-child {
-	border-start-end-radius: var(--md-field-inner-radius);
 	border-end-end-radius: var(--md-field-inner-radius);
+	border-start-end-radius: var(--md-field-inner-radius);
 }
 
 .search-form > .submit {
 	align-self: var(--md-field-align);
-	border-start-start-radius: var(--md-field-button-radius);
 	border-end-start-radius: var(--md-field-button-radius);
+	border-start-start-radius: var(--md-field-button-radius);
 	margin-inline-start: calc(var(--md-field-gap) - var(--md-half) + var(--md-field-overlap));
 }
 
