@@ -127,6 +127,7 @@ input[type="submit"]:hover, .button:hover, .wp-element-button:hover { transform:
 
 <?php foreach ( md_button_types() as $slug => $type )
 	echo join( ', ', $type['selectors'] ) . ' {' . $design->button_vars( $slug ) . " }\n\n"; ?>
+
 .button.button-text {
 	padding-inline: 0;
 	text-decoration: underline;
