@@ -58,8 +58,8 @@
 	position: relative;
 }
 
-@media (min-width: 800px) {
-	.loop-timeline .byline.entry-top > .byline-date {
+@media (min-width: <?php echo $site_width; ?>px) {
+	.expanded .loop-timeline:not(.columns, .nested) .byline.entry-top > .byline-date {
 		line-height: var(--timeline-dot-size);
 		position: absolute;
 			inset-block-start: 0;
@@ -67,7 +67,9 @@
 		white-space: nowrap;
 	}
 
-	.loop-timeline .byline.entry-top > .byline-date > i { display: none; }
+	.expanded .loop-timeline:not(.columns, .nested) .byline.entry-top > .byline-date > i { display: none; }
+
+	.expanded .loop-timeline:not(.columns, .nested) .byline.entry-top:has(> .byline-date:only-child) { margin-block-end: 0; }
 }
 
 .single .loop-timeline > .entry > :is(.timeline-wrap, .author-box):not(:last-child) { margin-block-end: var(--md-single); }

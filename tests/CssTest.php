@@ -381,7 +381,8 @@ class CssTest extends MD_TestCase {
 	public function test_timeline_only_breaks_entry_top_dates_into_the_rail() {
 		$timeline = $this->source( 'css/timeline.php' );
 
-		$this->assertStringContainsString( '.loop-timeline .byline.entry-top > .byline-date', $timeline );
+		$this->assertStringContainsString( '.expanded .loop-timeline:not(.columns, .nested) .byline.entry-top > .byline-date', $timeline );
+		$this->assertStringContainsString( '@media (min-width: <?php echo $site_width; ?>px)', $timeline );
 		$this->assertStringNotContainsString( '.loop-timeline .byline.before-title > .byline-date', $timeline );
 	}
 
