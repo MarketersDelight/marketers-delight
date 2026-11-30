@@ -29,7 +29,7 @@ html :where([style*="border-right-color"], [style*="border-right-width"]) { bord
 html :where([style*="border-bottom-color"], [style*="border-bottom-width"]) { border-bottom-style: solid; }
 html :where([style*="border-left-color"], [style*="border-left-width"]) { border-left-style: solid; }
 
-p.has-background, :where(.wp-block-group.has-background) { padding: 1.25em 2.375em; }
+p.has-background, :where(.wp-block-group.has-background:not(:has(> .inner))) { padding: 1.25em 2.375em; }
 
 .has-drop-cap:not(:focus)::first-letter {
 	float: left;

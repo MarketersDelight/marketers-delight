@@ -220,8 +220,8 @@ class md_design {
 		}
 
 		$huge = $this->saved_font_size( $typography, 'huge', array(
-			'desktop' => round( $h1['desktop'] * 2 ),
-			'mobile' => round( $h1['mobile'] * 1.5 )
+			'desktop' => round( $h1['desktop'] * pow( $step_ratio, 3 ) ),
+			'mobile' => round( $h1['mobile'] * pow( $step_ratio_mobile, 3 ) )
 		) );
 
 		$typography['body']['font_size']['desktop'] = $font_size;
@@ -246,8 +246,8 @@ class md_design {
 			'huge' => array(
 				'font_size' => $huge,
 				'line_height' => array(
-					'desktop' => round( $huge['desktop'] * 1.05 ),
-					'mobile' => round( $huge['mobile'] * 1.05 )
+					'desktop' => round( $huge['desktop'] * 1.1 ),
+					'mobile' => round( $huge['mobile'] * 1.1 )
 				)
 			),
 			'h1' => array(
