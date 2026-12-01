@@ -9,9 +9,9 @@ $headings = array(
     'h1' => 'h1, .h1',
     'h2' => 'h2, .h2',
     'h3' => 'h3, .h3',
-    'h4' => 'h4, .h4, .widget-title, .widget .wp-block-heading, :where(.wp-block-column, .wp-block-media-text__content) h2',
-    'h5' => 'h5, .h5, :where(.wp-block-column, .wp-block-media-text__content) h3, :where(.wp-block-post-template.is-layout-grid) .wp-block-post-title',
-    'h6' => 'h6, .h6, :where(.wp-block-column, .wp-block-media-text__content) :is(h4, h5)'
+    'h4' => 'h4, .h4, .widget-title, .widget .wp-block-heading',
+    'h5' => 'h5, .h5, :where(.wp-block-post-template.is-layout-grid) .wp-block-post-title',
+    'h6' => 'h6, .h6'
 );
 
 $heading_sizes = array(

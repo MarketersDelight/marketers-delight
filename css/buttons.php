@@ -116,11 +116,11 @@ input[type="submit"], .link, .taglink, .button, .wp-element-button {
 
 input[type="submit"], .button, .wp-element-button {
 	appearance: none;
-	background-color: var(--md-button-bg);
+	background-color: var(--md-button-bg, var(--md-action-primary));
 	border: var(--md-button-border);
 	border-radius: var(--md-button-radius);
 	box-shadow: var(--md-button-shadow);
-	color: var(--md-button-text);
+	color: var(--md-button-text, var(--md-action-primary-text));
 	cursor: pointer;
 	font-size: inherit;
 	font-family: inherit;
