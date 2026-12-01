@@ -43,6 +43,15 @@ class md_settings_abilities extends md_abilities {
 			'describe-site' => array(
 				'label' => __( 'Describe site', 'md' ),
 				'description' => __( 'Call this first. Explains how Marketers Delight settings work on this site: active and installed Drop-ins, settings groups and where each can be saved, post types with settings, Collections, and how settings inherit.', 'md' ),
+				'output' => array(
+					'md_version' => 'string',
+					'inheritance' => 'string',
+					'good_to_know' => 'array',
+					'dropins' => 'array',
+					'groups' => 'array',
+					'post_types' => 'array',
+					'collections' => 'array'
+				),
 				'execute' => 'describe_site',
 				'permission' => 'can_read_site',
 				'readonly' => true
@@ -55,6 +64,14 @@ class md_settings_abilities extends md_abilities {
 					'properties' => array( 'group' => $group, 'scope' => $scope ),
 					'required' => array( 'group' ),
 					'additionalProperties' => false
+				),
+				'output' => array(
+					'group' => 'string',
+					'scope' => 'string',
+					'scopes' => 'array',
+					'fields' => 'object',
+					'hosted_groups' => 'array',
+					'values_by_type' => 'object'
 				),
 				'execute' => 'describe_settings',
 				'permission' => 'can_read_site',
@@ -69,13 +86,20 @@ class md_settings_abilities extends md_abilities {
 					'required' => array( 'scope' ),
 					'additionalProperties' => false
 				),
+				'output' => array(
+					'scope' => 'string',
+					'group' => 'string',
+					'values' => 'object',
+					'groups' => 'object',
+					'inherits_from' => 'array'
+				),
 				'execute' => 'get_settings',
 				'permission' => 'can_use_scope',
 				'readonly' => true
 			),
 			'update-settings' => array(
 				'label' => __( 'Update settings', 'md' ),
-				'description' => __( 'Changes only the values given. null resets a value, so it inherits again. On a checkbox with options, true turns an option on and 0 turns it off over an inherited setting. Colors take a hex, rgba() or palette key; images take { "id": attachment ID }. Group and builder items are keyed by ID: a new ID adds an item, null removes one, others stay. Set dry_run to see the changes without saving.', 'md' ),
+				'description' => __( 'Changes only the values given. null resets a value, so it inherits again. On a checkbox with options, true turns an option on and 0 turns it off over an inherited setting. Colors take a hex, rgba() or palette key; images take an attachment ID or { "id": ID }. Group and builder items are keyed by ID: a new ID adds an item, null removes one, others stay. Set dry_run to see the changes without saving.', 'md' ),
 				'input' => array(
 					'type' => 'object',
 					'properties' => array(
@@ -94,8 +118,15 @@ class md_settings_abilities extends md_abilities {
 					'required' => array( 'scope', 'group' ),
 					'additionalProperties' => false
 				),
+				'output' => array(
+					'scope' => 'string',
+					'group' => 'string',
+					'changed' => 'array',
+					'warnings' => array( 'array', 'object' )
+				),
 				'execute' => 'update_settings',
-				'permission' => 'can_use_scope'
+				'permission' => 'can_use_scope',
+				'idempotent' => true
 			),
 			'export-settings' => array(
 				'label' => __( 'Export settings', 'md' ),
@@ -111,6 +142,16 @@ class md_settings_abilities extends md_abilities {
 					),
 					'additionalProperties' => false,
 					'default' => array()
+				),
+				'output' => array(
+					'format' => 'string',
+					'version' => 'integer',
+					'md_version' => 'string',
+					'created' => 'string',
+					'site' => 'string',
+					'dropins' => 'object',
+					'sections' => 'object',
+					'refs' => 'object'
 				),
 				'execute' => 'export_settings',
 				'permission' => 'can_use_settings_file',
@@ -132,6 +173,16 @@ class md_settings_abilities extends md_abilities {
 					),
 					'required' => array( 'file' ),
 					'additionalProperties' => false
+				),
+				'output' => array(
+					'site' => 'string',
+					'md_version' => 'string',
+					'created' => 'string',
+					'parts' => 'object',
+					'missing' => 'object',
+					'inactive' => 'object',
+					'imported' => 'array',
+					'skipped' => array( 'array', 'object' )
 				),
 				'execute' => 'import_settings',
 				'permission' => 'can_use_settings_file',
@@ -296,8 +347,9 @@ class md_settings_abilities extends md_abilities {
 			'values_by_type' => array(
 				'checkbox with options' => __( 'An object: { "option": true } turns an option on, { "option": 0 } turns it off over an inherited setting, and null resets it. Not a list of options.', 'md' ),
 				'group or builder' => __( 'An object of items keyed by ID, each shaped like item_fields. Pick a new ID to add one.', 'md' ),
-				'color' => __( 'A hex, rgba() or palette key.', 'md' ),
-				'upload' => __( '{ "id": attachment ID }.', 'md' )
+				'color' => sprintf( __( 'A hex, rgba() or one of this site\'s palette keys: %s. A field\'s palette is the key it uses by default. New colors go in colors > custom, each with a key.', 'md' ), implode( ', ', array_keys( md_color_palette() ) ) ),
+				'upload' => __( 'An attachment ID or { "id": ID }.', 'md' ),
+				'text' => __( 'Saved as HTML, so & reads back as &amp; and still shows as &. Send it back either way.', 'md' )
 			)
 		);
 	}
@@ -310,7 +362,7 @@ class md_settings_abilities extends md_abilities {
 
 	public function fields( $fields, $is_host = false ) {
 		$described = array();
-		$keys = array( 'type' => 1, 'default' => 1, 'min' => 1, 'max' => 1, 'step' => 1, 'multiple' => 1, 'hex_only' => 1, 'upload_type' => 1 );
+		$keys = array( 'type' => 1, 'default' => 1, 'palette' => 1, 'min' => 1, 'max' => 1, 'step' => 1, 'multiple' => 1, 'hex_only' => 1, 'upload_type' => 1 );
 
 		foreach ( $fields as $key => $field ) {
 			if ( ! is_array( $field ) || ! empty( $field['internal'] ) )

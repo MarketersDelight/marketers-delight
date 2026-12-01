@@ -8,7 +8,7 @@
 class md_post extends md_api {
 
 	public $post_type = 'post';
-	public $taxonomy = 'category';
+	public $taxonomy = array( 'category', 'post_tag' );
 
 	/**
 	 * Create admin page and meta box.

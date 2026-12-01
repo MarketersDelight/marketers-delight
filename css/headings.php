@@ -6,12 +6,12 @@
 
 $headings = array(
     'huge' => '.huge-title',
-    'h1' => 'h1, .h1, .wp-block-post-title',
+    'h1' => 'h1, .h1',
     'h2' => 'h2, .h2',
     'h3' => 'h3, .h3',
-    'h4' => 'h4, .h4, .widget-title, .widget .wp-block-heading',
-    'h5' => 'h5, .h5',
-    'h6' => 'h6, .h6'
+    'h4' => 'h4, .h4, .widget-title, .widget .wp-block-heading, :where(.wp-block-column, .wp-block-media-text__content) h2',
+    'h5' => 'h5, .h5, :where(.wp-block-column, .wp-block-media-text__content) h3, :where(.wp-block-post-template.is-layout-grid) .wp-block-post-title',
+    'h6' => 'h6, .h6, :where(.wp-block-column, .wp-block-media-text__content) :is(h4, h5)'
 );
 
 $heading_sizes = array(
@@ -32,6 +32,7 @@ echo implode( ', ', $headings ) . " {\n".
 	 "\tcolor: var(--md-headlines);\n".
      "\tfont-family: $h1_font_family;\n".
      "\tfont-weight: $h1_font_weight;\n".
+     $design->letters( $h1 ).
 "}\n";
 
 foreach ( $headings as $attribute => $selector ) {
@@ -51,6 +52,12 @@ foreach ( $headings as $attribute => $selector ) {
 	if ( isset( $font['font_weight'] ) )
 		$overrides .= "\tfont-weight: {$font['font_weight']};\n";
 
+	if ( isset( $font['letter_spacing'] ) )
+		$overrides .= "\tletter-spacing: {$font['letter_spacing']};\n";
+
+	if ( isset( $font['text_transform'] ) )
+		$overrides .= "\ttext-transform: {$font['text_transform']};\n";
+
 	if ( $overrides )
 		echo "$selector {\n$overrides}\n";
 }
@@ -65,7 +72,11 @@ echo
 	".has-tiny-font-size { font-size: var(--md-font-size-tiny); line-height: var(--md-line-height-tiny); }\n".
 	".has-small-font-size { font-size: var(--md-font-size-small); line-height: var(--md-line-height-small); }\n".
 	".has-normal-font-size { font-size: var(--md-font-size); line-height: var(--md-line-height); }\n".
-	".has-intro-font-size { font-size: var(--md-font-size-intro); line-height: var(--md-h6-line-height); }\n";
+	".has-intro-font-size { font-size: var(--md-font-size-intro); line-height: var(--md-line-height-intro); }\n".
+	".has-body-font-family { font-family: var(--wp--preset--font-family--body); }\n";
+
+if ( ! empty( $typography['h1']['font_family'] ) )
+	echo ".has-heading-font-family { font-family: var(--wp--preset--font-family--heading); }\n";
 ?>
 
 :where(<?php echo $heading_selectors ?>) a {
@@ -79,4 +90,4 @@ echo
 
 .format :is(<?php echo $heading_selectors; ?>):is(.alignwide, .alignfull) { text-align: center; }
 
-:where(.the-content) :where(h2, h3, h4, h5, h6):not(:first-child):not(:where(.featured-media:first-child + *)) { margin-block-start: var(--md-mid); }
+:where(.the-content) :where(h2, h3, h4, h5, h6):not(:first-child):not(:where(.featured-media:first-child + *, :is(.is-layout-flow, .is-layout-constrained, .is-layout-flex, .is-layout-grid, .wp-block-post) > *)) { margin-block-start: var(--md-mid); }

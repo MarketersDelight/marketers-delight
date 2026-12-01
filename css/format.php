@@ -31,8 +31,8 @@ sup { line-height: 1; }
 
 hr, .wp-block-separator {
 	border: 0;
-	border-block-end: 1px solid rgba(255, 255, 255, 0.3);
-	border-block-start: 1px solid rgba(0, 0, 0, 0.1);
+	border-block-end: 1px solid color-mix(in srgb, var(--md-color-white) 30%, transparent);
+	border-block-start: 1px solid color-mix(in srgb, var(--md-shadow-color) 10%, transparent);
 	height: 0;
 }
 
@@ -61,24 +61,26 @@ code, pre {
 
 .format { word-wrap: break-word; }
 
-:where(.format) :where(ul, ol, p, hr, table, blockquote, pre, .wp-caption, .wp-block-image, .wp-block-table) { margin-block-end: var(--md-single); }
+:where(.format) :where(ul, ol, p, hr, table, blockquote, pre, .wp-caption, .wp-block-gallery, .wp-block-image, .wp-block-query, .wp-block-table) { margin-block-end: var(--md-single); }
 
 <?php include md_css( 'headings', true ); ?>
 
 /* LISTS */
 
-.format ul { list-style: square; }
+:where(.format) ul { list-style: square; }
 
-.list-check, .the-content :is(ul, ol) { margin-inline-start: var(--md-single); }
+.list-check { margin-inline-start: var(--md-single); }
 
-.format li, .list-check li:not(:last-child) {
+.the-content :is(ul, ol):where(.wp-block-list, :not([class*="wp-block-"])):where(:not(.list, .list-check)) { padding-inline-start: var(--md-single); }
+
+:where(.format) li, .list-check li:not(:last-child) {
 	margin-block-end: var(--md-third);
 	position: relative;
 }
 
 .format ul ul {
 	margin-block-end: var(--md-half);
-	margin-inline-start: var(--md-half);
+	padding-inline-start: var(--md-half);
 }
 
 .format .list { margin-inline-start: 0; }
@@ -88,7 +90,7 @@ ol.list, ul.list, .list-check, .format .list-check { list-style: none; }
 .list-links li a,
 .list li:not(:last-child),
 .list > :is(ul, ol):not(:last-child) {
-	border-block-end: 1px solid var(--md-border);
+	border-block-end: var(--md-border-width) solid var(--md-border);
 	padding-block-end: var(--md-half);
 }
 
@@ -133,10 +135,10 @@ blockquote {
 	--md-headline-links: var(--md-content-box-text);
 	--md-border: var(--md-content-box-border);
 	background-color: var(--md-content-box-background);
-	border: 1px solid var(--md-border);
+	border: var(--md-border-width) solid var(--md-border);
 	border-inline-start-width: 7px;
 	border-radius: var(--md-border-radius);
-	box-shadow: 0 1px 3px rgba(0, 0, 0, 0.2);
+	box-shadow: var(--md-box-shadow-small);
 	color: var(--md-text-muted);
 	display: block;
 	font-style: italic;

@@ -1,23 +1,17 @@
-<div class="md-content-wrap">
+<div class="md-dashboard md-design-page md-content-wrap-wide">
 
-	<h2 class="md-title"><?php echo __( 'Site Design', 'md' ); ?></h2>
+	<h2 class="md-dashboard-title"><?php echo __( 'Colors', 'md' ); ?></h2>
 
-	<p><?php echo __( 'Configure your site\'s design and brand settings here.', 'md' ); ?></p>
+	<div class="md-widget md-toggle md-color-widget md-dashboard-card">
 
-	<hr class="mb-mid" />
+		<h3 class="md-widget-title"><?php echo md_dropin_icon_tile( 'dashicons-art', '', 'small' ); ?><span><?php echo __( 'Color Palette', 'md' ); ?><span class="md-widget-description"><?php echo __( 'Your brand colors, used across your site', 'md' ); ?></span></span></h3>
 
-	<div class="md-widget md-toggle md-color-widget mb-single">
+		<div class="md-widget-item md-widget-rows">
 
-		<h3 class="md-widget-title"><span><?php echo __( 'Color Palette', 'md' ); ?><span class="md-widget-description"><?php echo __( 'Your brand colors, used across your site', 'md' ); ?></span></span></h3>
+			<div class="md-palette-grid">
 
-		<div class="md-widget-item">
-
-			<p class="description"><?php echo __( 'Enter the colors from your brand guide. These colors will be available throughout your website.', 'md' ); ?></p>
-
-			<hr class="mb-single" />
-
-			<div class="md-palette-grid mb-mid">
 				<?php foreach ( $palette as $color_key => $color ) : ?>
+
 				<div class="md-palette-item">
 					<?php $this->fields->field( array( 'palette', $color_key, 'hex' ), array(
 						'hex_only' => true,
@@ -25,14 +19,14 @@
 						'default' => $palette_defaults[$color_key]
 					) ); ?>
 				</div>
+
 				<?php endforeach; ?>
+
 			</div>
 
-			<?php
-
-			$this->fields->field( 'custom', array(
+			<?php $this->fields->field( 'custom', array(
 				'button_text' => __( 'Add Color', 'md' ),
-				'wrap_classes' => 'md-custom-colors mb-mid',
+				'wrap_classes' => 'md-custom-colors',
 				'callback' => function( $group, $field ) {
 					$color = md_setting( array( 'colors', $group, $field ) );
 					$key = ! empty( $color['key'] ) ? $color['key'] : ( ! empty( $color['name'] ) ? $color['name'] : '' );
@@ -64,165 +58,195 @@
 
 	</div>
 
-	<div class="md-widget md-toggle mb-single">
+	<div class="md-widget md-toggle md-color-widget md-dashboard-card">
 
-		<h3 class="md-widget-title"><span><?php echo __( 'Site Layout', 'md' ); ?><span class="md-widget-description"><?php echo __( 'Content, sidebar and site widths', 'md' ); ?></span></span></h3>
+		<h3 class="md-widget-title"><?php echo md_dropin_icon_tile( 'dashicons-admin-appearance', '', 'small' ); ?><span><?php echo __( 'Site Colors', 'md' ); ?><span class="md-widget-description"><?php echo __( 'Default colors across your site', 'md' ); ?></span></span></h3>
 
-		<div class="md-widget-item">
+		<div class="md-widget-item columns-4 columns-single">
 
-			<?php $this->fields->field( 'design', array(
-				'empty_label' => __( 'Box style', 'md' ),
-				'description' => __( 'Change your site from box style to simple, or add your own styles.', 'md' ),
-				'options' => $content_style
-			) ); ?>
-
-			<hr class="mb-single" />
-
-			<div class="columns-2 columns-single mb-third gap-single">
-				<div class="col">
-					<?php $this->fields->field( array( 'width', 'content' ), array(
-						'placeholder' => $defaults['colors']['width']['post'],
-						'min' => ( $defaults['colors']['width']['post'] - $line_height * 4 ),
-						'max' => ( $defaults['colors']['width']['post'] + $line_height * 8 )
-					) ); ?>
-				</div>
-				<div class="col">
-					<?php $this->fields->field( array( 'width', 'sidebar' ), array(
-						'placeholder' => $defaults['colors']['width']['sidebar'],
-						'min' => ( $defaults['colors']['width']['sidebar'] - $line_height * 4 ),
-						'max' => ( $defaults['colors']['width']['sidebar'] + $line_height * 8 )
-					) ); ?>
-				</div>
-				<div class="col">
-					<?php $this->fields->field( array( 'width', 'site' ), array(
-						'placeholder' => $defaults['colors']['width']['site'],
-						'min' => ( $defaults['colors']['width']['site'] - $line_height * 4 ),
-						'max' => ( $defaults['colors']['width']['site'] + $line_height * 8 )
-					) ); ?>
-				</div>
-			</div>
-
-			<p class="description"><?php echo __( '<b>Tip:</b> Set the <b>Post Width</b> to the exact length your text will read in the content box.', 'md' ); ?></p>
-
-			<p class="description"><?php echo __( '<b>Tip:</b> To calculate your own site width you must add any extra spacing within the content and sidebar, which can change based on the <b>Site style</b>.', 'md' ); ?></p>
-
-			<?php echo '<p class="description"><code>';
-
-			if ( $design )
-				echo "<b>$post_width</b> + <b>$sidebar_width</b> + <b>$gap</b> = <b>$site_width</b>";
-			else
-				echo "<b>( $post_width + $layout_spacing )</b> + <b>$sidebar_width</b> + <b>$gap</b> = <b>$site_width</b>";
-
-			echo '</code></p>'; ?>
-
-		</div>
-
-	</div>
-
-	<hr class="mb-single" />
-
-	<div class="md-widget md-toggle md-color-widget mb-single">
-
-		<h3 class="md-widget-title"><span><?php echo __( 'Site Colors', 'md' ); ?><span class="md-widget-description"><?php echo __( 'Default colors across your site', 'md' ); ?></span></span></h3>
-
-		<div class="md-widget-item columns-2 columns-single">
 			<?php foreach ( $options['site'] as $field => $opts ) : ?>
 			<div class="col mb-single">
 				<?php $this->color_field( array( 'site', $field ), $opts ); ?>
 			</div>
 			<?php endforeach; ?>
-		</div>
-
-	</div>
-
-	<div class="md-widget md-toggle md-color-widget mb-single">
-
-		<h3 class="md-widget-title"><span><?php echo __( 'Actions', 'md' ); ?><span class="md-widget-description"><?php echo __( 'Button and status colors', 'md' ); ?></span></span></h3>
-
-		<div class="md-widget-item">
-
-			<?php foreach ( array(
-				'primary' => __( 'Primary Button', 'md' ),
-				'secondary' => __( 'Secondary Button', 'md' ),
-				'status' => __( 'Status', 'md' )
-			) as $action => $label ) : ?>
-			<h4><?php echo esc_html( $label ); ?></h4>
-
-			<div class="columns-2 columns-single<?php echo $action !== 'status' ? ' mb-single' : ''; ?>">
-				<?php foreach ( $options['actions'][$action] as $field => $opts ) : ?>
-				<div class="col mb-single">
-					<?php $this->color_field( array( 'actions', $action, $field ), $opts ); ?>
-				</div>
-				<?php endforeach; ?>
-			</div>
-			<?php endforeach; ?>
-
-		</div>
-
-	</div>
-
-	<div class="md-widget md-toggle md-color-widget mb-single">
-
-		<h3 class="md-widget-title"><span><?php echo __( 'Header and Navigation', 'md' ); ?><span class="md-widget-description"><?php echo __( 'Header, menu and submenu colors', 'md' ); ?></span></span></h3>
-
-		<div class="md-widget-item">
-
-			<div class="columns-2 columns-single mb-mid">
-				<?php foreach ( array( 'bg_color', 'text_color', 'border_color' ) as $field ) : ?>
-				<div class="col mb-single">
-					<?php $this->color_field( array( 'header', $field ), $options['header'][$field] ); ?>
-				</div>
-				<?php endforeach; ?>
-			</div>
-
-			<h4><?php echo __( 'Menu', 'md' ); ?></h4>
-
-			<div class="columns-2 columns-single mb-mid">
-				<?php foreach ( $options['header']['menu'] as $field => $opts ) : ?>
-				<div class="col mb-single">
-					<?php $this->color_field( array( 'header', 'menu', $field ), $opts ); ?>
-				</div>
-				<?php endforeach; ?>
-			</div>
-
-			<h4><?php echo __( 'Submenu', 'md' ); ?></h4>
-
-			<div class="columns-2 columns-single">
-				<?php foreach ( $options['header']['submenu'] as $field => $opts ) : ?>
-				<div class="col mb-single">
-					<?php $this->color_field( array( 'header', 'submenu', $field ), $opts ); ?>
-				</div>
-				<?php endforeach; ?>
-			</div>
-
-		</div>
-
-	</div>
-
-	<?php $areas = array(
-		'content' => array( 'label' => __( 'Content', 'md' ), 'description' => __( 'Colors for your posts and pages', 'md' ) ),
-		'sidebar' => array( 'label' => __( 'Sidebar', 'md' ), 'description' => __( 'Colors for your sidebars', 'md' ) ),
-		'panel' => array( 'label' => __( 'Panel', 'md' ), 'description' => __( 'Colors for your panels', 'md' ) ),
-		'footer' => array( 'label' => __( 'Footer', 'md' ), 'description' => __( 'Colors for your site footer', 'md' ) )
-	);
-
-	foreach ( $areas as $group => $area ) : ?>
-
-	<div class="md-widget md-toggle md-color-widget mb-single">
-
-		<h3 class="md-widget-title"><span><?php echo esc_html( $area['label'] ); ?><span class="md-widget-description"><?php echo esc_html( $area['description'] ); ?></span></span></h3>
-
-		<div class="md-widget-item columns-2 columns-single">
-			<?php foreach ( $options[$group] as $field => $opts ) : ?>
+			<?php foreach ( $options['actions']['status'] as $field => $opts ) : ?>
 			<div class="col mb-single">
-				<?php $this->color_field( array( $group, $field ), $opts ); ?>
+				<?php $this->color_field( array( 'actions', 'status', $field ), $opts ); ?>
 			</div>
 			<?php endforeach; ?>
+
 		</div>
 
 	</div>
 
-	<?php endforeach; ?>
+	<div class="md-card-grid">
 
+		<div class="md-card-stack">
+
+			<h2 class="md-dashboard-title"><?php echo __( 'Elements', 'md' ); ?></h2>
+
+			<div class="md-widget md-toggle md-color-widget md-dashboard-card">
+
+				<h3 class="md-widget-title"><?php echo md_dropin_icon_tile( 'dashicons-button', '', 'small' ); ?><span><?php echo __( 'Buttons', 'md' ); ?><span class="md-widget-description"><?php echo __( 'Colors and shape for every button', 'md' ); ?></span></span></h3>
+
+				<div class="md-widget-item md-widget-rows">
+
+					<div>
+						<h4><?php echo __( 'Colors', 'md' ); ?></h4>
+
+						<div class="columns-2 columns-single gap-single">
+
+							<?php foreach ( array( 'primary' => __( 'Primary', 'md' ), 'secondary' => __( 'Secondary', 'md' ) ) as $action => $label ) : ?>
+							<?php foreach ( $options['actions'][$action] as $field => $opts ) : ?>
+							<div class="col">
+								<?php $opts['label'] = $field === 'bg_color' ? $label : sprintf( __( '%s Text', 'md' ), $label );
+								$this->color_field( array( 'actions', $action, $field ), $opts ); ?>
+							</div>
+							<?php endforeach; ?>
+							<?php endforeach; ?>
+
+						</div>
+					</div>
+
+					<div>
+						<h4><?php echo __( 'Shape', 'md' ); ?></h4>
+
+						<div class="mb-single">
+							<?php $this->fields->field( 'button_radius', array(
+								'id' => 'effects',
+								'type' => 'range',
+								'label' => __( 'Corner Radius', 'md' ),
+								'placeholder' => (int) $effects['border_radius'],
+								'min' => 0,
+								'max' => 48
+							) ); ?>
+						</div>
+
+						<div class="columns-2 columns-single gap-single mb-single">
+							<div class="col md-full-select">
+								<?php $this->fields->field( 'button_weight', array(
+									'id' => 'effects',
+									'type' => 'select',
+									'label' => __( 'Font Weight', 'md' ),
+									'empty_label' => sprintf( __( 'Bold Text (%s)', 'md' ), $bold ),
+									'options' => $this->fields->data->font_weights()
+								) ); ?>
+							</div>
+							<div class="col md-full-select">
+								<?php $this->fields->field( 'button_case', array(
+									'id' => 'effects',
+									'type' => 'select',
+									'label' => __( 'Letter Case', 'md' ),
+									'empty_label' => __( 'Normal', 'md' ),
+									'options' => array(
+										'uppercase' => __( 'Uppercase', 'md' ),
+										'lowercase' => __( 'Lowercase', 'md' ),
+										'capitalize' => __( 'Capitalize', 'md' )
+									)
+								) ); ?>
+							</div>
+						</div>
+
+						<?php $this->fields->field( 'button_shadow', array(
+							'id' => 'effects',
+							'type' => 'checkbox',
+							'label' => '',
+							'options' => array( 'remove' => __( 'Remove <b>Shadow</b>', 'md' ) )
+						) ); ?>
+					</div>
+
+				</div>
+
+			</div>
+
+			<div class="md-widget md-toggle md-color-widget md-dashboard-card">
+
+				<h3 class="md-widget-title"><?php echo md_dropin_icon_tile( 'dashicons-table-row-before', '', 'small' ); ?><span><?php echo __( 'Header', 'md' ); ?><span class="md-widget-description"><?php echo __( 'Header bar colors', 'md' ); ?></span></span></h3>
+
+				<div class="md-widget-item columns-2 columns-single">
+
+					<?php foreach ( array( 'bg_color', 'text_color', 'border_color' ) as $field ) : ?>
+					<div class="col mb-single">
+						<?php $this->color_field( array( 'header', $field ), $options['header'][$field] ); ?>
+					</div>
+					<?php endforeach; ?>
+
+				</div>
+
+			</div>
+
+			<div class="md-widget md-toggle md-color-widget md-dashboard-card">
+
+				<h3 class="md-widget-title"><?php echo md_dropin_icon_tile( 'dashicons-menu', '', 'small' ); ?><span><?php echo __( 'Header Menu', 'md' ); ?><span class="md-widget-description"><?php echo __( 'Menu and submenu colors in your header', 'md' ); ?></span></span></h3>
+
+				<div class="md-widget-item md-widget-rows">
+
+					<div>
+						<h4><?php echo __( 'Menu', 'md' ); ?></h4>
+
+						<div class="columns-2 columns-single gap-single">
+
+							<?php foreach ( $options['header']['menu'] as $field => $opts ) : ?>
+							<div class="col">
+								<?php $this->color_field( array( 'header', 'menu', $field ), $opts ); ?>
+							</div>
+							<?php endforeach; ?>
+
+						</div>
+					</div>
+
+					<div>
+						<h4><?php echo __( 'Submenu', 'md' ); ?></h4>
+
+						<div class="columns-2 columns-single gap-single">
+
+							<?php foreach ( $options['header']['submenu'] as $field => $opts ) : ?>
+							<div class="col">
+								<?php $this->color_field( array( 'header', 'submenu', $field ), $opts ); ?>
+							</div>
+							<?php endforeach; ?>
+
+						</div>
+					</div>
+
+				</div>
+
+			</div>
+
+		</div>
+
+		<div class="md-card-stack">
+
+			<h2 class="md-dashboard-title"><?php echo __( 'Layout', 'md' ); ?></h2>
+
+			<?php foreach ( $areas as $group => $area ) : ?>
+
+			<div class="md-widget md-toggle md-color-widget md-dashboard-card">
+
+				<h3 class="md-widget-title"><?php echo md_dropin_icon_tile( $area['icon'], '', 'small' ); ?><span><?php echo esc_html( $area['label'] ); ?><span class="md-widget-description"><?php echo esc_html( $area['description'] ); ?></span></span></h3>
+
+				<div class="md-widget-item columns-2 columns-single">
+
+					<?php foreach ( $options[$group] as $field => $opts ) : ?>
+					<div class="col mb-single">
+						<?php $this->color_field( array( $group, $field ), $opts ); ?>
+					</div>
+					<?php endforeach; ?>
+
+				</div>
+
+			</div>
+
+			<?php endforeach; ?>
+
+		</div>
+
+	</div>
+
+	<h2 class="md-dashboard-title"><?php echo __( 'Shapes', 'md' ); ?></h2>
+
+	<div class="md-card-grid">
+		<?php do_action( 'md_hook_admin_design' ); ?>
+	</div>
 
 </div>

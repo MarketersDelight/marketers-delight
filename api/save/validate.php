@@ -110,7 +110,7 @@ class md_validate {
 						if ( is_string( $item_key ) && strpos( $item_key, '{clone' ) === 0 )
 							unset( $items[$item_key] );
 
-				$save[$key] = $this->clone_groups( $items, isset( $field['fields'] ) ? $field['fields'] : array(), isset( $field['group_key_lowercase'] ) );
+				$save[$key] = $this->clone_groups( $items, isset( $field['fields'] ) ? $field['fields'] : array(), isset( $field['group_key_lowercase'] ), array_merge( $path, array( $key ) ) );
 			}
 			elseif ( $type !== null ) {
 				$validated = $this->validate_field( $field_input, $field );
@@ -121,7 +121,16 @@ class md_validate {
 				$given = is_array( $field_input ) ? array_filter( $field_input ) : $field_input;
 				$rejected = in_array( $validated, array( '', array() ), true ) && ! in_array( $given, array( '', false, 0, '0', array() ), true );
 
-				if ( $validated === null || $rejected )
+				if ( $type === 'text' && ! empty( $field['options'] ) ) {
+					$choices = md_sanitize::choices( $field['options'] );
+
+					if ( is_string( $validated ) && $validated !== '' && ! in_array( $validated, $choices, true ) )
+						$this->warnings[] = sprintf( __( '`%1$s` isn\'t one of this site\'s options: %2$s.', 'md' ), $name, implode( ', ', $choices ) );
+				}
+
+				if ( $rejected && $this->is_default( $field_input, $field ) )
+					$this->warnings[] = sprintf( __( '`%s` is already its default, so nothing was saved and it keeps inheriting.', 'md' ), $name );
+				elseif ( $validated === null || $rejected )
 					$this->warnings[] = sprintf( __( '`%s` has a value this site can\'t use.', 'md' ), $name );
 			}
 			elseif ( ! is_array( $field_input ) )
@@ -135,6 +144,23 @@ class md_validate {
 		}
 
 		return $save;
+	}
+
+	/**
+	 * Whether a color is its field's own default, which saves nothing but
+	 * isn't a wrong value either.
+	 *
+	 * @since 6.2.2
+	 */
+
+	private function is_default( $value, $field ) {
+		$defaults = array();
+
+		foreach ( array( 'default', 'palette' ) as $key )
+			if ( ! empty( $field[$key] ) && is_string( $field[$key] ) )
+				$defaults[] = ltrim( strtolower( $field[$key] ), '#' );
+
+		return ( $field['type'] ?? '' ) === 'color' && is_string( $value ) && in_array( ltrim( strtolower( $value ), '#' ), $defaults, true );
 	}
 
 	/**
@@ -181,6 +207,9 @@ class md_validate {
 
 			case 'select':
 			case 'radio':
+				if ( is_array( $val ) && ! isset( $fields['multiple'] ) )
+					$val = '';
+
 				return $this->sanitize->select( $val, md_sanitize::choices( $sub_options ) );
 
 			case 'upload':
@@ -204,7 +233,7 @@ class md_validate {
 	 * @since 6.0
 	 */
 
-	private function clone_groups( $groups, $item_schema, $lowercase = false ) {
+	private function clone_groups( $groups, $item_schema, $lowercase = false, $path = array() ) {
 		$save = array();
 
 		if ( ! is_array( $groups ) )
@@ -219,7 +248,7 @@ class md_validate {
 			if ( $lowercase )
 				$group = strtolower( $group );
 
-			$validated = $this->validate_fields( is_array( $submitted ) ? $submitted : array(), $item_schema );
+			$validated = $this->validate_fields( is_array( $submitted ) ? $submitted : array(), $item_schema, array_merge( $path, array( $group ) ) );
 
 			if ( ! empty( $validated ) )
 				$save[$group] = $validated;

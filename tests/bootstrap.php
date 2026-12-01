@@ -54,6 +54,7 @@ function md_test_reset() {
 	$GLOBALS['__test_filters'] = array();
 	$GLOBALS['__test_settings'] = array();
 	$GLOBALS['__test_options'] = array();
+	$GLOBALS['__test_update_fails'] = array();
 	$GLOBALS['__test_post_meta'] = array();
 	$GLOBALS['__test_term_meta'] = array();
 	$GLOBALS['__test_user_meta'] = array();
@@ -148,6 +149,14 @@ function add_action( $tag, $callback, $priority = 10, $accepted_args = 1 ) {}
 
 function add_filter( $tag, $callback, $priority = 10, $accepted_args = 1 ) {}
 
+function did_action( $tag ) {
+	return 0;
+}
+
+function doing_action( $tag = null ) {
+	return false;
+}
+
 function is_admin() {
 	return false;
 }
@@ -194,6 +203,14 @@ function md_option( $option, $keys = null, $default = null ) {
 	return $value;
 }
 
+function md_post_type_settings_parent( $post_type ) {
+	return null;
+}
+
+function md_value( $key, $default = null ) {
+	return ( new md_values )->get( $key, $default );
+}
+
 function md_post_type_field( $keys = null, $default = null, $post_type = null ) {
 	return md_setting( array_merge( (array) $post_type, (array) $keys ), $default );
 }
@@ -207,6 +224,9 @@ function get_option( $key, $default = false ) {
 }
 
 function update_option( $key, $value, $autoload = null ) {
+	if ( ! empty( $GLOBALS['__test_update_fails'][$key] ) )
+		return false;
+
 	$GLOBALS['__test_options'][$key] = $value;
 
 	return true;
@@ -710,6 +730,7 @@ function wp_verify_nonce( $nonce, $action ) {
 	return true;
 }
 
+require_once dirname( __DIR__ ) . '/api/values.php';
 require_once dirname( __DIR__ ) . '/functions/asset-functions.php';
 require_once dirname( __DIR__ ) . '/functions/design-functions.php';
 require_once dirname( __DIR__ ) . '/api/save/sanitize.php';
@@ -730,6 +751,7 @@ require_once dirname( __DIR__ ) . '/api/design/design.php';
 require_once dirname( __DIR__ ) . '/api/assets/compile.php';
 require_once dirname( __DIR__ ) . '/api/design/theme-json.php';
 require_once dirname( __DIR__ ) . '/api/assets/css.php';
+require_once dirname( __DIR__ ) . '/api/assets/blocks.php';
 
 /**
  * Base test case: reflection helper for exercising the private merge/

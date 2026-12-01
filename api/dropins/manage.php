@@ -29,18 +29,17 @@ function md_check_dropin_requirements( $data ) {
 
 /**
  * Turn Drop-ins on or off in saved state, with no capability check; callers
- * use md_activate_dropins() and md_deactivate_dropins(). The CSS compiles
- * once, on the next load.
+ * use md_activate_dropins() and md_deactivate_dropins(). Each Drop-in turned
+ * off hears md_dropin_deactivated_{slug} to stop its background work.
  *
  * @since 6.2
  */
 
 function md_set_dropins_status( $slugs, $enable ) {
-	$dropins = md_dropins_setting();
-	$results = array();
+	$dropins = $was = md_dropins_setting();
+	$results = $changed = array();
 
-	foreach ( (array) $slugs as $slug ) {
-		$slug = sanitize_key( $slug );
+	foreach ( md_clean_dropin_slugs( $slugs ) as $slug ) {
 		$details = md_get_dropin_details( $slug );
 
 		if ( ! $details ) {
@@ -61,11 +60,20 @@ function md_set_dropins_status( $slugs, $enable ) {
 		else
 			unset( $dropins['installed'][$slug]['status']['enable'] );
 
+		if ( $enable !== ! empty( $was['installed'][$slug]['status']['enable'] ) )
+			$changed[] = $slug;
+
 		$results[$slug] = true;
 	}
 
-	md_update_dropins( $dropins );
-	update_option( 'md_compile_after_upgrade', true, false );
+	if ( $changed ) {
+		md_update_dropins( $dropins );
+		update_option( 'md_compile_after_upgrade', true, false );
+	}
+
+	if ( ! $enable )
+		foreach ( $changed as $slug )
+			do_action( "md_dropin_deactivated_{$slug}" );
 
 	return $results;
 }

@@ -13,7 +13,7 @@
 
 .loop:not(.content):not(:last-child) { margin-block-end: var(--md-single); }
 
-.expanded { --md-loop-content-width: var(--md-width-post); }
+.expanded, .loop { --md-loop-content-width: var(--md-width-post); }
 
 .expanded .entry .item:not(.post-title) > .wrap,
 .expanded .content-wrap.builder > .item:not(.post-title) > .wrap {
@@ -67,7 +67,7 @@
 
 .box,
 .content .page-title.cover,
-.section-title.cover,
+.content .section-title.cover,
 .entry .cover,
 .content-wrap.builder > .cover,
 .featured-media { border-radius: var(--md-border-radius); }
@@ -116,7 +116,7 @@
 .box-entry > .entry > :not(.loop) > :is(.post-footer, .item-sep),
 .box-entry > .entry > :not(.loop) > .wrap > :is(.post-footer, .item-sep),
 .box-style.category-view > .entry > :is(.post-footer, .item-sep),
-.archive-sections-group > .box > .post-footer { border-block-start: 1px solid var(--md-border); }
+.archive-sections-group > .box > .post-footer { border-block-start: var(--md-border-width) solid var(--md-border); }
 
 .box, .box-entry > .entry { width: auto; }
 
@@ -125,7 +125,7 @@
 .box-entry.row.full > .item:not(:last-child),
 .box-entry.row.full > .entry:not(:last-child) { margin-block-end: var(--md-single); }
 
-.box-entry.loop-article.full > .entry { margin-inline: calc(-1 * clamp(0px, calc((100vw - var(--md-width-site)) / -2), var(--md-half))); }
+.box-entry.loop-article.full > .entry { margin-inline: calc(-1 * clamp(0px, calc((var(--md-width-site) + 2 * var(--md-half) - 100vw) / 2), var(--md-half))); }
 
 .box-entry > .entry > :where(.item),
 .box-entry > .entry > :not(.loop) > :where(.item),
@@ -140,48 +140,52 @@
 
 .box-entry > .entry > .byline.entry-top,
 .box-entry > .entry > :not(.loop) > .byline.entry-top {
-	border-block-end: 1px solid var(--md-border);
+	border-block-end: var(--md-border-width) solid var(--md-border);
 	padding: var(--md-third) var(--md-half);
 }
 
 .box-entry .entry-title:not(.cover, :empty) + .the-content { padding-block-start: 0; }
 
-/* PLAIN + BORDER STYLES */
+/* PLAIN STYLE */
 
-.expanded :is(.plain-style, .border-style).loop-article.row > .entry:not(:last-child) { margin-block-end: var(--md-double); }
+.expanded .plain-style.loop-article.row > .entry:not(:last-child) { margin-block-end: var(--md-double); }
 
-.compact :is(.plain-style, .border-style).loop-article.row > .entry,
-:is(.plain-style, .border-style).row > .entry > .post-title:not(:last-child),
-:is(.plain-style, .border-style).row > .entry > :not(.loop) > .post-title:not(:last-child),
-:is(.plain-style, .border-style).loop-article.row > .entry > .item:not(:last-child) { margin-block-end: var(--md-single); }
+.compact .plain-style.loop-article.row > .entry,
+.plain-style.row > .entry > .post-title:not(:last-child),
+.plain-style.row > .entry > :not(.loop) > .post-title:not(:last-child),
+.plain-style.loop-article.row > .entry > .item:not(:last-child) { margin-block-end: var(--md-single); }
 
-:is(.plain-style, .border-style).columns > .entry > *:not(:last-child) { margin-block-end: var(--md-half); }
+.plain-style.columns > .entry > *:not(:last-child) { margin-block-end: var(--md-half); }
 
-:is(.plain-style, .border-style).loop-article.image-above.has-cover > .featured-media,
-:is(.plain-style, .border-style).loop-article.image-below.has-cover > .post-title { margin-block-end: 0; }
+.plain-style.loop-article.image-above.has-cover > .featured-media,
+.plain-style.loop-article.image-below.has-cover > .post-title { margin-block-end: 0; }
 
-/* BORDER STYLE */
+<?php if ( $effects['dividers'] ) : ?>
+/* DIVIDERS */
 
-.border-style.row > .entry:not(:first-child) {
-	border-block-start: 1px solid var(--md-border);
+.plain-style.row > .entry:not(:first-child) {
+	border-block-start: var(--md-border-width) solid var(--md-border);
 	padding-block-start: var(--md-mid);
 }
 
-.border-style.row > :is(.entry.has-cover, .entry.image-above) {
+.plain-style.row > :is(.entry.has-cover, .entry.image-above) {
 	border-block-start: 0;
 	padding-block-start: 0;
 }
 
+<?php endif; ?>
 /* LOOP LIST */
 
 .loop-list > .entry {
 	--md-media-width: var(--md-double);
-	border-block-end: 1px solid var(--md-border);
+	border-block-end: var(--md-border-width) solid var(--md-border);
 	display: flex;
 	flex-direction: column;
 	gap: var(--md-third);
 	padding-block: var(--md-half);
 }
+
+.expanded .loop-list.nested { --md-loop-content-width: 100%; }
 
 .loop-list > .entry:first-child { padding-block-start: 0; }
 
@@ -215,7 +219,7 @@
 
 .loop-list > .entry > :is(.post-title, .the-content) {
 	margin-inline: auto;
-	max-width: var(--md-width-post);
+	max-width: var(--md-loop-content-width);
 	width: 100%;
 }
 

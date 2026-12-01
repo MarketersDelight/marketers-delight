@@ -82,7 +82,7 @@ cite, .tiny {
 
 .alert {
 	background-color: var(--md-color-highlight);
-	color: <?php echo md_color_is_light( $colors['palette']['highlight'] ) ? '#1E1E1E' : '#FFFFFF'; ?>;
+	color: var(--md-highlight-text);
 	border-radius: var(--md-border-radius);
 	box-shadow: var(--md-box-shadow);
 	padding: var(--md-half);
@@ -101,7 +101,7 @@ cite, .tiny {
 
 .avatar {
 	border-radius: 50%;
-	box-shadow: 0 2px 4px rgba(0, 0, 0, 0.2);
+	box-shadow: var(--md-box-shadow-small);
 }
 
 .repeat { background-repeat: repeat; }
@@ -115,11 +115,11 @@ cite, .tiny {
 .border, .border-tb, .border-bottom {
 	border-color: var(--md-border);
 	border-style: solid;
-	border-width: 1px;
+	border-width: var(--md-border-width);
 }
 
-.border-tb { border-width: 1px 0; }
-.border-bottom { border-width: 0 0 1px; }
+.border-tb { border-width: var(--md-border-width) 0; }
+.border-bottom { border-width: 0 0 var(--md-border-width); }
 
 /* SHADOWS */
 
@@ -453,4 +453,16 @@ foreach ( $design_colors->editor_gradients() as $gradient )
 
 @media all and (width <= 700px) {
 	.show-desktop, .nav-menu .show-desktop { display: none; }
+}
+
+.screen-reader-text {
+	border: 0;
+	clip-path: inset(50%);
+	height: 1px;
+	margin: -1px;
+	overflow: hidden;
+	overflow-wrap: normal;
+	padding: 0;
+	position: absolute;
+	width: 1px;
 }

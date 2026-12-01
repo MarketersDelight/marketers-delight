@@ -132,9 +132,12 @@ class md_api {
 		if ( method_exists( $this, 'save_post_meta' ) )
 			add_filter( 'md_post_meta_save', array( $this, 'save_post_meta' ), 10, 2 );
 
-		// WP init
+		// WP init, or right away for settings loaded once init has started
 
-		add_action( 'init', array( $this, '_init' ) );
+		if ( did_action( 'init' ) )
+			$this->_init();
+		else
+			add_action( 'init', array( $this, '_init' ) );
 
 		if ( $this->taxonomy && method_exists( $this, 'taxonomy' ) )
 			add_action( 'init', array( $this, 'taxonomy' ), 0 );
@@ -197,9 +200,20 @@ class md_api {
 		if ( isset( $this->register['taxonomy'] ) )
 			add_filter( 'md_taxonomy_groups', array( $this, '_taxonomy_groups' ) );
 
-		if ( ! md_loads_settings() )
-			return;
+		if ( md_loads_settings() )
+			$this->_settings();
+		else
+			add_action( 'md_load_settings', array( $this, '_settings' ) );
+	}
 
+	/**
+	 * Admin screens and hosting for this group's settings. Runs on init when
+	 * settings load with the theme, or later on md_load_settings.
+	 *
+	 * @since 6.2.2
+	 */
+
+	public function _settings() {
 		add_action( 'current_screen', function() {
 			$this->_get_screen = $this->_get_screen();
 			$this->fields->_get_screen = $this->_get_screen;
@@ -418,27 +432,26 @@ class md_api {
 	}
 
 	/**
-	 * Add registered MD term meta boxes to this post type.
+	 * Give this post type's taxonomies MD's term screens. $taxonomy is one name
+	 * or a list, ex: array( 'category', 'post_tag' ).
 	 *
 	 * @since 6.0
+	 * @since 6.2.3 A list of taxonomies.
 	 */
 
 	public function term_meta( $taxonomies ) {
-		$taxonomies[] = $this->taxonomy;
-
-		return $taxonomies;
+		return array_merge( $taxonomies, (array) $this->taxonomy );
 	}
 
 	/**
-	 * Give this taxonomy a edit settings screen.
+	 * Give this post type's taxonomies a settings tab.
 	 *
 	 * @since 6.0
+	 * @since 6.2.3 A list of taxonomies.
 	 */
 
 	public function taxonomy_meta( $taxonomies ) {
-		$taxonomies[] = $this->taxonomy;
-
-		return $taxonomies;
+		return array_merge( $taxonomies, (array) $this->taxonomy );
 	}
 
 	/**
@@ -454,11 +467,15 @@ class md_api {
 		// Only manipulate post type archives
 
 		$post_type = $this->post_type;
-		$taxonomy = $this->taxonomy;
+		$taxonomy = '';
+
+		foreach ( (array) $this->taxonomy as $name )
+			if ( ! $taxonomy && isset( $wp->query[$name] ) )
+				$taxonomy = $name;
 
 		$context = ( $wp->is_post_type_archive || $wp->is_tax ) && (
 			( isset( $wp->query['post_type'] ) && $wp->query['post_type'] == $post_type ) ||
-			( $taxonomy && isset( $wp->query[$taxonomy] ) )
+			$taxonomy
 		);
 
 		if ( ! $context )
@@ -570,17 +587,16 @@ class md_api {
 	 */
 
 	protected function loop_setting( $key, $default, $taxonomy = '', $term_id = 0 ) {
-		$path = array( 'loop', $key );
 		$exclude_setting = $key === 'exclude_posts' || $key === 'exclude_terms';
-		$value = $taxonomy && $exclude_setting ? $default : md_post_type_field( $path, $default, $this->post_type );
 
-		if ( $taxonomy )
-			$value = md_taxonomy_field( $path, $value, $this->post_type, $taxonomy );
-
-		if ( $term_id )
-			$value = md_term_meta( $path, $term_id, $value );
-
-		return $value;
+		return md_value( array(
+			'key' => array( 'loop', $key ),
+			'default' => $default,
+			'term' => $term_id,
+			'taxonomy' => $taxonomy,
+			'post_type' => $this->post_type,
+			'inherit_post_type' => ! ( $taxonomy && $exclude_setting )
+		) );
 	}
 
 	/**

@@ -32,16 +32,16 @@ class md_design {
 
 	public function values() {
 		$values = $this->merge_defaults( $this->defaults(), array(
-			'colors' => md_setting( 'colors' ),
-			'header' => md_setting( 'header' ),
-			'logo' => md_setting( 'logo' ),
+			'colors' => md_value( 'colors' ),
+			'header' => md_value( 'header' ),
+			'logo' => md_value( 'logo' ),
 			'sidebar' => md_setting( 'sidebars' )
 		) );
 
 		// Resolve semantic color fallbacks and palette references.
 
 		$palette = $this->colors->active_palette();
-		$values['colors'] = $this->colors->resolve( $values['colors'], $palette, md_setting( 'colors' ) );
+		$values['colors'] = $this->colors->resolve( $values['colors'], $palette, md_value( 'colors' ) );
 
 		if ( empty( $values['logo']['site_title']['color'] ) )
 			$values['logo']['site_title']['color'] = $values['colors']['header']['text_color'];
@@ -91,20 +91,19 @@ class md_design {
 	 * line height uses the golden ratio and h2-h6 are geometric steps up to h1.
 	 *
 	 * @since 4.8
+	 * @since 6.2.2 Widths come from settings.width and return as their own branch.
 	 */
 
 	public function defaults() {
 		$typography = $this->typography();
 		$line_height = $typography['body']['line_height']['desktop'];
-		$site_title = md_setting( array( 'logo', 'site_title', 'font_size', 'desktop' ), $typography['h4']['font_size']['desktop'] );
+		$site_title = md_value( array( 'logo', 'site_title', 'font_size', 'desktop' ), $typography['h4']['font_size']['desktop'] );
 
 		// Layout Widths
 
-		$design = md_setting( array( 'colors', 'design' ) );
-		$cw = md_setting( array( 'colors', 'width', 'content' ) );
-		$sw = md_setting( array( 'colors', 'width', 'sidebar' ) );
-		$post_width = ! empty( $cw ) ? $cw : round( 21 * $line_height );
-		$gutter = ! $design ? ( $line_height + round( $line_height / 2 ) ) * 2 : 0;
+		$width = (array) md_value( array( 'settings', 'width' ) );
+		$post_width = ! empty( $width['content'] ) ? $width['content'] : round( 21 * $line_height );
+		$gutter = md_value( array( 'effects', 'box_style', 'remove' ) ) ? 0 : ( $line_height + round( $line_height / 2 ) ) * 2;
 		$content_width = apply_filters( 'md_filter_css_content_width', $post_width + $gutter, $post_width, $line_height );
 
 		// Match theme.json wideSize to the frontend's percentage breakout.
@@ -112,13 +111,12 @@ class md_design {
 		$spacers = $this->spacer_scale( $line_height );
 		$alignwide_breakout = $content_width > 0 ? $spacers['quad'] / $content_width : 0;
 		$alignwide_width = round( $post_width + ( $post_width * $alignwide_breakout * 2 ) );
-		$sidebar_width = ! empty( $sw ) ? $sw : round( 12 * $line_height );
-		$panel_width = round( 10 * $line_height );
-		$site_width = round( $content_width + $sidebar_width + $spacers['single'] );
+		$sidebar_width = ! empty( $width['sidebar'] ) ? $width['sidebar'] : round( 12 * $line_height );
+		$panel_width = ! empty( $width['panel'] ) ? $width['panel'] : round( 10 * $line_height );
+		$site_width = ! empty( $width['site'] ) ? $width['site'] : round( $content_width + $sidebar_width + $spacers['single'] );
 		$site_width_wide = $content_width + $sidebar_width + $panel_width + ( $line_height * 2 );
 
-		$colors = $this->colors->defaults();
-		$colors['width'] = array(
+		$widths = array(
 			'site' => $site_width,
 			'site_wide' => $site_width_wide,
 			'alignwide' => $alignwide_width,
@@ -129,7 +127,8 @@ class md_design {
 		);
 
 		return array(
-			'colors' => $colors,
+			'colors' => $this->colors->defaults(),
+			'width' => $widths,
 			'typography' => $typography,
 			'logo' => array(
 				'site_title' => array(
@@ -156,7 +155,7 @@ class md_design {
 
 	private function typography() {
 		$g = 1.618;
-		$typography = (array) md_setting( 'typography' );
+		$typography = (array) md_value( 'typography' );
 
 		// Font size / line height
 
@@ -220,6 +219,11 @@ class md_design {
 			);
 		}
 
+		$huge = $this->saved_font_size( $typography, 'huge', array(
+			'desktop' => round( $h1['desktop'] * pow( $step_ratio, 3 ) ),
+			'mobile' => round( $h1['mobile'] * pow( $step_ratio_mobile, 3 ) )
+		) );
+
 		$typography['body']['font_size']['desktop'] = $font_size;
 		$typography['body']['font_size']['mobile'] = $font_size_mobile;
 		$typography['h1']['font_size']['desktop'] = $h1_desktop;
@@ -240,13 +244,10 @@ class md_design {
 				'font_family' => $this->font_family
 			),
 			'huge' => array(
-				'font_size' => array(
-					'desktop' => round( $h1['desktop'] * 1.5 ),
-					'mobile' => round( $h1['mobile'] * 1.25 )
-				),
+				'font_size' => $huge,
 				'line_height' => array(
-					'desktop' => round( $h1['desktop'] * 2 ),
-					'mobile' => round( $h1['mobile'] * 1.5 )
+					'desktop' => round( $huge['desktop'] * 1.1 ),
+					'mobile' => round( $huge['mobile'] * 1.1 )
 				)
 			),
 			'h1' => array(
@@ -305,7 +306,9 @@ class md_design {
 		$fonts['body'] = array(
 			'font_family' => $body['font_family'],
 			'font_weight' => ! empty( $body['font_weight'] ) ? $body['font_weight'] : 'normal',
-			'bold' => $bold
+			'bold' => $bold,
+			'letter_spacing' => $this->letter_spacing( $body ),
+			'text_transform' => $this->text_transform( $body )
 		);
 
 		// Headings
@@ -316,11 +319,15 @@ class md_design {
 
 		$fonts['heading'] = array(
 			'font_family' => $heading_font_family,
-			'font_weight' => $heading_font_weight
+			'font_weight' => $heading_font_weight,
+			'letter_spacing' => $this->letter_spacing( $heading ),
+			'text_transform' => $this->text_transform( $heading )
 		);
 
 		foreach ( array( 'huge', 'h2', 'h3', 'h4', 'h5', 'h6' ) as $type ) {
 			$font = $values['typography'][$type];
+			$spacing = $this->letter_spacing( $font );
+			$case = $this->text_transform( $font );
 			$override = array();
 
 			if ( ! empty( $font['font_family'] ) && $font['font_family'] !== $heading_font_family )
@@ -328,6 +335,12 @@ class md_design {
 
 			if ( ! empty( $font['font_weight'] ) && $font['font_weight'] !== $heading_font_weight )
 				$override['font_weight'] = $font['font_weight'];
+
+			if ( $spacing !== '' && $spacing !== $fonts['heading']['letter_spacing'] )
+				$override['letter_spacing'] = $spacing;
+
+			if ( $case !== '' && $case !== $fonts['heading']['text_transform'] )
+				$override['text_transform'] = $case;
 
 			if ( ! empty( $override ) )
 				$fonts['heading_overrides'][$type] = $override;
@@ -339,21 +352,155 @@ class md_design {
 	}
 
 	/**
-	 * Return shared border radius and box shadow effects.
+	 * A saved letter spacing in px, or empty when unset. Zero is a real value.
+	 *
+	 * @since 6.2.2
+	 */
+
+	private function letter_spacing( $font ) {
+		$spacing = '';
+
+		if ( isset( $font['letter_spacing'] ) && is_numeric( $font['letter_spacing'] ) )
+			$spacing = (float) $font['letter_spacing'] . 'px';
+
+		return $spacing;
+	}
+
+	/**
+	 * A saved letter case, or empty when unset or not one of the offered cases.
+	 *
+	 * @since 6.2.2
+	 */
+
+	private function text_transform( $font ) {
+		$case = '';
+
+		if ( isset( $font['text_transform'] ) && in_array( $font['text_transform'], array( 'uppercase', 'lowercase', 'capitalize' ), true ) )
+			$case = $font['text_transform'];
+
+		return $case;
+	}
+
+	/**
+	 * An area's saved letter spacing and case as CSS lines for its own rule, or empty.
+	 *
+	 * @since 6.2.2
+	 */
+
+	public function letters( $font ) {
+		$css = '';
+		$spacing = $this->letter_spacing( $font );
+		$case = $this->text_transform( $font );
+
+		if ( $spacing !== '' )
+			$css .= "\tletter-spacing: $spacing;\n";
+
+		if ( $case !== '' )
+			$css .= "\ttext-transform: $case;\n";
+
+		return $css;
+	}
+
+	/**
+	 * Button shape for every button and the variant form buttons use, from the
+	 * effects group. Weight and case are empty until set, so nothing prints for them.
+	 *
+	 * @since 6.2.3
+	 */
+
+	public function buttons() {
+		$saved = (array) md_value( 'effects' );
+		$types = md_button_types();
+		$form = $saved['form_button'] ?? '';
+
+		return array(
+			'radius' => isset( $saved['button_radius'] ) && is_numeric( $saved['button_radius'] ) ? (int) $saved['button_radius'] . 'px' : 'var(--md-border-radius)',
+			'shadow' => ! empty( $saved['button_shadow']['remove'] ) ? 'none' : 'var(--md-box-shadow-small)',
+			'font_weight' => ! empty( $saved['button_weight'] ) ? $saved['button_weight'] : '',
+			'text_transform' => isset( $saved['button_case'] ) && in_array( $saved['button_case'], array( 'uppercase', 'lowercase', 'capitalize' ), true ) ? $saved['button_case'] : '',
+			'form' => isset( $types[$form] ) ? $form : ''
+		);
+	}
+
+	/**
+	 * A button variant's variables as one CSS declaration list, or empty.
+	 *
+	 * @since 6.2.3
+	 */
+
+	public function button_vars( $type ) {
+		$types = md_button_types();
+		$css = '';
+
+		foreach ( $types[$type]['vars'] ?? array() as $var => $value )
+			$css .= " --md-button-$var: $value;";
+
+		return $css;
+	}
+
+	/**
+	 * Corners, borders, form fields and shadows from the saved effects over MD's
+	 * defaults. Soft shadows in the default colour keep their original values.
 	 *
 	 * @since 6.0
+	 * @since 6.2.2 Built from the effects settings.
 	 */
 
 	public function effects() {
+		$saved = (array) md_value( 'effects' );
+		$radius = isset( $saved['border_radius'] ) && $saved['border_radius'] !== '' ? (int) $saved['border_radius'] . 'px' : '8px';
+		$border = isset( $saved['border_width'] ) && $saved['border_width'] !== '' ? (int) $saved['border_width'] . 'px' : '1px';
+		$underline = ! empty( $saved['field_style'] ) && $saved['field_style'] === 'underline';
+		$join = ! empty( $saved['field_join']['join'] );
+		$field_radius = isset( $saved['field_radius'] ) && $saved['field_radius'] !== '' ? (int) $saved['field_radius'] . 'px' : $radius;
+		$color = ! empty( $saved['shadow_color'] ) ? md_color_hex( $saved['shadow_color'] ) : '';
+		$style = ! empty( $saved['shadow_style'] ) ? $saved['shadow_style'] : '';
+
+		// Soft shadows: offset, blur and strength for each size
+
+		$soft = array(
+			'default' => array( '0 2px 8px', '0.15' ),
+			'small' => array( '0 1px 3px', '0.15' ),
+			'medium' => array( '0 4px 16px', '0.12' ),
+			'large' => array( '0 8px 32px', '0.15' ),
+			'huge' => array( '0 16px 48px', '0.20' )
+		);
+		$hard = array(
+			'default' => '4px 4px 0',
+			'small' => '2px 2px 0',
+			'medium' => '6px 6px 0',
+			'large' => '8px 8px 0',
+			'huge' => '12px 12px 0'
+		);
+		$shadows = array();
+
+		foreach ( $soft as $size => $shadow ) {
+			if ( $style === 'none' )
+				$shadows[$size] = 'none';
+			elseif ( $style === 'hard' )
+				$shadows[$size] = $hard[$size] . ' ' . ( $color ? $color : '#000' );
+			elseif ( $color )
+				$shadows[$size] = $shadow[0] . ' color-mix(in srgb, ' . $color . ' ' . ( (float) $shadow[1] * 100 ) . '%, transparent)';
+			else
+				$shadows[$size] = $shadow[0] . ' rgba(0, 0, 0, ' . $shadow[1] . ')';
+		}
+
 		return array(
-			'border_radius' => '8px',
-			'box_shadow' => array(
-				'default' => '0 2px 8px rgba(0, 0, 0, 0.15)',
-				'small' => '0 1px 3px rgba(0, 0, 0, 0.15)',
-				'medium' => '0 4px 16px rgba(0, 0, 0, 0.12)',
-				'large' => '0 8px 32px rgba(0, 0, 0, 0.15)',
-				'huge' => '0 16px 48px rgba(0, 0, 0, 0.20)'
-			)
+			'border_radius' => $radius,
+			'border_width' => $border,
+			'dividers' => ! empty( $saved['dividers']['divide'] ),
+			'field_radius' => $underline ? '0' : $field_radius,
+			'field_border_width' => $underline ? "0 0 $border" : $border,
+			'field_bg' => $underline ? 'var(--md-tint)' : 'var(--md-form-background)',
+			'field_focus_outline' => $underline ? '0' : '2px',
+			'field_focus_shadow' => $underline ? 'none' : 'var(--md-box-shadow-small)',
+			'field_gap' => $join ? '0px' : 'var(--md-half)',
+			'field_align' => $join ? 'stretch' : 'center',
+			'field_inner_radius' => $join ? '0' : 'var(--md-field-radius)',
+			'field_button_radius' => $join ? '0' : 'var(--md-button-radius)',
+			'field_overlap' => $join && ! $underline ? "calc(-1 * $border)" : '0px',
+			'shadow_color' => $color ? $color : '#000',
+			'box_shadow' => $shadows
 		);
 	}
 
@@ -364,7 +511,7 @@ class md_design {
 	 */
 
 	public function widths( $values ) {
-		$w = $values['colors']['width'];
+		$w = $values['width'];
 
 		return array(
 			'site_width' => $w['site'],

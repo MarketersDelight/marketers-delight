@@ -25,7 +25,9 @@ class CssTest extends MD_TestCase {
 			$values = $design->values();
 			$colors = $values['colors'];
 			$typography = $values['typography'];
+			$logo = $values['logo'];
 			$effects = $design->effects();
+			$buttons = $design->buttons();
 			$spacers = $design->spacers( $values );
 			$widths = $design->widths( $values );
 			$site_width = $widths['site_width'];
@@ -226,9 +228,21 @@ class CssTest extends MD_TestCase {
 	}
 
 	public function test_alert_text_follows_the_highlight_color() {
-		$helpers = $this->source( 'css/helpers.php' );
+		$vars = $this->source( 'css/--vars.php' );
 
-		$this->assertStringContainsString( "md_color_is_light( \$colors['palette']['highlight'] )", $helpers );
+		$this->assertStringContainsString( "--md-highlight-text: <?php echo md_color_is_light( \$colors['palette']['highlight'] )", $vars );
+		$this->assertStringContainsString( 'color: var(--md-highlight-text);', $this->source( 'css/helpers.php' ) );
+	}
+
+	public function test_theme_css_has_no_literal_colors_outside_variables() {
+		foreach ( glob( dirname( __DIR__ ) . '/css/*.php' ) as $file ) {
+			if ( basename( $file ) === '--vars.php' )
+				continue;
+
+			$css = preg_replace( '/\.author-link\.twitter[^}]*}/', '', file_get_contents( $file ) );
+
+			$this->assertDoesNotMatchRegularExpression( '/rgba?\(\s*\d|#[0-9a-fA-F]{3,6}\b/', $css, basename( $file ) . ' has a literal colour' );
+		}
 	}
 
 	public function test_theme_json_presets_have_matching_portable_css_fallbacks() {
@@ -359,14 +373,16 @@ class CssTest extends MD_TestCase {
 	$this->assertStringContainsString( 'max-width: var(--md-width-content);', $timeline );
 		$this->assertStringNotContainsString( 'calc(var(--md-width-content) + var(--md-mid) * 2)', $timeline );
 		$this->assertStringContainsString( '.expanded .loop-timeline.columns', $timeline );
-		$this->assertStringContainsString( '.expanded .box-style.loop-timeline.columns { max-width: none; }', $timeline );
+		$this->assertStringContainsString( ".expanded .box-style.loop-timeline.columns,\n.expanded .loop-timeline.nested { max-width: none; }", $timeline );
+		$this->assertStringContainsString( '.loop-timeline .post-title.wide .byline { justify-content: flex-start; }', $timeline );
 		$this->assertStringContainsString( '.loop-timeline.columns:not(.content) > .entry:last-child > .timeline-wrap:after { display: none; }', $timeline );
 	}
 
 	public function test_timeline_only_breaks_entry_top_dates_into_the_rail() {
 		$timeline = $this->source( 'css/timeline.php' );
 
-		$this->assertStringContainsString( '.loop-timeline .byline.entry-top > .byline-date', $timeline );
+		$this->assertStringContainsString( '.expanded .loop-timeline:not(.columns, .nested) .byline.entry-top > .byline-date', $timeline );
+		$this->assertStringContainsString( '@media (min-width: <?php echo $site_width; ?>px)', $timeline );
 		$this->assertStringNotContainsString( '.loop-timeline .byline.before-title > .byline-date', $timeline );
 	}
 
@@ -495,12 +511,12 @@ class CssTest extends MD_TestCase {
 		$this->assertStringNotContainsString( 'enqueue_block_editor_assets', $admin );
 		$this->assertStringContainsString( "'is-' . \$this->editor_content_style( \$post_id ) . '-style'", $admin );
 		$this->assertStringContainsString( "add_filter( 'tiny_mce_before_init', array( \$this, 'classic_editor_layout' ) );", $admin );
-		$this->assertStringContainsString( "'marketers_delight_layout_content_style'", $script );
+		$this->assertStringContainsString( "'marketers_delight_layout_content_box_style'", $script );
 		$this->assertStringContainsString( "'is-' + style + '-style'", $script );
 		$this->assertStringContainsString( 'editorContext.inheritedContentStyle', $script );
 		$this->assertStringContainsString( 'iframe.contentDocument.documentElement', $script );
 		$this->assertStringContainsString( "'tinymce-editor-setup.mdEditorClasses'", $script );
-		$this->assertStringContainsString( 'function getContentStyle( contentStyle, builderCheckbox )', $script );
+		$this->assertStringContainsString( 'function getContentStyle( boxStyle, builderCheckbox )', $script );
 		$this->assertStringContainsString( "return 'plain';", $script );
 		$this->assertStringContainsString( "! \$exclude_single && md_post_meta( array( 'layout', 'content', 'builder' ), \$post_id )", $admin );
 		$this->assertStringNotContainsString( 'classicEditorStyle', $admin_script );
@@ -602,6 +618,36 @@ class CssTest extends MD_TestCase {
 		$this->assertStringContainsString( 'line-height: var(--md-{$attribute}-line-height);', $headings );
 		$this->assertStringNotContainsString( '$this->fluid(', $headings );
 		$this->assertStringNotContainsString( '$file', $headings );
+	}
+
+	public function test_letters_print_in_each_area_rule_without_variables() {
+		$variables = $this->source( 'css/--vars.php' );
+
+		$this->assertStringNotContainsString( 'letter-spacing', $variables );
+		$this->assertStringNotContainsString( 'text-transform', $variables );
+		$this->assertStringContainsString( '$design->letters( $h1 )', $this->source( 'css/headings.php' ) );
+		$this->assertStringContainsString( "\$design->letters( \$typography['body'] )", $this->source( 'css/style.php' ) );
+		$this->assertStringContainsString( "\$design->letters( \$typography['header'] )", $this->source( 'css/header.php' ) );
+		$this->assertStringContainsString( "\$design->letters( \$logo['site_title'] )", $this->source( 'css/header.php' ) );
+		$this->assertStringContainsString( "\$design->letters( \$logo['site_tagline'] )", $this->source( 'css/header.php' ) );
+		$this->assertStringContainsString( '$design->letters( $typography[$key] )', $this->source( 'css/layout.php' ) );
+	}
+
+	public function test_sidebar_and_footer_print_their_saved_font_family_and_weight() {
+		$layout = $this->source( 'css/layout.php' );
+
+		$this->assertStringContainsString( "font-family: {\$typography[\$key]['font_family']};", $layout );
+		$this->assertStringContainsString( "font-weight: {\$typography[\$key]['font_weight']};", $layout );
+	}
+
+	public function test_dividers_replace_the_border_style_rules() {
+		foreach ( array( 'css/loop.php', 'css/title.php', 'css/header.php', 'css/layout.php' ) as $file ) {
+			$this->assertStringContainsString( "<?php if ( \$effects['dividers'] ) : ?>", $this->source( $file ) );
+			$this->assertStringNotContainsString( '.border-style', $this->source( $file ) );
+			$this->assertStringNotContainsString( 'is-border-style', $this->source( $file ) );
+		}
+
+		$this->assertStringContainsString( '.plain-style.row > .entry:not(:first-child) {', $this->source( 'css/loop.php' ) );
 	}
 
 	public function test_classic_resolves_desktop_typography_above_the_admin_breakpoint() {

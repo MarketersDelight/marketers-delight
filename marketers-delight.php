@@ -22,11 +22,13 @@ final class marketers_delight {
 		define( 'MD_DIR', trailingslashit( get_template_directory() ) );
 		define( 'MD_URL', trailingslashit( get_template_directory_uri() ) );
 		define( 'MD_PLUGIN_DIR', '' );
+
 		if ( ! defined( 'MD_INSTALLED_DROPINS' ) )
 			define( 'MD_INSTALLED_DROPINS', WP_CONTENT_DIR . '/md-dropins' ); #5.3
 
 		if ( ! defined( 'MD_INSTALLED_DROPINS_URL' ) )
 			define( 'MD_INSTALLED_DROPINS_URL', content_url() . '/md-dropins' ); #5.3
+
 		define( 'MD_CSS_DIR', MD_DIR . 'css/' ); #4.9.4
 	}
 
@@ -56,11 +58,15 @@ final class marketers_delight {
 	public function includes() {
 		require_once MD_DIR . 'functions/option-functions.php';
 		require_once MD_DIR . 'functions/meta-functions.php';
+		include_once MD_DIR . 'functions/deprecated-functions.php';
 		require_once MD_DIR . 'functions/dropin-functions.php';
 		require_once MD_DIR . 'functions/asset-functions.php';
 		require_once MD_DIR . 'functions/design-functions.php';
 		require_once MD_DIR . 'api/assets/compile.php';
 		require_once MD_DIR . 'api/assets/enqueue.php';
+		require_once MD_DIR . 'api/assets/blocks.php';
+		require_once MD_DIR . 'api/upgrade.php';
+		require_once MD_DIR . 'api/values.php';
 		require_once MD_DIR . 'api/collections/api.php';
 		require_once MD_DIR . 'api/save/sanitize.php';
 		require_once MD_DIR . 'api/save/validate.php';
@@ -88,21 +94,66 @@ final class marketers_delight {
 			require_once MD_DIR . 'api/save/settings-file.php';
 			require_once MD_DIR . 'admin/admin.php';
 		}
-		elseif ( md_loads_settings() ) {
+
+		$this->features();
+		$this->dropins();
+
+		require_once MD_DIR . 'features/author/author.php';
+		require_once MD_DIR . 'functions/actions.php';
+
+		if ( md_loads_settings() )
+			do_action( 'md_load_settings' );
+		else
+			add_action( 'wp_abilities_api_init', array( $this, 'load_settings' ), 1 );
+	}
+
+	/**
+	 * Settings fields and the abilities that use them. Admin screens and
+	 * WP-CLI load them with the theme, abilities requests on demand.
+	 *
+	 * @since 6.2.2
+	 */
+
+	public function settings() {
+		if ( ! is_admin() ) {
 			require_once MD_DIR . 'api/save/widgets.php';
 			require_once MD_DIR . 'api/save/settings-file.php';
 			require_once MD_DIR . 'api/dropins/manage.php';
 
-			foreach ( array( 'dashboard', 'icons', 'page-settings', 'typography', 'design' ) as $file )
+			foreach ( array( 'dashboard', 'icons', 'page-settings', 'typography', 'design', 'effects' ) as $file )
 				require_once MD_DIR . "admin/$file.php";
 		}
 
-		$this->features();
-		$this->dropins();
-		require_once MD_DIR . 'features/author/author.php';
+		require_once MD_DIR . 'features/integrations/admin.php';
+		require_once MD_DIR . 'features/page-title/admin.php';
+		require_once MD_DIR . 'features/header/admin.php';
+		require_once MD_DIR . 'features/header/logo.php';
+		require_once MD_DIR . 'features/layout/admin.php';
+		require_once MD_DIR . 'features/page-title/text.php';
+		require_once MD_DIR . 'features/featured-media/admin.php';
+		require_once MD_DIR . 'features/page-cta/admin.php';
+		require_once MD_DIR . 'features/page-cover/admin.php';
+		require_once MD_DIR . 'features/byline/admin.php';
+		require_once MD_DIR . 'features/loop/admin.php';
+		require_once MD_DIR . 'api/abilities/settings.php';
+		require_once MD_DIR . 'api/abilities/items.php';
+		require_once MD_DIR . 'api/abilities/content.php';
+		require_once MD_DIR . 'api/abilities/site.php';
+		require_once MD_DIR . 'api/abilities/dropins.php';
+	}
 
-		require_once MD_DIR . 'functions/actions.php';
-		include_once MD_DIR . 'functions/deprecated-functions.php';
+	/**
+	 * Load settings when something first asks for abilities. That's after
+	 * init, so their fields and defaults register again.
+	 *
+	 * @since 6.2.2
+	 */
+
+	public function load_settings() {
+		add_action( 'md_load_settings', array( $this, 'settings' ), 1 );
+		do_action( 'md_load_settings' );
+		md_refresh_fields();
+		md_setting_defaults( true );
 	}
 
 	/**
@@ -128,24 +179,8 @@ final class marketers_delight {
 		require_once MD_DIR . 'features/author/functions.php';
 		require_once MD_DIR . 'features/loop/comments.php';
 
-		if ( md_loads_settings() ) {
-			require_once MD_DIR . 'features/integrations/admin.php';
-			require_once MD_DIR . 'features/page-title/admin.php';
-			require_once MD_DIR . 'features/header/admin.php';
-			require_once MD_DIR . 'features/header/logo.php';
-			require_once MD_DIR . 'features/layout/admin.php';
-			require_once MD_DIR . 'features/page-title/text.php';
-			require_once MD_DIR . 'features/featured-media/admin.php';
-			require_once MD_DIR . 'features/page-cta/admin.php';
-			require_once MD_DIR . 'features/page-cover/admin.php';
-			require_once MD_DIR . 'features/byline/admin.php';
-			require_once MD_DIR . 'features/loop/admin.php';
-			require_once MD_DIR . 'api/abilities/settings.php';
-			require_once MD_DIR . 'api/abilities/items.php';
-			require_once MD_DIR . 'api/abilities/content.php';
-			require_once MD_DIR . 'api/abilities/site.php';
-			require_once MD_DIR . 'api/abilities/dropins.php';
-		}
+		if ( md_loads_settings() )
+			$this->settings();
 
 		require_once MD_DIR . 'features/blog.php';
 	}
@@ -210,8 +245,14 @@ final class marketers_delight {
 		$this->constants();
 		$this->includes();
 
+		$upgrade = new md_upgrade;
+		$upgrade->init();
+
 		$enqueue = new md_enqueue;
 		$enqueue->init();
+
+		$blocks = new md_blocks;
+		$blocks->init();
 
 		$theme_json = new md_theme_json;
 		$theme_json->init();

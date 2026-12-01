@@ -151,11 +151,12 @@ class md_layout extends md_api {
 			),
 			'content' => array(
 				'type' => 'checkbox',
-				'options' => array( 'remove', 'builder', 'the_content', 'headline', 'author_box', 'add_author_box', 'post_nav', 'add_post_nav', 'full', 'wpautop' )
+				'options' => array( 'remove', 'builder', 'the_content', 'headline', 'author_box', 'add_author_box', 'post_nav', 'add_post_nav', 'full', 'wpautop', 'box_style' )
 			),
 			'content_style' => array(
 				'type' => 'select',
-				'options' => array_keys( md_filter_loop_styles() )
+				'options' => array_keys( md_filter_loop_styles() ),
+				'internal' => true
 			),
 			'footer' => array(
 				'type' => 'checkbox',
@@ -259,11 +260,19 @@ class md_layout extends md_api {
 			$default = md_setting( array( 'layout', $id, $setting ), $data['default'] );
 
 			if ( $context['is_author'] )
-				$current = ! empty( md_post_type_field( array( 'layout', $id, $setting ), $default, 'author' ) );
+				$current = ! empty( md_value( array(
+					'key' => array( 'layout', $id, $setting ),
+					'default' => $default,
+					'post_type' => 'author'
+				) ) );
 			elseif ( $use_global )
 				$current = ! empty( $default );
 			else
-				$current = md_post_type_field( array( 'layout', $id, $setting ), $default, $context['post_type'] );
+				$current = md_value( array(
+					'key' => array( 'layout', $id, $setting ),
+					'default' => $default,
+					'post_type' => $context['post_type']
+				) );
 
 			$options[$setting] = $data['labels'][! $current];
 		}
@@ -387,11 +396,10 @@ class md_layout extends md_api {
 
 		// Data for individual elements (note the pattern emerging)
 
-		$author_box = md_post_type_field( array( 'layout', 'content', 'add_author_box' ), null, $post_type );
-
+		$author_box = md_value( array( 'key' => array( 'layout', 'content', 'add_author_box' ), 'post_type' => $post_type ) );
 		$post_nav_options = array( 'post_nav' => __( 'Remove <b>Post Nav</b>', 'md' ) );
 
-		if ( md_post_type_field( array( 'layout', 'content', 'post_nav' ), null, $post_type ) )
+		if ( md_value( array( 'key' => array( 'layout', 'content', 'post_nav' ), 'post_type' => $post_type ) ) )
 			$post_nav_options = array( 'add_post_nav' => __( 'Add <b>Post Nav</b>', 'md' ) );
 
 		$menus = array();

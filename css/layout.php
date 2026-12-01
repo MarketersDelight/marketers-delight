@@ -7,7 +7,7 @@
 .inner {
 	margin-inline: auto;
 	max-width: var(--md-width-site);
-	padding-inline: clamp(0px, calc((100vw - var(--md-width-site)) / -2), var(--md-half));
+	padding-inline: clamp(0px, calc((var(--md-width-site) + 2 * var(--md-half) - 100vw) / 2), var(--md-half));
 	position: relative;
 	width: 100%;
 }
@@ -27,7 +27,20 @@
 	$aside_font_size = $this->fluid( $typography[$key]['font_size']['desktop'], $typography[$key]['font_size']['mobile'] ?? null );
 	$aside_line_height = $this->fluid( $typography[$key]['line_height']['desktop'], $typography[$key]['line_height']['mobile'] ?? null );
 
+	$aside_fonts = '';
+
+	if ( ! empty( $typography[$key]['font_family'] ) )
+		$aside_fonts .= "\tfont-family: {$typography[$key]['font_family']};\n";
+
+	if ( ! empty( $typography[$key]['font_weight'] ) )
+		$aside_fonts .= "\tfont-weight: {$typography[$key]['font_weight']};\n";
+
+	$aside_fonts .= $design->letters( $typography[$key] );
+
 	echo "$selector { font-size: $aside_font_size; line-height: $aside_line_height; }";
+
+	if ( $aside_fonts )
+		echo "\n$selector {\n$aside_fonts}\n";
 } ?>
 
 /* SIDEBAR / PANEL */
@@ -80,7 +93,9 @@
 	z-index: 88;
 }
 
-.is-border-style .footer { border-block-start: 1px solid var(--md-border); }
+<?php if ( $effects['dividers'] ) : ?>
+.footer { border-block-start: var(--md-border-width) solid var(--md-border); }
+<?php endif; ?>
 
 .footer :is(.widget-title, .wp-block-heading) { color: var(--md-headlines); }
 
@@ -94,7 +109,7 @@
 .footer .list a { display: block; }
 
 .footer-copy {
-	border-block-start: 1px solid var(--md-border);
+	border-block-start: var(--md-border-width) solid var(--md-border);
 	padding-block: var(--md-single);
 	text-align: center;
 }

@@ -208,7 +208,7 @@ class SettingsFileTest extends MD_TestCase {
 				'body' => array( 'font_size' => array( 'type' => 'text' ), 'font_family' => array( 'type' => 'text' ) )
 			) ),
 			'logo' => array( '_source' => 'theme', 'fields' => array(
-				'site_title' => array( 'text' => array( 'type' => 'text' ), 'color' => array( 'type' => 'text' ) ),
+				'site_title' => array( 'text' => array( 'type' => 'text' ), 'color' => array( 'type' => 'text' ), 'letter_spacing' => array( 'type' => 'text' ), 'text_transform' => array( 'type' => 'text' ) ),
 				'logo' => array( 'type' => 'upload' ),
 				'logo_width' => array( 'desktop' => array( 'type' => 'text' ) )
 			) ),
@@ -295,6 +295,14 @@ class SettingsFileTest extends MD_TestCase {
 		$this->assertSame( array( 'design' ), array_keys( $file['sections'] ) );
 		$this->assertSame( array( 'site_title' => array( 'color' => 'primary' ), 'logo_width' => array( 'desktop' => '200' ) ), $logo['values'], 'No site title text or logo image' );
 		$this->assertSame( 'md-aexamplecom-' . gmdate( 'Y-m-d' ) . '.json', $this->file->file_name() );
+	}
+
+	public function test_site_title_letter_spacing_and_case_are_design_keys() {
+		md_test_set_option( 'marketers_delight', array( 'logo' => array( 'site_title' => array( 'text' => 'Site A', 'letter_spacing' => '-1.4', 'text_transform' => 'uppercase' ) ) ) );
+		$file = $this->file->export();
+
+		$this->assertSame( array( 'site_title' => array( 'letter_spacing' => '-1.4', 'text_transform' => 'uppercase' ) ), $this->entry( $file, 'design', 'site', 'logo' )['values'] );
+		$this->assertSame( array( 'site_title' => array( 'text' => 'Site A' ) ), $this->entry( $file, 'settings', 'site', 'logo' )['values'] );
 	}
 
 	public function test_export_never_holds_license_integrations_or_active_dropins() {
@@ -651,7 +659,7 @@ class SettingsFileTest extends MD_TestCase {
 			) ) ),
 			'dropins' => array( array( 'scope' => 'site', 'group' => 'pick', 'source' => 'theme', 'values' => array( 'list' => 'gone', 'empty' => '' ) ) )
 		) ) ) );
-		$this->register( array( 'pick' => array( '_source' => 'theme', 'fields' => array(
+		$this->register( array( 'pick' => array( '_source' => 'share', 'fields' => array(
 			'list' => array( 'type' => 'select', 'options' => array( 'a', 'b' ) ),
 			'empty' => array( 'type' => 'select', 'options' => array( 'a', 'b' ) )
 		) ) ) );
@@ -663,11 +671,11 @@ class SettingsFileTest extends MD_TestCase {
 	}
 
 	public function test_checkboxes_saved_as_off_are_not_listed_as_rejected() {
-		$this->register( array( 'pick' => array( '_source' => 'theme', 'fields' => array(
+		$this->register( array( 'pick' => array( '_source' => 'share', 'fields' => array(
 			'show' => array( 'type' => 'checkbox', 'options' => array( 'date', 'author' ) )
 		) ) ) );
 		$file = $this->file->read( json_encode( array( 'format' => 'md-export', 'version' => 1, 'sections' => array(
-			'settings' => array( array( 'scope' => 'site', 'group' => 'pick', 'values' => array( 'show' => array( 'date' => false ) ) ) )
+			'dropins' => array( array( 'scope' => 'site', 'group' => 'pick', 'values' => array( 'show' => array( 'date' => false ) ) ) )
 		) ) ) );
 
 		$this->assertSame( array(), $this->file->import( $file )['skipped'] );
@@ -688,7 +696,9 @@ class SettingsFileTest extends MD_TestCase {
 			'settings' => array(
 				array( 'scope' => 'style:dark', 'group' => 'colors', 'values' => array( 'primary' => '#000' ) ),
 				array( 'scope' => 'post:4', 'group' => 'layout', 'values' => array() ),
-				'not an entry',
+				'not an entry'
+			),
+			'dropins' => array(
 				array( 'scope' => 'site', 'group' => 'share', 'source' => 'share', 'values' => array( 'label' => 'Ok', 'unknown' => 1 ) )
 			)
 		) ) ) );

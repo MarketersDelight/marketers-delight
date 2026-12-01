@@ -39,6 +39,33 @@ class DesignTest extends MD_TestCase {
 		$this->assertSame( 896.0, $widths['alignwide_width'] );
 	}
 
+	public function test_saved_widths_feed_the_width_maths() {
+		md_test_set_settings( array( 'settings' => array( 'width' => array( 'content' => 700, 'sidebar' => 300, 'panel' => 250, 'site' => 1300 ) ) ) );
+		$widths = $this->design->widths( $this->design->values() );
+
+		$this->assertEquals( 700, $widths['post_width'] );
+		$this->assertEquals( 300, $widths['sidebar_width'] );
+		$this->assertEquals( 250, $widths['panel_width'] );
+		$this->assertEquals( 1300, $widths['site_width'] );
+	}
+
+	public function test_removed_box_style_drops_the_content_gutter() {
+		$box = $this->design->widths( $this->design->values() );
+		md_test_set_settings( array( 'effects' => array( 'box_style' => array( 'remove' => true ) ) ) );
+		$plain = $this->design->widths( $this->design->values() );
+
+		$this->assertGreaterThan( $box['post_width'], $box['content_width'] );
+		$this->assertEquals( $plain['post_width'], $plain['content_width'] );
+		$this->assertLessThan( $box['site_width'], $plain['site_width'] );
+	}
+
+	public function test_old_colors_widths_are_ignored() {
+		$default = $this->design->widths( $this->design->values() );
+		md_test_set_settings( array( 'colors' => array( 'width' => array( 'content' => 700, 'sidebar' => 300, 'site' => 1300 ) ) ) );
+
+		$this->assertEquals( $default, $this->design->widths( $this->design->values() ) );
+	}
+
 	public function test_site_width_adds_one_single_spacer_between_content_and_sidebar() {
 		$values = $this->design->values();
 		$widths = $this->design->widths( $values );
@@ -407,6 +434,53 @@ class DesignTest extends MD_TestCase {
 		$this->assertArrayNotHasKey( 'h4', $fonts['heading_overrides'] );
 	}
 
+	public function test_letter_values_are_empty_until_saved() {
+		$fonts = $this->design->fonts( $this->design->values() );
+
+		$this->assertSame( '', $fonts['heading']['letter_spacing'] );
+		$this->assertSame( '', $fonts['heading']['text_transform'] );
+		$this->assertSame( '', $fonts['body']['letter_spacing'] );
+		$this->assertSame( '', $this->design->letters( array() ) );
+	}
+
+	public function test_heading_letters_come_from_h1_and_levels_only_override_differences() {
+		md_test_set_settings( array(
+			'typography' => array(
+				'h1' => array( 'letter_spacing' => '-0.5', 'text_transform' => 'uppercase' ),
+				'h2' => array( 'letter_spacing' => '-0.5', 'text_transform' => 'uppercase' ),
+				'h3' => array( 'letter_spacing' => '0' ),
+				'h4' => array( 'text_transform' => 'lowercase' ),
+				'header' => array( 'letter_spacing' => '1.5', 'text_transform' => 'capitalize' )
+			)
+		) );
+
+		$fonts = $this->design->fonts( $this->design->values() );
+
+		$this->assertSame( '-0.5px', $fonts['heading']['letter_spacing'] );
+		$this->assertSame( 'uppercase', $fonts['heading']['text_transform'] );
+		$this->assertArrayNotHasKey( 'h2', $fonts['heading_overrides'] );
+		$this->assertSame( array( 'letter_spacing' => '0px' ), $fonts['heading_overrides']['h3'] );
+		$this->assertSame( array( 'text_transform' => 'lowercase' ), $fonts['heading_overrides']['h4'] );
+		$this->assertArrayNotHasKey( 'h5', $fonts['heading_overrides'] );
+		$this->assertSame( "\tletter-spacing: 1.5px;\n\ttext-transform: capitalize;\n", $this->design->letters( array( 'letter_spacing' => '1.5', 'text_transform' => 'capitalize' ) ) );
+		$this->assertSame( "\tletter-spacing: 0px;\n", $this->design->letters( array( 'letter_spacing' => 0 ) ) );
+		$this->assertSame( '', $this->design->letters( array( 'letter_spacing' => '', 'text_transform' => 'bogus' ) ) );
+	}
+
+	public function test_empty_h2_letters_take_h1() {
+		md_test_set_settings( array(
+			'typography' => array(
+				'h1' => array( 'letter_spacing' => '2', 'text_transform' => 'uppercase' ),
+				'h2' => array( 'letter_spacing' => '', 'text_transform' => '' )
+			)
+		) );
+
+		$fonts = $this->design->fonts( $this->design->values() );
+
+		$this->assertSame( '2px', $fonts['heading']['letter_spacing'] );
+		$this->assertFalse( isset( $fonts['heading_overrides']['h2'] ) );
+	}
+
 	public function test_close_h1_values_are_given_room_for_six_ordered_steps() {
 		md_test_set_settings( array(
 			'typography' => array(
@@ -444,6 +518,41 @@ class DesignTest extends MD_TestCase {
 
 		$this->assertEquals( 33, $typography['h2']['font_size']['desktop'] );
 		$this->assertEquals( 45, $typography['h2']['line_height']['desktop'] );
+	}
+
+	public function test_huge_defaults_to_three_scale_steps_above_h1_with_a_tight_line_height() {
+		$huge = $this->design->defaults()['typography']['huge'];
+
+		$this->assertEquals( array( 'desktop' => 68, 'mobile' => 47 ), $huge['font_size'] );
+		$this->assertEquals( array( 'desktop' => 75, 'mobile' => 52 ), $huge['line_height'] );
+	}
+
+	public function test_huge_follows_the_type_scale() {
+		md_test_set_settings( array(
+			'typography' => array(
+				'body' => array( 'font_size' => array( 'desktop' => 16 ) ),
+				'h1' => array( 'font_size' => array( 'desktop' => 64 ) )
+			)
+		) );
+
+		$typography = $this->design->values()['typography'];
+
+		$this->assertEquals( 128, $typography['huge']['font_size']['desktop'], 'Three steps above 64 on a 16 → 64 scale' );
+	}
+
+	public function test_saved_huge_size_sets_its_line_height() {
+		md_test_set_settings( array(
+			'typography' => array(
+				'huge' => array(
+					'font_size' => array( 'desktop' => 120 )
+				)
+			)
+		) );
+
+		$typography = $this->design->values()['typography'];
+
+		$this->assertEquals( 120, $typography['huge']['font_size']['desktop'] );
+		$this->assertEquals( 132, $typography['huge']['line_height']['desktop'] );
 	}
 
 	public function test_zero_anchors_fall_back_without_division_by_zero() {
@@ -494,4 +603,93 @@ class DesignTest extends MD_TestCase {
 		$this->assertEquals( array( 16, 17, 18, 19, 20, 21, 22 ), $this->sizes( $typography, 'mobile' ) );
 	}
 
+
+	public function test_effects_defaults_match_the_old_fixed_values() {
+		$effects = $this->design->effects();
+
+		$this->assertSame( '8px', $effects['border_radius'] );
+		$this->assertSame( '1px', $effects['border_width'] );
+		$this->assertSame( '8px', $effects['field_radius'] );
+		$this->assertSame( '1px', $effects['field_border_width'] );
+		$this->assertSame( 'var(--md-form-background)', $effects['field_bg'] );
+		$this->assertSame( '#000', $effects['shadow_color'] );
+		$this->assertSame( array(
+			'default' => '0 2px 8px rgba(0, 0, 0, 0.15)',
+			'small' => '0 1px 3px rgba(0, 0, 0, 0.15)',
+			'medium' => '0 4px 16px rgba(0, 0, 0, 0.12)',
+			'large' => '0 8px 32px rgba(0, 0, 0, 0.15)',
+			'huge' => '0 16px 48px rgba(0, 0, 0, 0.20)'
+		), $effects['box_shadow'] );
+	}
+
+	public function test_dividers_only_when_ticked() {
+		$this->assertFalse( $this->design->effects()['dividers'] );
+
+		md_test_set_settings( array( 'effects' => array( 'dividers' => array( 'divide' => true ) ) ) );
+
+		$this->assertTrue( $this->design->effects()['dividers'] );
+	}
+
+	public function test_effects_settings_change_only_their_values() {
+		md_test_set_settings( array( 'effects' => array( 'border_radius' => 4, 'border_width' => 2, 'field_radius' => 12 ) ) );
+		$effects = $this->design->effects();
+
+		$this->assertSame( '4px', $effects['border_radius'] );
+		$this->assertSame( '2px', $effects['border_width'] );
+		$this->assertSame( '12px', $effects['field_radius'] );
+		$this->assertSame( '2px', $effects['field_border_width'] );
+		$this->assertSame( '0 2px 8px rgba(0, 0, 0, 0.15)', $effects['box_shadow']['default'] );
+	}
+
+	public function test_underline_fields_have_no_radius_or_background_and_a_bottom_border() {
+		md_test_set_settings( array( 'effects' => array( 'field_style' => 'underline', 'border_width' => 2, 'field_radius' => 12 ) ) );
+		$effects = $this->design->effects();
+
+		$this->assertSame( '0', $effects['field_radius'] );
+		$this->assertSame( '0 0 2px', $effects['field_border_width'] );
+		$this->assertSame( 'var(--md-tint)', $effects['field_bg'] );
+		$this->assertSame( '0', $effects['field_focus_outline'] );
+		$this->assertSame( 'none', $effects['field_focus_shadow'] );
+	}
+
+	public function test_hard_and_none_shadow_styles() {
+		md_test_set_settings( array( 'effects' => array( 'shadow_style' => 'hard', 'shadow_color' => '#112233' ) ) );
+		$hard = $this->design->effects();
+
+		$this->assertSame( '4px 4px 0 #112233', $hard['box_shadow']['default'] );
+		$this->assertSame( '2px 2px 0 #112233', $hard['box_shadow']['small'] );
+		$this->assertSame( '#112233', $hard['shadow_color'] );
+
+		md_test_set_settings( array( 'effects' => array( 'shadow_style' => 'none' ) ) );
+
+		$this->assertSame( array_fill_keys( array( 'default', 'small', 'medium', 'large', 'huge' ), 'none' ), $this->design->effects()['box_shadow'] );
+	}
+
+	public function test_a_soft_shadow_color_mixes_at_the_same_strengths() {
+		md_test_set_settings( array( 'effects' => array( 'shadow_color' => '#112233' ) ) );
+
+		$this->assertSame( '0 2px 8px color-mix(in srgb, #112233 15%, transparent)', $this->design->effects()['box_shadow']['default'] );
+	}
+
+	public function test_join_squares_inner_corners_and_overlaps_borders() {
+		$apart = $this->design->effects();
+
+		$this->assertSame( 'var(--md-half)', $apart['field_gap'] );
+		$this->assertSame( 'var(--md-field-radius)', $apart['field_inner_radius'] );
+		$this->assertSame( 'var(--md-button-radius)', $apart['field_button_radius'] );
+		$this->assertSame( '0px', $apart['field_overlap'] );
+
+		md_test_set_settings( array( 'effects' => array( 'field_join' => array( 'join' => true ), 'border_width' => 2 ) ) );
+		$joined = $this->design->effects();
+
+		$this->assertSame( '0px', $joined['field_gap'] );
+		$this->assertSame( 'stretch', $joined['field_align'] );
+		$this->assertSame( '0', $joined['field_inner_radius'] );
+		$this->assertSame( '0', $joined['field_button_radius'] );
+		$this->assertSame( 'calc(-1 * 2px)', $joined['field_overlap'] );
+
+		md_test_set_settings( array( 'effects' => array( 'field_join' => array( 'join' => true ), 'field_style' => 'underline' ) ) );
+
+		$this->assertSame( '0px', $this->design->effects()['field_overlap'] );
+	}
 }

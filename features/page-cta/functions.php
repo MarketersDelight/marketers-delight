@@ -1,8 +1,8 @@
 <?php
 
 /**
- * Get Hero/inline CTA of any given page. A CTA can be a
- * link group, email form, custom HTML, or more.
+ * Get Hero/inline CTA of any given page. A CTA can be a link group, email
+ * form, custom HTML, or more; HTML already built in $cta['html'] is used as is.
  *
  * @since 6.0
  */
@@ -11,27 +11,11 @@ function md_cta( $context = 'post', $cta = array() ) {
 	if ( ! apply_filters( "md_has_{$context}_cta", true ) )
 		return;
 
-	$html = '';
-
 	if ( empty( $cta ) )
 		$cta = md_get_cta( $context );
 
 	$type = ! empty( $cta['page_cta'] ) ? $cta['page_cta'] : '';
-
-	if ( $type == 'remove' )
-		return;
-
-	if ( $type == 'links' && ! empty( $cta['links'] ) ) {
-		foreach ( $cta['links'] as $group => $fields )
-			if ( ! empty( $cta['links'][$group] ) ) {
-				$cta['links'][$group]['classes'][] = 'cta-link';
-				$html .= md_get_link( $cta['links'][$group] );
-			}
-	}
-	elseif ( $type == 'custom' && ! empty( $cta['custom_html'] ) )
-		$html = $cta['custom_html'];
-	elseif ( ! empty( $type ) )
-		$html = apply_filters( "md_cta_{$type}", $context, $cta );
+	$html = ! empty( $cta['html'] ) ? $cta['html'] : md_get_cta_html( $context, $cta );
 
 	if ( empty( $html ) )
 		return;
@@ -40,38 +24,74 @@ function md_cta( $context = 'post', $cta = array() ) {
 }
 
 /**
+ * Build a CTA's inner HTML: its links, custom HTML, or whatever a Drop-in's
+ * md_cta_{type} filter returns. Empty when there's nothing to show.
+ *
+ * @since 6.2.2
+ */
+
+function md_get_cta_html( $context, $cta ) {
+	$html = '';
+	$type = ! empty( $cta['page_cta'] ) ? $cta['page_cta'] : '';
+
+	if ( $type == 'links' ) {
+		$links = ! empty( $cta['links'] ) ? $cta['links'] : array();
+
+		foreach ( $links as $group => $fields )
+			if ( ! empty( $fields ) ) {
+				$fields['classes'][] = 'cta-link';
+				$html .= md_get_link( $fields );
+			}
+	}
+	elseif ( $type == 'custom' && ! empty( $cta['custom_html'] ) )
+		$html = $cta['custom_html'];
+	elseif ( $type && $type != 'remove' && has_filter( "md_cta_{$type}" ) )
+		$html = apply_filters( "md_cta_{$type}", $context, $cta );
+
+	return $html;
+}
+
+/**
  * Get the saved CTA for the current page title: the archive's Page CTA
  * settings, or a single post's own CTA. Other contexts pass their CTA
- * to md_cta() directly.
+ * to md_cta() directly; only they can pass built HTML.
  *
  * @since 6.1
  */
 
 function md_get_cta( $context = 'post' ) {
+	$cta = array();
+
 	if ( $context == 'page' ) {
-		$cta = md_module( 'page_cta' );
+		$cta = md_value( array( 'key' => 'page_cta', 'page' => true ) );
 
 		// Fields saved without a type don't stop a category inheriting its CTA
 
 		if ( empty( $cta['page_cta'] ) && ( is_category() || is_tax() ) ) {
-			$cta = md_taxonomy_field( 'page_cta' );
+			$cta = md_value( array(
+				'key' => 'page_cta',
+				'taxonomy' => get_queried_object()->taxonomy,
+				'post_type' => md_get_post_type(),
+				'inherit_post_type' => false
+			) );
 
 			if ( empty( $cta['page_cta'] ) )
-				$cta = md_post_type_field( 'page_cta' );
+				$cta = md_value( array( 'key' => 'page_cta', 'post_type' => md_get_post_type() ) );
 		}
-
-		return $cta;
 	}
+	elseif ( $context == 'post' && md_is_queried_post() )
+		$cta = md_post_meta( 'page_cta' );
 
-	if ( $context == 'post' && md_is_queried_post() )
-		return md_post_meta( 'page_cta' );
+	if ( is_array( $cta ) )
+		unset( $cta['html'] );
 
-	return array();
+	return $cta;
 }
 
 /**
  * CTA types with their labels, save rules and admin panels. Drop-ins add types
- * through md_page_cta_types; admin_callback gets ( $fields, $prefix ).
+ * through md_page_cta_types; admin_callback gets ( $fields, $prefix ), and
+ * 'heading' => false skips the panel heading and description for its own.
  *
  * @since 6.1
  */
@@ -88,7 +108,9 @@ function md_page_cta_types() {
 					'fields' => $data->links( array( 'sort' => 'save' ) )
 				)
 			),
-			'admin_callback' => 'md_page_cta_links_admin'
+			'description' => __( 'Buttons or text links.', 'md' ),
+			'admin_callback' => 'md_page_cta_links_admin',
+			'heading' => false
 		),
 		'custom' => array(
 			'label' => __( 'Custom HTML', 'md' ),
@@ -98,6 +120,7 @@ function md_page_cta_types() {
 					'label' => __( 'Custom HTML', 'md' )
 				)
 			),
+			'description' => __( 'Your own HTML, like a form embed code.', 'md' ),
 			'admin_callback' => 'md_page_cta_custom_admin'
 		)
 	) );
@@ -125,6 +148,22 @@ function md_page_cta_fields() {
 				'before_title' => __( 'Before Title', 'md' ),
 				'byline_aside' => __( 'Title Aside', 'md' )
 			)
+		),
+		'cta_lede' => array(
+			'type' => 'text',
+			'label' => __( 'Lede', 'md' )
+		),
+		'cta_title' => array(
+			'type' => 'text',
+			'label' => __( 'Heading', 'md' )
+		),
+		'cta_text' => array(
+			'type' => 'textarea',
+			'label' => __( 'Text', 'md' )
+		),
+		'cta_foot' => array(
+			'type' => 'text',
+			'label' => __( 'Note below', 'md' )
 		)
 	);
 
@@ -137,7 +176,7 @@ function md_page_cta_fields() {
 
 /**
  * Render the CTA type select and each type's panel. With $inherit, an empty
- * select names the CTA it inherits.
+ * select names the CTA it inherits, and Don't show turns that CTA off.
  *
  * @since 6.1
  */
@@ -150,7 +189,12 @@ function md_page_cta_admin( $fields, $prefix, $inherit = true ) {
 	foreach ( $cta_types as $type_id => $type )
 		$cta_options[$type_id] = ! empty( $type['label'] ) ? $type['label'] : $type_id;
 
-	if ( $inherit )
+	$text_classes = 'md-conditional-item md-conditional-' . join( ' md-conditional-', array_keys( $cta_types ) );
+	$text_display = $cta_type && $cta_type !== 'remove' ? 'block' : 'none';
+
+	$inherited = $inherit ? $fields->inherited( 'page_cta' ) : '';
+
+	if ( $cta_type === 'remove' || ( $inherited && $inherited !== 'remove' ) )
 		$cta_options['remove'] = __( 'Don\'t show', 'md' );
 
 	include md_template( 'features', 'page-cta/admin/page-cta', true );
@@ -163,7 +207,10 @@ function md_page_cta_admin( $fields, $prefix, $inherit = true ) {
  */
 
 function md_page_cta_links_admin( $fields ) {
-	$fields->links_group();
+	$fields->links_group( 'links', array(
+		'label' => __( 'Links', 'md' ),
+		'description' => __( 'Buttons or text links.', 'md' )
+	) );
 }
 
 /**
@@ -173,5 +220,5 @@ function md_page_cta_links_admin( $fields ) {
  */
 
 function md_page_cta_custom_admin( $fields ) {
-	$fields->field( 'custom_html' );
+	$fields->field( 'custom_html', array( 'label' => null ) );
 }

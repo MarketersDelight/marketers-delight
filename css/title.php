@@ -7,12 +7,14 @@
 .post-title:empty { display: none; }
 
 .page-title, .header-cover .main > .post-title { margin-block-end: var(--md-single); }
+<?php if ( $effects['dividers'] ) : ?>
 
-.is-border-style .page-title:not(.cover),
-.is-border-style .section-title:not(.cover) {
-	border-block-end: 1px solid var(--md-border);
+.page-title:not(.cover),
+.section-title:not(.cover) {
+	border-block-end: var(--md-border-width) solid var(--md-border);
 	padding-block-end: var(--md-mid);
 }
+<?php endif; ?>
 
 .entry-title, .title-wrap,
 .wide .inner, .wide .wrap,
@@ -159,7 +161,7 @@
 
 .cover.repeat { background-size: auto; }
 
-:where(.entry .cover, .content .page-title.cover, .section-title.cover) { padding-inline: var(--md-half); }
+:where(.entry .cover, .content .page-title.cover, .content .section-title.cover) { padding-inline: var(--md-half); }
 
 .full-cover .page-title,
 .full-cover .main > .post-title { padding-block: calc(var(--md-quad) * 2) var(--md-double-x); }
@@ -168,7 +170,16 @@
 
 .header-cover .main { padding-block-start: 0; }
 
-.cover > :not(.inner, .overlay) { position: relative; }
+.cover > :not(.inner, .overlay, .cover-image) { position: relative; }
+
+.cover-image {
+	border-radius: inherit;
+	height: 100%;
+	inset: 0;
+	object-fit: cover;
+	position: absolute;
+	width: 100%;
+}
 
 .cover {
 	--md-text-muted: color-mix(in srgb, currentColor 80%, transparent);
@@ -189,21 +200,23 @@
 
 .header-cover.has-image > .overlay { background-image: linear-gradient(to bottom, color-mix(in srgb, var(--md-overlay, var(--md-page-cover-overlay)) 100%, transparent), transparent 60%); }
 
-.cover.text-white .tag {
+.cover.text-white .taglink {
 	background-color: color-mix(in srgb, currentColor 16%, transparent);
 	box-shadow: inset 0 0 0 1px color-mix(in srgb, currentColor 35%, transparent);
 	color: inherit;
 }
 
-.cover-text .header :is(.site-name a, .tagline),
+.cover-text .header :is(.site-name a, .logo a, .tagline),
 .cover-text .header :is(.header-controls, .header-triggers, .search-form .triggers) > .trigger,
 .cover-text .header .menu > .menu-item > :where(a, .trigger) { color: var(--md-site-text-contrast); }
+
+.cover-text .header .logo { --md-logo-accent: currentColor; }
 
 /* QUERIES */
 
 @media (min-width: <?php echo $post_width; ?>px) {
 	:where(.cover) { padding-block: var(--md-mid); }
-	:where(.entry .cover, .content .page-title.cover, .section-title.cover) { padding-inline: var(--md-mid); }
+	:where(.entry .cover, .content .page-title.cover, .content .section-title.cover) { padding-inline: var(--md-mid); }
 }
 
 @media (max-width: 800px) {
@@ -285,7 +298,7 @@
 	.image-title.wide .wrap { column-gap: var(--md-mid); }
 	.wide .byline { width: 100%; }
 	.expanded .wide .byline, :where(.header-cover .main) > .wide .byline { justify-content: center; }
-	.wide:is(.image-inline, .has-aside) .byline, .wide:is(.title-left, .title-right) .wrap .byline { justify-content: flex-start; }
+	.wide:is(.image-inline, .has-aside, .title-left, .title-right) .byline { justify-content: flex-start; }
 	.wide .title-inline > .inside-title {
 		justify-content: flex-start;
 		max-width: none;

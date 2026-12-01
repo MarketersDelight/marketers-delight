@@ -10,11 +10,11 @@
 	position: relative;
 }
 
-.panel-left .panel { border-inline-end: 1px solid var(--md-panel-border); }
+.panel-left .panel { border-inline-end: var(--md-border-width) solid var(--md-panel-border); }
 
 .panel-right { overflow-x: hidden; }
 
-.panel-right .panel { border-inline-start: 1px solid var(--md-panel-border); }
+.panel-right .panel { border-inline-start: var(--md-border-width) solid var(--md-panel-border); }
 
 /* WIDGETS */
 
@@ -52,7 +52,7 @@
 	.panel-left.toggle-panel[class*="from-"] .panel { inset-inline-start: 0; }
 	.panel-right.toggle-panel[class*="from-"] .panel { inset-inline-end: 0; }
 	.panel-overlay {
-		background-color: rgba(0, 0, 0, 0.5);
+		background-color: var(--md-shade);
 		height: 0;
 		opacity: 0;
 		position: fixed;

@@ -10,7 +10,7 @@
 	position: absolute;
 }
 
-:where(:has(> .overlay)) > :where(:not(.overlay)) { position: relative; }
+:where(:has(> .overlay, > .cover-image)) > :where(:not(.overlay, .cover-image)) { position: relative; }
 
 .has-image > .overlay { background-image: linear-gradient(to bottom, transparent, color-mix(in srgb, var(--md-overlay, var(--md-page-cover-overlay)) 100%, transparent)); }
 
@@ -98,7 +98,7 @@
 
 .tooltip {
 	align-items: center;
-	background-color: rgba(0, 0, 0, 0.75);
+	background-color: var(--md-shade-strong);
 	border-radius: var(--md-border-radius);
 	color: var(--md-site-text-contrast);
 	cursor: default;
@@ -126,7 +126,7 @@
 }
 
 .tooltip-center:after {
-	border-color: rgba(0, 0, 0, 0.8) transparent transparent transparent;
+	border-color: var(--md-shade-strong) transparent transparent transparent;
 	inset-block-start: 100%;
 	inset-inline-start: 50%;
 	transform: translateX(-50%);
@@ -139,7 +139,7 @@
 }
 
 .tooltip-left:after {
-	border-color: transparent transparent transparent rgba(0, 0, 0, 0.8);
+	border-color: transparent transparent transparent var(--md-shade-strong);
 	inset-block-start: 50%;
 	inset-inline-start: 100%;
 	transform: translateY(-50%);
@@ -171,7 +171,7 @@
 .tabs > .tab {
 	align-items: center;
 	background-color: var(--md-tab-bg);
-	border: 1px solid var(--md-tab-border);
+	border: var(--md-border-width) solid var(--md-tab-border);
 	border-radius: var(--md-border-radius) var(--md-border-radius) 0 0;
 	border-width: 1px 1px 0;
 	color: var(--md-tab-color);
@@ -303,7 +303,7 @@
 figure.wp-block-table table { margin-block-end: 0; }
 
 :is(.format, .wp-block-table) table {
-	border: 1px solid var(--md-border);
+	border: var(--md-border-width) solid var(--md-border);
 	border-collapse: separate;
 	border-radius: var(--md-border-radius);
 	border-spacing: 0;
@@ -316,7 +316,7 @@ figure.wp-block-table table { margin-block-end: 0; }
 :is(.format, .wp-block-table) table.has-fixed-layout { table-layout: fixed; }
 
 :is(.format, .wp-block-table) :is(th, td) {
-	border-block-end: 1px solid var(--md-border);
+	border-block-end: var(--md-border-width) solid var(--md-border);
 	padding: var(--md-half);
 	text-align: start;
 	vertical-align: top;
@@ -332,7 +332,7 @@ figure.wp-block-table table { margin-block-end: 0; }
 
 :is(.format, .wp-block-table) tfoot :is(th, td) {
 	background-color: var(--md-color-tertiary);
-	border-block-start: 1px solid var(--md-border);
+	border-block-start: var(--md-border-width) solid var(--md-border);
 	font-weight: 400;
 }
 

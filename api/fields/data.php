@@ -51,8 +51,14 @@ class md_fields_data {
 		$fields = array();
 
 		foreach ( array( 'desktop', 'mobile' ) as $device ) {
-			$fields['font_size'][$device]['type'] = 'range';
-			$fields['line_height'][$device]['type'] = 'range';
+			$fields['font_size'][$device] = array(
+				'type' => 'range',
+				'label' => __( 'Font Size (px)', 'md' )
+			);
+			$fields['line_height'][$device] = array(
+				'type' => 'range',
+				'label' => __( 'Line Height (px, not a ratio)', 'md' )
+			);
 		}
 
 		$fields['font_family']['type'] = 'font';
@@ -65,6 +71,20 @@ class md_fields_data {
 		$fields['font_weight'] = array(
 			'type' => 'select',
 			'options' => array_keys( $this->font_weights() )
+		);
+
+		$fields['letter_spacing'] = array(
+			'type' => 'range',
+			'label' => __( 'Letter Spacing', 'md' ),
+			'min' => -5,
+			'max' => 10,
+			'step' => 0.1
+		);
+
+		$fields['text_transform'] = array(
+			'type' => 'select',
+			'label' => __( 'Letter Case', 'md' ),
+			'options' => array( 'uppercase', 'lowercase', 'capitalize' )
 		);
 
 		return $fields;
@@ -249,6 +269,7 @@ class md_fields_data {
 	public function page_fields() {
 		return apply_filters( 'md_page_settings_fields', array(
 			'archives_title' => array( 'type' => 'text', 'tokens' => true ),
+			'archives_title_size' => array( 'type' => 'select', 'options' => array( 'huge' ) ),
 			'archives_text' => array( 'type' => 'textarea' )
 		) );
 	}
@@ -352,11 +373,19 @@ class md_fields_data {
 					'options' => array( 'small', 'large' )
 				)
 			),
+			'button_type' => array(
+				'field' => 'button_type',
+				'save' => array(
+					'type' => 'select',
+					'options' => array_keys( md_button_types() )
+				)
+			),
 			'button_style' => array(
 				'field' => 'button_style',
 				'save' => array(
 					'type' => 'checkbox',
-					'options' => array( 'outline', 'frame' )
+					'options' => array( 'outline', 'frame' ),
+					'internal' => true
 				)
 			),
 		);

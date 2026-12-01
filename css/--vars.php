@@ -8,6 +8,7 @@
 	--md-line-height: <?php echo $this->fluid( $line_height['desktop'], $line_height['mobile'] ); ?>;
 	--md-line-height-small: <?php echo $this->fluid( md_text_scale( $line_height['desktop'] ), md_text_scale( $line_height['mobile'] ) ); ?>;
 	--md-line-height-tiny: <?php echo $this->fluid( md_text_scale( $line_height['desktop'], 2 ), md_text_scale( $line_height['mobile'], 2 ) ); ?>;
+	--md-line-height-intro: <?php echo $this->fluid( round( $line_height['desktop'] * 1.2 ), round( $line_height['mobile'] * 1.2 ) ); ?>;
 	--md-bold: <?php echo $bold; ?>;
 
 	--md-huge: <?php echo $this->fluid( $typography['huge']['font_size']['desktop'], $typography['huge']['font_size']['mobile'] ); ?>;
@@ -49,11 +50,29 @@
 	--md-width-site-wide: <?php echo $site_width_wide; ?>px;
 
 	--md-border-radius: <?php echo $effects['border_radius']; ?>;
+	--md-border-width: <?php echo $effects['border_width']; ?>;
+	--md-field-radius: <?php echo $effects['field_radius']; ?>;
+	--md-field-border-width: <?php echo $effects['field_border_width']; ?>;
+	--md-field-bg: <?php echo $effects['field_bg']; ?>;
+	--md-field-focus-outline: <?php echo $effects['field_focus_outline']; ?>;
+	--md-field-focus-shadow: <?php echo $effects['field_focus_shadow']; ?>;
+	--md-field-gap: <?php echo $effects['field_gap']; ?>;
+	--md-field-align: <?php echo $effects['field_align']; ?>;
+	--md-field-inner-radius: <?php echo $effects['field_inner_radius']; ?>;
+	--md-field-button-radius: <?php echo $effects['field_button_radius']; ?>;
+	--md-field-overlap: <?php echo $effects['field_overlap']; ?>;
 	--md-box-shadow: <?php echo $effects['box_shadow']['default']; ?>;
 	--md-box-shadow-small: <?php echo $effects['box_shadow']['small']; ?>;
 	--md-box-shadow-medium: <?php echo $effects['box_shadow']['medium']; ?>;
 	--md-box-shadow-large: <?php echo $effects['box_shadow']['large']; ?>;
 	--md-box-shadow-huge: <?php echo $effects['box_shadow']['huge']; ?>;
+	--md-button-bg: var(--md-action-primary);
+	--md-button-border: 0;
+	--md-button-radius: <?php echo $buttons['radius']; ?>;
+	--md-button-shadow: <?php echo $buttons['shadow']; ?>;
+	--md-button-text: var(--md-action-primary-text);
+	--md-shadow-color: <?php echo $effects['shadow_color']; ?>;
+	--md-shade-color: #000;
 	--md-transition: 0.3s;
 	--md-transition-slow: 0.5s;
 
@@ -79,9 +98,14 @@
 	--md-site-links-muted: <?php echo $colors['site']['muted_link_color']; ?>;
 	--md-site-headlines: <?php echo $colors['site']['headline_color']; ?>;
 	--md-site-headline-links: <?php echo $colors['site']['headline_link_color']; ?>;
+	--md-site-title: <?php echo $logo['site_title']['color']; ?>;
+	--md-site-tagline: <?php echo $logo['site_tagline']['color']; ?>;
+	--md-highlight-text: <?php echo md_color_is_light( $colors['palette']['highlight'] ) ? '#1E1E1E' : '#FFFFFF'; ?>;
 
 	--md-tint: color-mix(in srgb, currentColor 8%, transparent);
 	--md-tint-strong: color-mix(in srgb, currentColor 15%, transparent);
+	--md-shade: color-mix(in srgb, var(--md-shade-color) 50%, transparent);
+	--md-shade-strong: color-mix(in srgb, var(--md-shade-color) 75%, transparent);
 	--md-text: var(--md-site-text);
 	--md-text-muted: var(--md-site-text-muted);
 	--md-links: var(--md-site-links);
@@ -150,6 +174,20 @@
 	--wp--preset--spacing--double: <?php echo $spacers['double']['desktop']; ?>px;
 	--wp--preset--spacing--triple: <?php echo $spacers['triple']['desktop']; ?>px;
 	--wp--preset--spacing--quad: <?php echo $spacers['quad']['desktop']; ?>px;
+
+	--wp--preset--font-size--tiny: var(--md-font-size-tiny);
+	--wp--preset--font-size--small: var(--md-font-size-small);
+	--wp--preset--font-size--normal: var(--md-font-size);
+	--wp--preset--font-size--intro: var(--md-font-size-intro);
+<?php foreach ( array( 1, 2, 3, 4, 5, 6 ) as $level ) : ?>
+	--wp--preset--font-size--h-<?php echo $level; ?>: var(--md-h<?php echo $level; ?>);
+<?php endforeach; ?>
+	--wp--preset--font-size--huge: var(--md-huge);
+
+	--wp--preset--font-family--body: <?php echo $typography['body']['font_family']; ?>;
+<?php if ( ! empty( $typography['h1']['font_family'] ) ) : ?>
+	--wp--preset--font-family--heading: <?php echo $typography['h1']['font_family']; ?>;
+<?php endif; ?>
 
 	--wp--preset--border-radius--rounded: <?php echo $effects['border_radius']; ?>;
 	--wp--preset--shadow--small: <?php echo $effects['box_shadow']['small']; ?>;

@@ -12,8 +12,12 @@ function md_get_title( $context = 'post' ) {
 	// A title inside a loop, like a blog post
 
 	if ( $context == 'post' ) {
+		$page_title = md_is_queried_post() ? md_post_meta( array( 'page_text', 'title' ) ) : '';
+
 		if ( is_404() && ! md_has_custom_404() )
 			$title = __( 'Page not found', 'md' );
+		elseif ( $page_title )
+			$title = wp_kses_post( $page_title );
 
 		return $title;
 	}
@@ -22,21 +26,17 @@ function md_get_title( $context = 'post' ) {
 
 	if ( is_home() || is_post_type_archive() || is_singular( 'post' ) ) {
 		$post_type_title = post_type_archive_title( '', false );
-		$title = md_parse_text( md_post_type_field( 'archives_title', $post_type_title ), 'archive' );
+		$title = md_parse_text( md_archive_value( 'archives_title', $post_type_title ), 'archive' );
 	}
 	elseif ( is_tax() || is_category() || is_tag() ) {
-		$title = md_term_meta( array( 'hero', 'archives_title' ) );
-
-		if ( ! $title )
-			$title = md_module( 'archives_title', single_term_title( '', false ), array( 'inherit_post_type' => false ) );
-
-		$title = md_parse_text( $title, 'term' );
+		$term_title = single_term_title( '', false );
+		$title = md_parse_text( md_archive_value( 'archives_title', $term_title ), 'term' );
 	}
 	elseif ( is_search() )
 		$title = sprintf( esc_html__( 'Search Results For: %s', 'md' ), '<span class="search-query">' . get_search_query() . '</span>' );
 	elseif ( is_author() ) {
-		$title = md_post_type_field( 'archives_title', get_the_author_meta( 'display_name', get_queried_object_id() ), 'author' );
-		$title = md_parse_text( $title, 'archive' );
+		$author_name = get_the_author_meta( 'display_name', get_queried_object_id() );
+		$title = md_parse_text( md_archive_value( 'archives_title', $author_name ), 'archive' );
 	}
 	elseif ( is_year() )
 		$title = get_the_date( 'Y' ) ?: get_query_var( 'year' );
@@ -46,6 +46,56 @@ function md_get_title( $context = 'post' ) {
 		$title = get_the_date( 'F j, Y' ) ?: date_i18n( 'F j, Y', mktime( 0, 0, 0, (int) get_query_var( 'monthnum' ), (int) get_query_var( 'day' ), (int) get_query_var( 'year' ) ) );
 
 	return wp_kses_post( trim( (string) $title ) );
+}
+
+/**
+ * An archive's Page Title setting (archives_title, archives_text...) for the page
+ * being viewed: a term's own, then its taxonomy's; a post type's or author's. A
+ * single post reads its post type's, for the archive header shown above it.
+ *
+ * @since 6.2.3
+ */
+
+function md_archive_value( $key, $default = '' ) {
+	$value = '';
+	$args = array(
+		'key' => $key,
+		'default' => $default,
+		'page' => true,
+		'inherit_post_type' => false
+	);
+
+	if ( is_singular() ) {
+		$args['page'] = false;
+		$args['post_type'] = md_get_post_type();
+	}
+	elseif ( is_category() || is_tag() || is_tax() )
+		$value = md_term_meta( array( 'hero', $key ) );
+
+	if ( ! $value )
+		$value = md_value( $args );
+
+	return $value;
+}
+
+/**
+ * The Title size set for the current page title: 'huge' or empty. Posts in
+ * a loop keep the default size.
+ *
+ * @since 6.2.3
+ */
+
+function md_title_size( $context = 'post' ) {
+	$size = '';
+
+	if ( $context === 'post' ) {
+		if ( md_is_queried_post() )
+			$size = md_post_meta( array( 'page_text', 'title_size' ) );
+	}
+	elseif ( is_home() || is_post_type_archive() || is_singular( 'post' ) || is_tax() || is_category() || is_tag() || is_author() )
+		$size = md_archive_value( 'archives_title_size' );
+
+	return $size === 'huge' ? 'huge' : '';
 }
 
 /**
@@ -62,7 +112,7 @@ function md_title_data( $context = 'post', $args = array() ) {
 
 	// Don't show title under conditions
 
-	if ( $is_page && md_module( array( 'layout', 'content', 'headline' ) ) )
+	if ( $is_page && md_value( array( 'key' => array( 'layout', 'content', 'headline' ), 'page' => true ) ) )
 		return array();
 
 	if ( ! $is_page && md_is_queried_post() && md_meta( array( 'layout', 'content', 'headline' ) ) )
@@ -87,6 +137,7 @@ function md_title_data( $context = 'post', $args = array() ) {
 
 	return array(
 		'title' => $title,
+		'size' => md_title_size( $context ),
 		'description' => md_get_description( $context ),
 		'media' => $media,
 		'cover' => $cover,
@@ -111,6 +162,9 @@ function md_the_title( $context = 'post', $args = array() ) {
 	$h_style = ! empty( $args['title_style'] ) ? md_style( $args['title_style'] ) : '';
 	$lede = ! empty( $args['data']['lede'] ) ? $args['data']['lede'] : '';
 	$title = apply_filters( "md_{$context}_title", isset( $args['data']['title'] ) ? $args['data']['title'] : md_get_title( $context ) );
+
+	if ( ! empty( $args['data']['size'] ) )
+		$h_class .= ' ' . $args['data']['size'] . '-title';
 
 	if ( $context !== 'post' && empty( $title ) && ! $lede )
 		return;
@@ -255,7 +309,7 @@ function md_title_template( $context, $data, $args = array() ) {
 	$media = $data['media'];
 	$cover = $data['cover'];
 	$has_header_cover = $data['header_cover'];
-	$has_inner = $has_header_cover || ! empty( $args['inner'] );
+	$has_inner = ( $has_header_cover || ! empty( $args['inner'] ) ) && ! md_in_inner();
 	$has_sidebar = $data['has_sidebar'];
 	$has_wrap = $context != 'post' && $media && ! in_array( $media['position'], $full_width, true );
 	$args['loop'] = ! empty( $args['loop'] ) ? $args['loop'] : array();
@@ -319,8 +373,10 @@ function md_title_template( $context, $data, $args = array() ) {
 	if ( ! empty( $cover['position'] ) ) {
 		$classes[] = md_cover_classes( $context, $cover );
 
-		if ( ! empty( $cover['photo']['id'] ) )
-			$style['bg_image'] = wp_get_attachment_image_url( $cover['photo']['id'], 'full' );
+		if ( ! empty( $cover['photo']['id'] ) ) {
+			if ( ! empty( $cover['display']['bg_repeat'] ) )
+				$style['bg_image'] = wp_get_attachment_image_url( $cover['photo']['id'], 'full' );
+		}
 		elseif ( ! empty( $cover['bg_color'] ) )
 			$style['bg_color'] = $cover['bg_color'];
 	}
@@ -380,12 +436,12 @@ function md_get_description( $context = 'post' ) {
 	$description = '';
 
 	if ( $context == 'post' && md_is_queried_post() ) {
-		$excerpt = md_post_type_field( array( 'page_cover', 'display', 'show_excerpt' ) ) && has_excerpt() ? get_the_excerpt() : '';
+		$excerpt = md_value( array( 'key' => array( 'page_cover', 'display', 'show_excerpt' ), 'post_type' => md_get_post_type() ) ) && has_excerpt() ? get_the_excerpt() : '';
 		$description = md_post_meta( array( 'page_cover', 'title_content' ), null, $excerpt );
 	}
 	elseif ( $context == 'page' ) {
 		if ( is_post_type_archive() || is_home() )
-			$description = md_parse_text( md_post_type_field( 'archives_text' ), 'archive' );
+			$description = md_parse_text( md_archive_value( 'archives_text' ), 'archive' );
 		elseif ( ( is_category() || is_tag() || is_tax() ) && get_queried_object() ) {
 			$description = md_term_meta( array( 'hero', 'archives_text' ) );
 
@@ -393,7 +449,7 @@ function md_get_description( $context = 'post' ) {
 				$description = category_description();
 
 			if ( ! $description )
-				$description = md_taxonomy_field( 'archives_text' );
+				$description = md_archive_value( 'archives_text' );
 
 			$description = md_parse_text( $description, 'term' );
 		}
@@ -401,7 +457,7 @@ function md_get_description( $context = 'post' ) {
 			$description = get_the_author_meta( 'description', get_queried_object_id() );
 
 			if ( empty( $description ) )
-				$description = md_post_type_field( 'archives_text', '', 'author' );
+				$description = md_archive_value( 'archives_text' );
 
 			$description = md_parse_text( $description, 'archive' );
 		}

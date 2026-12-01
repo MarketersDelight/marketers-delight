@@ -43,6 +43,7 @@ class md_item_abilities extends md_abilities {
 					'required' => array( 'collection', 'parent_id' ),
 					'additionalProperties' => false
 				),
+				'output' => $this->items_output(),
 				'execute' => 'find_items',
 				'permission' => 'can_read_items',
 				'readonly' => true
@@ -61,7 +62,7 @@ class md_item_abilities extends md_abilities {
 						),
 						'fields' => array(
 							'type' => 'object',
-							'description' => __( 'The field values, using the field names from Describe site or Find items.', 'md' )
+							'description' => __( 'The field values, using the field names from Describe site or Find items. Images take an attachment ID or { "id": ID }.', 'md' )
 						),
 						'edits' => $this->edits_input(),
 						'date' => array(
@@ -77,6 +78,7 @@ class md_item_abilities extends md_abilities {
 					'required' => array( 'collection', 'parent_id' ),
 					'additionalProperties' => false
 				),
+				'output' => $this->items_output(),
 				'execute' => 'save_item',
 				'permission' => 'can_save_item'
 			),
@@ -93,10 +95,28 @@ class md_item_abilities extends md_abilities {
 					'required' => array( 'collection', 'item_id' ),
 					'additionalProperties' => false
 				),
+				'output' => $this->items_output(),
 				'execute' => 'trash_item',
 				'permission' => 'can_trash_item',
-				'destructive' => true
+				'destructive' => true,
+				'idempotent' => true
 			)
+		);
+	}
+
+	/**
+	 * The keys every item ability returns. Saving and trashing add saved_id.
+	 *
+	 * @since 6.2.2
+	 */
+
+	public function items_output() {
+		return array(
+			'saved_id' => 'integer',
+			'collection' => 'string',
+			'parent_id' => 'integer',
+			'published' => 'integer',
+			'items' => 'array'
 		);
 	}
 
@@ -198,6 +218,10 @@ class md_item_abilities extends md_abilities {
 			if ( is_wp_error( $fields[$field] ) )
 				return $fields[$field];
 		}
+
+		foreach ( $fields as $key => $value )
+			if ( ( $collection->fields[$key]['type'] ?? '' ) === 'upload' && is_array( $value ) )
+				$fields[$key] = $value['id'] ?? '';
 
 		$fields = apply_filters( 'md_abilities_save_item', $fields, $collection->id, $item_id );
 

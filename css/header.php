@@ -19,9 +19,12 @@
 	<?php if ( ! empty( $typography['header']['line_height'] ) ) : ?>
 	line-height: <?php echo $typography['header']['line_height']['desktop']; ?>px;
 	<?php endif; ?>
+	<?php echo $design->letters( $typography['header'] ); ?>
 }
+<?php if ( $effects['dividers'] ) : ?>
 
-.is-border-style .header:not(.cover) { border-block-end: 1px solid var(--md-header-border); }
+.header:not(.cover) { border-block-end: var(--md-border-width) solid var(--md-header-border); }
+<?php endif; ?>
 
 .header.sticky {
 	position: sticky;
@@ -132,12 +135,13 @@
 	font-weight: <?php echo $logo['site_title']['font_weight']; ?>;
 	<?php endif; ?>
 	line-height: <?php echo $logo['site_title']['line_height']['desktop']; ?>px;
+	<?php echo $design->letters( $logo['site_title'] ); ?>
 }
 
-.site-name, .site-name a, .site-name a:hover { color: <?php echo $logo['site_title']['color']; ?>; }
+.site-name, .site-name a, .site-name a:hover { color: var(--md-site-title); }
 
 .tagline {
-	color: <?php echo $logo['site_tagline']['color']; ?>;
+	color: var(--md-site-tagline);
 	<?php if ( ! empty( $logo['site_tagline']['font_family'] ) ) : ?>
 	font-family: <?php echo $logo['site_tagline']['font_family']; ?>;
 	<?php endif; ?>
@@ -150,9 +154,10 @@
 	<?php if ( ! empty( $logo['site_tagline']['line_height']['desktop'] ) ) : ?>
 	line-height: <?php echo $logo['site_tagline']['line_height']['desktop']; ?>px;
 	<?php endif; ?>
+	<?php echo $design->letters( $logo['site_tagline'] ); ?>
 }
 
-.tagline a { color: <?php echo $logo['site_tagline']['color']; ?>; }
+.tagline a { color: var(--md-site-tagline); }
 
 /* QUERIES */
 
@@ -200,7 +205,7 @@
 		flex-direction: column;
 		width: 100%;
 	}
-	.menu-scroller { border-block-start: 1px solid var(--md-header-border); }
+	.menu-scroller { border-block-start: var(--md-border-width) solid var(--md-header-border); }
 	.menu-scroll .header-controls { padding-block-end: var(--md-half); }
 	.header-triggers { flex: 1; }
 	.header:where(:not(.menu-scroll)) :is(.primary-menu, .aside-menu),
@@ -216,7 +221,7 @@
 	.left .header-triggers, .center .header-triggers { justify-content: end; }
 	.right .header-triggers { order: -1; }
 	/* COVER */
-	.full-cover .header[class*="toggle-"] :is(.site-name a, .tagline, .trigger, .nav-menu > .menu-item > a) { color: inherit; }
+	.full-cover .header[class*="toggle-"] :is(.site-name a, .logo a, .tagline, .trigger, .nav-menu > .menu-item > a) { color: inherit; }
 }
 
 @media (min-width: 600px) {
