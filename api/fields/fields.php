@@ -772,6 +772,7 @@ class md_fields extends md_fields_render {
 		$position = array(
 			'id' => 'byline',
 			'type' => 'select',
+			'col' => true,
 			'label' => __( 'Position', 'md' ),
 			'wrap_classes' => $args['wrap_classes'] ?? 'mb-third',
 			'options' => $positions,

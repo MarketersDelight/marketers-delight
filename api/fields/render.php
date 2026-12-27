@@ -30,12 +30,16 @@ abstract class md_fields_render {
 	abstract public function field( $field, $args = array() );
 
 	/**
-	 * Render the common label, control, description, and field wrapper.
+	 * Render the common label, control, description, and field wrapper. 'col' => true
+	 * keeps them together in one column, to sit beside another field.
 	 *
 	 * @since 6.0
 	 */
 
 	protected function render_field( $name, $id, $option, $args, $wrap_classes ) {
+		if ( ! empty( $args['col'] ) )
+			echo '<div class="col">';
+
 		if ( isset( $args['label'] ) && $args['type'] !== 'group' && ! isset( $args['multiple'] ) )
 			$this->label( $id, $args );
 
@@ -66,6 +70,9 @@ abstract class md_fields_render {
 			$this->description( $args['description'] );
 
 		echo '</div>';
+
+		if ( ! empty( $args['col'] ) )
+			echo '</div>';
 	}
 
 	/**
