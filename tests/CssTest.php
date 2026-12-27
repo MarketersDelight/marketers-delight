@@ -24,6 +24,9 @@ class CssTest extends MD_TestCase {
 			$design = new md_design( $source );
 			$values = $design->values();
 			$colors = $values['colors'];
+			$color_css = $colors;
+			$logo_colors = array();
+			$outline = $color_css['actions']['primary']['bg_color'];
 			$typography = $values['typography'];
 			$logo = $values['logo'];
 			$effects = $design->effects();
@@ -50,7 +53,9 @@ class CssTest extends MD_TestCase {
 			$sizes = $design_css->sizes( $typography );
 			$fonts = $design->fonts( $values );
 			$h1_font_family = $design_css->css( 'heading-font-family', $fonts['heading']['font_family'] );
+			$font_family = $design_css->css( 'font-family', $fonts['body']['font_family'] );
 			$color_scheme = $design_css->css( 'color-scheme', 'light' );
+			$design_css->css( 'color-button', $colors['palette']['button'] );
 			$variables = $design_css->variables();
 
 			ob_start();
@@ -73,8 +78,7 @@ class CssTest extends MD_TestCase {
 
 		$this->assertSame( array(
 			"\t--md-border-radius: 0px;",
-			"\t--md-field-radius: 0px;",
-			"\t--wp--preset--border-radius--rounded: 0px;"
+			"\t--md-field-radius: 0px;"
 		), $changed );
 	}
 
@@ -121,6 +125,16 @@ class CssTest extends MD_TestCase {
 			array_keys( $block )
 		);
 		$this->assertStringEndsWith( '/css/block-editor.php', $block['block-editor'] );
+	}
+
+	public function test_advanced_block_styling_keeps_core_spacing_out_of_the_editor() {
+		$block = $this->source( 'css/block-editor.php' );
+		$blocks = $this->source( 'api/assets/blocks.php' );
+
+		$this->assertStringContainsString( ':root :where(.editor-styles-wrapper .is-root-container) > * { margin-block-start: 0; }', $block );
+		$this->assertStringContainsString( 'html:not(.md-builder) .editor-styles-wrapper .wp-block-details:not(.is-style-plain) { margin-inline', $block );
+		$this->assertStringNotContainsString( '.md-builder .editor-styles-wrapper .wp-block-post-content .wp-block-heading', $block );
+		$this->assertStringContainsString( "\$json['styles']['spacing']['blockGap'] = '';", $blocks );
 	}
 
 	public function test_editor_stylesheets_compile_minified() {
@@ -271,6 +285,18 @@ class CssTest extends MD_TestCase {
 		}
 	}
 
+	private function resolved_variable( $css, $name ) {
+		$value = null;
+
+		if ( preg_match( '/^\s*' . preg_quote( $name, '/' ) . ':\s*(.*?);\s*$/m', $css, $match ) )
+			$value = $match[1];
+
+		while ( $value !== null && preg_match( '/^var\((--[\w-]+)\)$/', $value, $reference ) )
+			$value = $this->resolved_variable( $css, $reference[1] );
+
+		return $value;
+	}
+
 	public function test_theme_json_presets_have_matching_portable_css_fallbacks() {
 		$json = ( new md_theme_json )->build();
 		$css = $this->render_variables();
@@ -284,22 +310,13 @@ class CssTest extends MD_TestCase {
 			);
 
 		foreach ( $json['settings']['border']['radiusSizes'] as $preset )
-			$this->assertStringContainsString(
-				'--wp--preset--border-radius--' . $preset['slug'] . ': ' . $preset['size'] . ';',
-				$css
-			);
+			$this->assertSame( $preset['size'], $this->resolved_variable( $css, '--wp--preset--border-radius--' . $preset['slug'] ) );
 
 		foreach ( $json['settings']['shadow']['presets'] as $preset )
-			$this->assertStringContainsString(
-				'--wp--preset--shadow--' . $preset['slug'] . ': ' . $preset['shadow'] . ';',
-				$css
-			);
+			$this->assertSame( $preset['shadow'], $this->resolved_variable( $css, '--wp--preset--shadow--' . $preset['slug'] ) );
 
 		foreach ( $json['settings']['color']['palette'] as $preset )
-			$this->assertStringContainsString(
-				'--wp--preset--color--' . $preset['slug'] . ': ' . $preset['color'] . ';',
-				$css
-			);
+			$this->assertSame( strtolower( $preset['color'] ), strtolower( $this->resolved_variable( $css, '--wp--preset--color--' . $preset['slug'] ) ) );
 	}
 
 	public function test_shared_presets_keep_md_variables_as_the_internal_theme_api() {
@@ -322,7 +339,7 @@ class CssTest extends MD_TestCase {
 			'site-background', 'site-text', 'site-text-muted', 'site-text-contrast', 'site-links',
 			'text', 'text-muted', 'links', 'links-muted', 'headlines', 'headline-links', 'border',
 			'action-primary', 'action-primary-text', 'action-secondary', 'action-secondary-text',
-			'color-danger', 'color-warning',
+			'color-danger', 'color-warning', 'color-success',
 			'header-background', 'header-submenu-background',
 			'content-main-background', 'content-border', 'content-box-background', 'content-box-border',
 			'content-box-text', 'content-box-text-muted', 'content-box-links',
@@ -337,7 +354,8 @@ class CssTest extends MD_TestCase {
 				'actions' => array(
 					'status' => array(
 						'danger_color' => '#B91C1C',
-						'warning_color' => '#D97706'
+						'warning_color' => '#D97706',
+						'success_color' => '#166534'
 					)
 				)
 			)
@@ -347,6 +365,7 @@ class CssTest extends MD_TestCase {
 
 		$this->assertStringContainsString( '--md-color-danger: #B91C1C;', $variables );
 		$this->assertStringContainsString( '--md-color-warning: #D97706;', $variables );
+		$this->assertStringContainsString( '--md-color-success: #166534;', $variables );
 	}
 
 	public function test_muted_links_use_the_active_context_colors() {
@@ -407,7 +426,8 @@ class CssTest extends MD_TestCase {
 	public function test_timeline_only_breaks_entry_top_dates_into_the_rail() {
 		$timeline = $this->source( 'css/timeline.php' );
 
-		$this->assertStringContainsString( '.loop-timeline .byline.entry-top > .byline-date', $timeline );
+		$this->assertStringContainsString( '.expanded .loop-timeline:not(.columns, .nested) .byline.entry-top > .byline-date', $timeline );
+		$this->assertStringContainsString( '@media (min-width: <?php echo $site_width; ?>px)', $timeline );
 		$this->assertStringNotContainsString( '.loop-timeline .byline.before-title > .byline-date', $timeline );
 	}
 
@@ -423,7 +443,8 @@ class CssTest extends MD_TestCase {
 		$this->assertStringContainsString( 'var(--timeline-gap) + var(--timeline-dot-size) / 2', $timeline );
 		$this->assertStringContainsString( '--timeline-dot-size: var(--md-single);', $timeline );
 		$this->assertStringContainsString( '--timeline-rail-width: 4px;', $timeline );
-		$this->assertStringContainsString( '--timeline-offset: calc(var(--md-half) + var(--md-third));', $timeline );
+		$this->assertStringContainsString( '--timeline-gutter: var(--md-third);', $timeline );
+		$this->assertStringContainsString( '--timeline-offset: calc(var(--timeline-dot-size) + var(--timeline-gutter));', $timeline );
 		$this->assertStringContainsString( 'margin-inline-start: var(--timeline-offset);', $timeline );
 	}
 
@@ -638,12 +659,47 @@ class CssTest extends MD_TestCase {
 	}
 
 	public function test_letters_print_as_variables() {
-		md_test_set_settings( array( 'typography' => array( 'h1' => array( 'letter_spacing' => -1, 'text_transform' => 'uppercase' ) ) ) );
+		md_test_set_settings( array( 'typography' => array( 'h1' => array( 'letter_spacing' => -0.02, 'text_transform' => 'uppercase' ) ) ) );
 		$read = new ReflectionMethod( 'md_css', 'variables' );
 		$variables = $read->invoke( new md_css );
 
-		$this->assertSame( '-1px', $variables['--md-heading-letter-spacing'] );
+		$this->assertSame( '-0.02em', $variables['--md-heading-letter-spacing'] );
 		$this->assertSame( 'uppercase', $variables['--md-heading-text-transform'] );
+	}
+
+	public function test_status_fills_get_a_readable_text_pair() {
+		$read = new ReflectionMethod( 'md_css', 'variables' );
+		md_test_set_settings( array() );
+
+		$light = $read->invoke( new md_css );
+
+		md_test_set_settings( array( 'colors' => array( 'palette' => array( 'background' => array( 'hex' => '#121212' ), 'text-main' => array( 'hex' => '#EEEEEE' ) ) ) ) );
+
+		$dark = $read->invoke( new md_css );
+
+		foreach ( array( 'danger', 'warning', 'success' ) as $status )
+			$this->assertSame( 'var(--md-site-text-contrast)', $light['--md-on-' . $status], "White on $status in light" );
+
+		$this->assertSame( '#000000', $dark['--md-on-success'], 'Black on the mid-tone green in dark, where #1E1E1E and white miss 4.5:1' );
+
+		$colors = new md_design_colors( array() );
+
+		foreach ( array( '#AE2525', '#C75000', '#15803D' ) as $hex )
+			$this->assertGreaterThanOrEqual( 4.5, md_color_contrast( $colors->text_on( md_color_readable( $hex, '#121212' ) ), md_color_readable( $hex, '#121212' ) ), "$hex in dark" );
+	}
+
+	public function test_on_accent_reads_on_the_accent_fill() {
+		$read = new ReflectionMethod( 'md_css', 'variables' );
+		md_test_set_settings( array() );
+
+		$dark = $read->invoke( new md_css );
+
+		md_test_set_settings( array( 'colors' => array( 'site' => array( 'accent_color' => '#FFD21F' ) ) ) );
+
+		$light = $read->invoke( new md_css );
+
+		$this->assertSame( 'var(--md-site-text-contrast)', $dark['--md-on-accent'], 'White on the default red' );
+		$this->assertSame( 'var(--md-color-text)', $light['--md-on-accent'], 'Text on a light yellow' );
 	}
 
 	public function test_dividers_replace_the_border_style_rules() {
@@ -653,7 +709,7 @@ class CssTest extends MD_TestCase {
 			$this->assertStringNotContainsString( 'is-border-style', $this->source( $file ) );
 		}
 
-		$this->assertStringContainsString( '.plain-style.row > .entry:not(:first-child) {', $this->source( 'css/loop.php' ) );
+		$this->assertStringContainsString( ':where(.plain-style.row:not(.loop-list) > .entry:not(:first-child)) {', $this->source( 'css/loop.php' ) );
 	}
 
 	public function test_classic_resolves_desktop_typography_above_the_admin_breakpoint() {
@@ -672,6 +728,16 @@ class CssTest extends MD_TestCase {
 		$this->assertStringContainsString( 'font-size: var(--md-font-size);', $block );
 		$this->assertStringContainsString( 'line-height: var(--md-line-height);', $block );
 		$this->assertStringNotContainsString( '--md-h2:', $block );
+	}
+
+	/**
+	 * The stretched "All" link must stay inside its own row, or it covers every link in the category.
+	 *
+	 * @since 6.2.4
+	 */
+
+	public function test_category_more_link_stays_inside_its_row() {
+		$this->assertStringContainsString( '.category-more { position: relative; }', $this->source( 'css/loop.php' ) );
 	}
 
 }

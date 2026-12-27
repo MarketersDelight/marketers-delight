@@ -115,7 +115,8 @@ class md_styles {
 	}
 
 	/**
-	 * @font-face rules for the fonts a style.json lists, served from its folder.
+	 * @font-face rules for the fonts a style.json lists, served from its folder. A font
+	 * split by script names each file's unicodeRange, so pages load only what they use.
 	 *
 	 * @since 6.3
 	 */
@@ -128,13 +129,19 @@ class md_styles {
 
 		foreach ( $fonts as $font ) {
 			$src = is_array( $font ) && is_string( $font['src'] ?? null ) ? ltrim( $font['src'], '/' ) : '';
+			$range = is_array( $font ) && is_string( $font['unicodeRange'] ?? null ) ? preg_replace( '/[^uU+0-9a-fA-F?,\s-]/', '', $font['unicodeRange'] ) : '';
 
 			if ( $src === '' || strpos( $src, '..' ) !== false || empty( $font['fontFamily'] ) || ! is_string( $font['fontFamily'] ) )
 				continue;
 
 			$css .= "@font-face {\n\tfont-display: swap;\n\tfont-family: \"" . esc_attr( $font['fontFamily'] ) . "\";\n";
 			$css .= "\tfont-style: " . esc_attr( $font['fontStyle'] ?? 'normal' ) . ";\n\tfont-weight: " . esc_attr( $font['fontWeight'] ?? '400' ) . ";\n";
-			$css .= "\tsrc: url(\"" . esc_url( $url . $src ) . "\") format(\"woff2\");\n}\n\n";
+			$css .= "\tsrc: url(\"" . esc_url( $url . $src ) . "\") format(\"woff2\");\n";
+
+			if ( $range )
+				$css .= "\tunicode-range: $range;\n";
+
+			$css .= "}\n\n";
 		}
 
 		return $css;
@@ -158,6 +165,37 @@ class md_styles {
 		}
 
 		return $styles;
+	}
+
+	/**
+	 * Whether a style is installed and its style.json can be used. Works on every
+	 * request, unlike get().
+	 *
+	 * @since 6.3
+	 */
+
+	public function installed( $slug ) {
+		return $this->name( $slug ) !== '';
+	}
+
+	/**
+	 * A style's name, or empty when it isn't installed or can't be used. Works on
+	 * every request, unlike get().
+	 *
+	 * @since 6.3
+	 */
+
+	public function name( $slug ) {
+		$file = $slug === 'default' ? array() : $this->file( $slug );
+		$check = $file && ! is_wp_error( $file ) ? $this->check( $file, $slug ) : $file;
+		$name = '';
+
+		if ( $slug === 'default' )
+			$name = __( 'Marketers Delight', 'md' );
+		elseif ( ! is_wp_error( $check ) && $check )
+			$name = $check['name'];
+
+		return $name;
 	}
 
 	/**
@@ -272,7 +310,7 @@ class md_styles {
 		$active = array( $default );
 
 		foreach ( $chooser as $slug )
-			if ( is_string( $slug ) && ! in_array( $slug, $active, true ) && ( $slug === 'default' || ! is_wp_error( $this->get( $slug ) ) ) )
+			if ( is_string( $slug ) && ! in_array( $slug, $active, true ) && ( $slug === 'default' || $this->installed( $slug ) ) )
 				$active[] = $slug;
 
 		return $active;
@@ -382,6 +420,126 @@ class md_styles {
 		}
 
 		return $result;
+	}
+
+	/**
+	 * Save the site's design as a new style named $name and make it the default.
+	 * Your edits move into the style's file, so Marketers Delight is left clean.
+	 *
+	 * @since 6.3
+	 */
+
+	public function save_as( $name ) {
+		$name = sanitize_text_field( $name );
+		$slug = sanitize_key( sanitize_title( $name ) );
+		$edits = $this->edits( 'default' );
+		$filesystem = md_dropin_filesystem();
+		$folder = $this->dir . '/' . $slug;
+		$result = true;
+
+		if ( ! current_user_can( 'install_plugins' ) || ! current_user_can( 'upload_plugins' ) )
+			$result = new WP_Error( 'md_cannot_install', __( 'Sorry, you are not allowed to install styles.', 'md' ) );
+		elseif ( md_active_style() !== 'default' )
+			$result = new WP_Error( 'md_style_save_default', __( 'Only Marketers Delight can be saved as a style. Make it the default first.', 'md' ) );
+		elseif ( ! $edits )
+			$result = new WP_Error( 'md_style_save_empty', __( 'You haven\'t changed Marketers Delight, so there\'s nothing to save.', 'md' ) );
+		elseif ( $slug === '' || $slug === 'default' )
+			$result = new WP_Error( 'md_style_name', __( 'Give the style a name.', 'md' ) );
+		elseif ( is_dir( $folder ) )
+			$result = new WP_Error( 'md_style_exists', sprintf( __( 'A style in the `%s` folder already exists. Choose another name.', 'md' ), $slug ) );
+		elseif ( ! $filesystem )
+			$result = new WP_Error( 'md_filesystem', __( 'Could not access the file system.', 'md' ) );
+		elseif ( ! $filesystem->exists( $this->dir ) && ! $filesystem->mkdir( $this->dir, FS_CHMOD_DIR ) )
+			$result = new WP_Error( 'md_mkdir', __( 'Could not create the md-styles folder.', 'md' ) );
+
+		if ( ! is_wp_error( $result ) ) {
+			$entries = array();
+
+			if ( isset( $edits['typography'] ) )
+				$edits['typography'] = $this->without_inherited( $edits['typography'] );
+
+			foreach ( array_filter( $edits ) as $group => $values )
+				$entries[] = array(
+					'scope' => 'site',
+					'group' => $group,
+					'values' => $values
+				);
+
+			$file = array(
+				'format' => 'md-style',
+				'version' => 1,
+				'style' => array(
+					'slug' => $slug,
+					'name' => $name,
+					'version' => '1.0',
+					'requires_md' => MD_VERSION
+				),
+				'sections' => array( 'design' => $entries )
+			);
+			$json = wp_json_encode( $file, JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE );
+			md_protect_dropin_directory( $this->dir, $filesystem );
+			$written = $filesystem->mkdir( $folder, FS_CHMOD_DIR ) && $filesystem->put_contents( $folder . '/style.json', $json . "\n", FS_CHMOD_FILE );
+			$result = new WP_Error( 'md_style_write', sprintf( __( 'The `%s` folder couldn\'t be written.', 'md' ), $slug ) );
+
+			if ( $written ) {
+				md_protect_dropin_directory( $folder, $filesystem );
+				self::$files = array();
+				$result = $this->make_default( $slug );
+			}
+
+			if ( $written && ! is_wp_error( $result ) ) {
+				$this->reset( 'default' );
+				$result = array(
+					'slug' => $slug,
+					'name' => $name
+				);
+			}
+		}
+
+		return $result;
+	}
+
+	/**
+	 * Typography without Huge and h2–h6 fonts that only repeat what they inherit
+	 * from h1, so a saved style's headings keep following h1 after it changes.
+	 *
+	 * @since 6.3
+	 */
+
+	private function without_inherited( $values ) {
+		$design = new md_design;
+		$body = $values['body'] ?? array();
+		$h1 = $values['h1'] ?? array();
+		$bold = empty( $body['bold'] ) ? 'bold' : $body['bold'];
+		$family = empty( $body['font_family'] ) ? '' : $body['font_family'];
+		$inherited = array(
+			'font_family' => empty( $h1['font_family'] ) ? $family : $h1['font_family'],
+			'font_weight' => empty( $h1['font_weight'] ) ? $bold : $h1['font_weight'],
+			'letter_spacing' => $design->letter_spacing( $h1 ),
+			'text_transform' => $design->text_transform( $h1 )
+		);
+
+		foreach ( array( 'huge', 'h2', 'h3', 'h4', 'h5', 'h6' ) as $type ) {
+			if ( empty( $values[$type] ) || ! is_array( $values[$type] ) )
+				continue;
+
+			$font = $values[$type];
+			$font_settings = array(
+				'font_family' => $font['font_family'] ?? '',
+				'font_weight' => $font['font_weight'] ?? '',
+				'letter_spacing' => $design->letter_spacing( $font ),
+				'text_transform' => $design->text_transform( $font )
+			);
+
+			foreach ( $font_settings as $key => $value )
+				if ( $value !== '' && (string) $value === (string) $inherited[$key] )
+					unset( $values[$type][$key] );
+
+			if ( ! $values[$type] )
+				unset( $values[$type] );
+		}
+
+		return $values;
 	}
 
 	/**

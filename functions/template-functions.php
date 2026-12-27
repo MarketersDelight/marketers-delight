@@ -21,11 +21,11 @@ function md_scroller_nav( $args = array() ) {
 
 	$output =
 		"<$html$id class=\"" . esc_attr( $classes ) . "\"$label>" .
-		'<button class="scroller-arrow scroller-arrow-prev" aria-label="' . __( 'Scroll left', 'md' ) . '">' . md_icon( 'angle-left' ) . '</button>' .
+		'<button class="scroller-arrow scroller-arrow-prev arrow-hidden" aria-label="' . __( 'Scroll left', 'md' ) . '">' . md_icon( 'angle-left' ) . '</button>' .
 		'<div class="scroller-list">' .
 		join( '', $args['items'] ) .
 		'</div>' .
-		'<button class="scroller-arrow scroller-arrow-next" aria-label="' . __( 'Scroll right', 'md' ) . '">' . md_icon( 'angle-right' ) . '</button>' .
+		'<button class="scroller-arrow scroller-arrow-next arrow-hidden" aria-label="' . __( 'Scroll right', 'md' ) . '">' . md_icon( 'angle-right' ) . '</button>' .
 		"</$html>";
 
 	if ( ! $js_enqueued ) {
@@ -243,7 +243,8 @@ function md_parse_tokens( $args = array() ) {
 				$tokens['{total}'] = count_user_posts( $queried->ID, 'post', true );
 		}
 		else {
-			$post_type = get_post_type_object( $queried instanceof WP_Post_Type ? $queried->name : md_get_post_type() );
+			$post_type = $queried instanceof WP_Post_Type ? $queried->name : md_get_post_type();
+			$post_type = get_post_type_object( $post_type );
 
 			if ( ! $post_type )
 				$tokens = array();

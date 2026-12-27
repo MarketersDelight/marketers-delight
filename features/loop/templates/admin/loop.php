@@ -47,10 +47,10 @@
 			<p class="description"><?php echo esc_html( $subcat_key === 'show_subcategory' ? __( 'Show links to child categories where available.', 'md' ) : __( 'Hide links to child categories.', 'md' ) ); ?></p>
 		</div>
 		<div class="md-checkbox-description">
-			<?php $this->fields->field( 'mixed', array(
-				'options' => array( 'own_look' => __( 'Use each post type\'s own look', 'md' ) )
+			<?php $this->fields->field( 'inherit', array(
+				'options' => array( 'post_type_loop' => __( 'Use each post type\'s loop settings', 'md' ) )
 			) ); ?>
-			<p class="description"><?php echo esc_html__( 'Only applies when this loop shows more than one post type, like a category shared by Posts and Stream.', 'md' ); ?></p>
+			<p class="description"><?php echo esc_html__( 'Only applies when this loop shows more than one post type, like a category shared by Posts and Stream. The list shows in one column.', 'md' ); ?></p>
 		</div>
 	</div>
 </div>
@@ -335,6 +335,10 @@
 						'inside_title' => array(
 							'on' => __( 'Remove Inside Title byline', 'md' ),
 							'off' => __( 'Show Inside Title byline', 'md' )
+						),
+						'before_description' => array(
+							'on' => __( 'Remove Before Description byline', 'md' ),
+							'off' => __( 'Show Before Description byline', 'md' )
 						),
 						'after_title' => array(
 							'on' => __( 'Remove After Title byline', 'md' ),

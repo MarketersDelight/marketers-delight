@@ -335,6 +335,7 @@ class GetLoopTest extends MD_InheritanceTestCase {
 		$this->assertStringContainsString( 'plain-entry', $loop['loop_classes'] );
 		$this->assertStringNotContainsString( 'box-entry', $loop['loop_classes'] );
 		$this->assertSame( 'entry box-group', $loop['category_classes'] );
+		$this->assertFalse( $loop['rows'] );
 	}
 
 	public function test_category_overview_keeps_style_on_category_result_items() {
@@ -358,7 +359,8 @@ class GetLoopTest extends MD_InheritanceTestCase {
 
 		$this->assertSame( 'group', $loop['style_target'] );
 		$this->assertStringContainsString( 'plain-group', $loop['loop_classes'] );
-		$this->assertSame( 'entry', $loop['category_classes'] );
+		$this->assertTrue( $loop['rows'] );
+		$this->assertSame( 'entry inner-row', $loop['category_classes'] );
 	}
 
 	public function test_manual_date_query_forces_chronological_results() {

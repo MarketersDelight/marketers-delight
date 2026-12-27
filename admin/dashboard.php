@@ -15,6 +15,72 @@ class md_settings extends md_api {
 
 	public function actions() {
 		add_action( 'md_license_updater', array( $this, 'updater' ), 10, 2 );
+		add_filter( 'md_design_sections', array( $this, 'design_sections' ), 20 );
+	}
+
+	/**
+	 * The Layout section on Design, first in the Site group: widths here, then
+	 * Box Style from Effects. Saved to the site, so every style uses them.
+	 *
+	 * @since 6.3
+	 */
+
+	public function design_sections( $sections ) {
+		$design = $this->design();
+		$defaults = $design->defaults();
+		$values = $design->values();
+		$widths = $design->widths( $values );
+		$line_height = $values['typography']['body']['line_height']['desktop'];
+		$placeholders = array(
+			'content' => $defaults['width']['post'],
+			'sidebar' => $defaults['width']['sidebar'],
+			'panel' => $defaults['width']['panel_width'],
+			'site' => $defaults['width']['site']
+		);
+		$descriptions = array(
+			'content' => __( 'The exact length your text reads in the content box.', 'md' ),
+			'sidebar' => '',
+			'panel' => '',
+			'site' => sprintf( __( 'Content, sidebar and the space between them. Now <code>%spx</code>', 'md' ), esc_html( $widths['site_width'] ) )
+		);
+		$rows = array();
+
+		foreach ( $placeholders as $key => $placeholder )
+			$rows[] = array(
+				'field' => array( 'width', $key ),
+				'args' => array(
+					'placeholder' => $placeholder,
+					'min' => $placeholder - $line_height * 4,
+					'max' => $placeholder + $line_height * 8,
+					'description' => $descriptions[$key]
+				)
+			);
+
+		$layout = array(
+			'layout' => array(
+				'icon' => 'dashicons-align-wide',
+				'group' => __( 'Site', 'md' ),
+				'label' => __( 'Layout', 'md' ),
+				'description' => __( 'Widths and boxes for every page, in every style.', 'md' ),
+				'groups' => array(
+					array(
+						'label' => __( 'Widths', 'md' ),
+						'description' => __( 'How wide your content, sidebar and site are.', 'md' ),
+						'fields' => $this->fields,
+						'rows' => $rows
+					)
+				)
+			)
+		);
+		$position = array_search( 'header', array_keys( $sections ), true );
+
+		if ( $position === false )
+			$position = count( $sections );
+
+		$before = array_slice( $sections, 0, $position, true );
+		$after = array_slice( $sections, $position, null, true );
+
+		return array_merge( $before, $layout, $after );
 	}
 
 	/**
@@ -42,8 +108,8 @@ class md_settings extends md_api {
 						'type' => 'checkbox',
 						'label' => __( 'Optimize WP', 'md' ),
 						'options' => array(
-							'widgets' => __( '<b>Disable</b> Widgets blocks editor', 'md' ),
-							'blocks' => __( '<b>Enable</b> Advanced block styling<br><span class="description">MD replaces WordPress&rsquo;s block CSS, global styles, and layout engine for leaner pages. Unsupported blocks and controls are hidden in the editor.</span>', 'md' ),
+							'block_widgets' => __( '<b>Restore</b> Widgets block editor', 'md' ),
+							'core_blocks' => __( '<b>Restore</b> WordPress block styling<br><span class="description">Use WordPress&rsquo;s own block CSS, global styles, and layout engine instead of MD&rsquo;s leaner block styling. Every block control shows in the editor.</span>', 'md' ),
 							'wpjson' => __( '<code>&lt;head&gt;</code> <b>Remove</b> REST API and oEmbed discovery links', 'md' ),
 							'optimize' => __( '<code>&lt;head&gt;</code> <b>Restore</b> all default <code>wp_head</code> tags', 'md' ),
 							'oembed' => __( '<code>&lt;/body&gt;</code> <b>Remove</b> <code>wp-embed.js</code> script', 'md' )
@@ -84,10 +150,13 @@ class md_settings extends md_api {
 					),
 					'sidebars' => array(
 						'type' => 'group',
-						'label' => __( 'Manage Sidebars', 'md' ),
 						'group_key_lowercase' => true, // widgets must save all lowercase
 						'fields' => array(
-							'name' => array( 'type' => 'text' )
+							'name' => array( 'type' => 'text' ),
+							'sticky' => array(
+								'type' => 'checkbox',
+								'options' => array( 'enable', 'last' )
+							)
 						)
 					),
 					'panels' => array(
@@ -199,23 +268,6 @@ class md_settings extends md_api {
 
 	public function admin_page() {
 		$page404 = $this->fields->get_field( array( 'settings', '404_page' ) );
-		$design = $this->design();
-		$defaults = $design->defaults();
-		$values = $design->values();
-		$widths = $design->widths( $values );
-		$line_height = $values['typography']['body']['line_height']['desktop'];
-		$placeholders = array(
-			'content' => $defaults['width']['post'],
-			'sidebar' => $defaults['width']['sidebar'],
-			'panel' => $defaults['width']['panel_width'],
-			'site' => $defaults['width']['site']
-		);
-		$descriptions = array(
-			'content' => __( 'The exact length your text reads in the content box.', 'md' ),
-			'sidebar' => '',
-			'panel' => '',
-			'site' => sprintf( __( 'Content, sidebar and the space between them. Now <code>%spx</code>', 'md' ), esc_html( $widths['site_width'] ) )
-		);
 
 		include md_template( 'admin/dashboard', true );
 	}

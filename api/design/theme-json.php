@@ -262,13 +262,12 @@ class md_theme_json {
 	 */
 
 	private function element_styles() {
-		$colors = $this->values['colors'];
 		$elements = array(
 			'link' => array(
-				'color' => array( 'text' => $colors['site']['link_color'] )
+				'color' => array( 'text' => 'var(--md-links)' )
 			),
 			'heading' => array(
-				'color' => array( 'text' => $colors['site']['headline_color'] ),
+				'color' => array( 'text' => 'var(--md-headlines)' ),
 				'typography' => array(
 					'fontFamily' => $this->fonts['heading']['font_family'],
 					'fontWeight' => $this->fonts['heading']['font_weight']
@@ -276,8 +275,8 @@ class md_theme_json {
 			),
 			'button' => array(
 				'color' => array(
-					'background' => $colors['actions']['primary']['bg_color'],
-					'text' => $colors['actions']['primary']['text_color']
+					'background' => 'var(--md-action-primary)',
+					'text' => 'var(--md-action-primary-text)'
 				)
 			)
 		);
@@ -306,8 +305,7 @@ class md_theme_json {
 		$effects = $this->design->effects();
 		$widths = $this->design->widths( $this->values );
 		$palette = $this->design_colors->editor_colors();
-		$colors = $this->values['colors'];
-		$button = $colors['actions']['primary']['bg_color'];
+		$button = 'var(--md-action-outline)';
 		$post_title = $this->heading_style( 'h1' );
 		$post_title['typography']['fontFamily'] = $this->fonts['heading']['font_family'];
 		$post_title['typography']['fontWeight'] = $this->fonts['heading']['font_weight'];
@@ -331,8 +329,8 @@ class md_theme_json {
 
 		$styles = array(
 			'color' => array(
-				'background' => $colors['site']['bg_color'],
-				'text' => $colors['site']['text_color']
+				'background' => 'var(--md-site-background)',
+				'text' => 'var(--md-site-text)'
 			),
 			'typography' => $body,
 			'elements' => $this->element_styles(),

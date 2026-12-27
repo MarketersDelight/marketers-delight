@@ -1,16 +1,30 @@
 <?php
 
 $latest = get_post( $media['latest'] );
-$taxonomies = wp_list_filter( get_object_taxonomies( $latest, 'objects' ), array( 'hierarchical' => true, 'public' => true ) );
-$terms = $taxonomies ? get_the_terms( $latest, key( $taxonomies ) ) : array();
-$posted = sprintf( __( '%s ago', 'md' ), human_time_diff( get_post_time( 'U', true, $latest ), time() ) );
+$image_size = $size;
+$image = '';
+
+if ( $size === 'full' )
+	$image_size = 'medium_large';
 
 if ( has_post_thumbnail( $latest ) )
-	echo get_the_post_thumbnail( $latest, $size === 'full' ? 'medium_large' : $size );
+	$image = get_the_post_thumbnail( $latest, $image_size );
 
-echo '<time class="taglink" datetime="' . esc_attr( get_the_date( 'c', $latest ) ) . '" title="' . esc_attr( get_the_date( '', $latest ) ) . '">' . esc_html( apply_filters( 'md_latest_media_label', $posted, $latest ) ) . '</time>';
+echo apply_filters( 'md_latest_media_image', $image, $latest );
 
-if ( $terms && ! is_wp_error( $terms ) )
-	echo '<p class="lede">' . esc_html( $terms[0]->name ) . '</p>';
+$title = get_the_title( $latest );
+$latest_type = get_post_type_object( $latest->post_type );
 
-echo '<p class="title h4"><a class="clickable" href="' . esc_url( get_permalink( $latest ) ) . '">' . esc_html( get_the_title( $latest ) ) . '</a></p>';
+if ( ! $title )
+	$title = md_first_words( $latest, 14 );
+
+if ( ! $title && $latest_type )
+	$title = $latest_type->labels->singular_name;
+
+$byline_args = array( 'post' => $latest );
+$text = md_get_byline_html( 'before_title', $byline_args );
+$text .= '<p class="title h4"><a class="clickable" href="' . esc_url( get_permalink( $latest ) ) . '">' . esc_html( $title ) . '</a></p>';
+$text .= md_get_byline_html( 'before_description', $byline_args );
+$text .= md_get_byline_html( 'after_title', $byline_args );
+
+echo '<div class="latest-text">' . apply_filters( 'md_latest_media_text', $text, $latest ) . '</div>';

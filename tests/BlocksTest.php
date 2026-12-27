@@ -8,7 +8,13 @@
 class BlocksTest extends MD_TestCase {
 
 	private function advanced( $on ) {
-		md_test_set_settings( array( 'settings' => array( 'head' => array( 'blocks' => $on ) ) ) );
+		md_test_set_settings( array( 'settings' => array( 'head' => array( 'core_blocks' => ! $on ) ) ) );
+	}
+
+	public function test_on_by_default() {
+		md_test_set_settings( array() );
+
+		$this->assertTrue( ( new md_blocks )->enabled() );
 	}
 
 	public function test_off_adds_nothing() {

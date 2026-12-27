@@ -61,9 +61,34 @@ class md_palettes {
 
 		if ( $palette === 'alternate' )
 			foreach ( $this->alternate( $slug ) as $key => $hex )
-				$source['colors']['palette'][$key]['hex'] = $hex;
+				$source['colors'] = $this->set_hex( $source['colors'] ?? array(), $key, $hex );
 
 		return $source;
+	}
+
+	/**
+	 * Set one color's hex: an additional color when the key matches one, else the
+	 * built-in palette color.
+	 *
+	 * @since 6.3
+	 */
+
+	private function set_hex( $colors, $key, $hex ) {
+		$additional = false;
+
+		foreach ( (array) ( $colors['custom'] ?? array() ) as $i => $color ) {
+			$name = ! empty( $color['key'] ) ? $color['key'] : ( $color['name'] ?? '' );
+
+			if ( $name !== '' && sanitize_title( $name ) === $key ) {
+				$colors['custom'][$i]['hex'] = $hex;
+				$additional = true;
+			}
+		}
+
+		if ( ! $additional )
+			$colors['palette'][$key]['hex'] = $hex;
+
+		return $colors;
 	}
 
 	/**
@@ -97,16 +122,33 @@ class md_palettes {
 	}
 
 	/**
-	 * Whether a style follows the visitor's device between its palettes: when they
-	 * differ and its Light and Dark setting (colors.light_dark) isn't main.
+	 * The palette visitors see before they pick: device (their device's light or dark),
+	 * main or alternate, from the Light and Dark setting (colors.light_dark).
+	 *
+	 * @since 6.3
+	 */
+
+	public function start( $slug ) {
+		$source = $this->styles->source( $slug );
+		$setting = $source['colors']['light_dark'] ?? '';
+		$start = 'main';
+
+		if ( $this->differs( $slug ) && in_array( $setting, array( 'main', 'alternate' ), true ) )
+			$start = $setting;
+		elseif ( $this->differs( $slug ) )
+			$start = 'device';
+
+		return $start;
+	}
+
+	/**
+	 * Whether a style follows the visitor's device between its palettes until they pick.
 	 *
 	 * @since 6.3
 	 */
 
 	public function follows( $slug ) {
-		$source = $this->styles->source( $slug );
-
-		return $this->differs( $slug ) && ( $source['colors']['light_dark'] ?? '' ) !== 'main';
+		return $this->start( $slug ) === 'device';
 	}
 
 	/**
@@ -122,7 +164,7 @@ class md_palettes {
 		$allowed = in_array( $palette, array( 'main', 'alternate' ), true ) && current_user_can( 'edit_theme_options' );
 		$preview = array();
 
-		if ( $allowed && ( $slug === 'default' || ! is_wp_error( $this->styles->get( $slug ) ) ) )
+		if ( $allowed && ( $slug === 'default' || $this->styles->installed( $slug ) ) )
 			$preview = array(
 				'style' => $slug,
 				'palette' => $palette

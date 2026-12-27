@@ -671,6 +671,10 @@ function md_meta_group_capability( $type, $group ) {
 	return 'manage_options';
 }
 
+function md_can_edit_code() {
+	return current_user_can( 'manage_options' ) && current_user_can( 'unfiltered_html' );
+}
+
 if ( ! function_exists( '__' ) ) {
 	function __( $text, $domain = 'default' ) {
 		return $text;
@@ -764,6 +768,7 @@ require_once dirname( __DIR__ ) . '/api/design/design.php';
 require_once dirname( __DIR__ ) . '/api/design/css.php';
 require_once dirname( __DIR__ ) . '/api/styles/styles.php';
 require_once dirname( __DIR__ ) . '/api/styles/palettes.php';
+require_once dirname( __DIR__ ) . '/api/styles/chooser.php';
 require_once dirname( __DIR__ ) . '/api/assets/compile.php';
 require_once dirname( __DIR__ ) . '/api/design/theme-json.php';
 require_once dirname( __DIR__ ) . '/api/assets/css.php';

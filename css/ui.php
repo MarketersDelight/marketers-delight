@@ -28,7 +28,8 @@
 	outline-offset: 2px;
 }
 
-.clickout {
+.clickout,
+.byline :is(a:not(.clickable, :has(> .avatar)), .share .toggle) {
 	position: relative;
 	z-index: 60;
 }
@@ -100,6 +101,47 @@
 }
 
 .scroller-arrow.arrow-hidden { display: none; }
+
+.scroller-loop {
+	display: block;
+	margin-block-end: 0;
+	position: relative;
+}
+
+.scroller-loop > .loop.scroll:not(:last-child) { margin-block-end: calc(-1 * var(--md-scroll-inset, var(--md-half))); }
+
+.scroller-loop > .scroller-arrow { display: none; }
+
+@media (min-width: 800px) {
+	.scroller-loop > .scroller-arrow:not(.arrow-hidden) {
+		align-items: center;
+		background-color: var(--md-color-card);
+		border-radius: 50%;
+		box-shadow: var(--md-box-shadow-small);
+		color: var(--md-text);
+		display: flex;
+		height: var(--md-double);
+		inset-block-start: var(--md-scroller-arrow-top, 50%);
+		justify-content: center;
+		padding: 0;
+		position: absolute;
+		translate: 0 -50%;
+		width: var(--md-double);
+		z-index: 6;
+	}
+
+	.scroller-loop { --md-scroller-arrow-offset: min(0.5 * var(--md-double), max(var(--md-half), (100vw - var(--md-width-site)) / 2 - var(--md-half))); }
+
+	.scroller-loop > .scroller-arrow-prev { inset-inline-start: calc(-1 * var(--md-scroller-arrow-offset)); }
+
+	.scroller-loop > .scroller-arrow-next { inset-inline-end: calc(-1 * var(--md-scroller-arrow-offset)); }
+
+	.scroller-loop > .scroller-arrow:hover {
+		background-color: var(--md-color-card);
+		box-shadow: var(--md-box-shadow);
+		color: var(--md-links);
+	}
+}
 
 /* TOOLTIP */
 
@@ -264,9 +306,7 @@
 
 .wp-block-details.is-style-plain:last-child { background-image: none; }
 
-@media (min-width: 782px) {
-	.the-content .wp-block-details:not(.is-style-plain) { margin-inline: calc(-1 * var(--md-half)); }
-}
+.the-content .wp-block-details:not(.is-style-plain) { margin-inline: calc(-1 * var(--md-half)); }
 
 .wp-block-details summary {
 	align-items: center;
@@ -310,12 +350,14 @@
 figure.wp-block-table table { margin-block-end: 0; }
 
 :is(.format, .wp-block-table) table {
+	background-color: var(--md-color-card);
 	border: var(--md-border-width) solid var(--md-border);
 	border-collapse: separate;
 	border-radius: var(--md-border-radius);
 	border-spacing: 0;
-	font-size: var(--md-font-size-small);
-	line-height: var(--md-line-height-small);
+	color: var(--md-on-card);
+	font-size: var(--md-font-size-tiny);
+	line-height: 1.5;
 	overflow: hidden;
 	width: 100%;
 }
@@ -332,14 +374,15 @@ figure.wp-block-table table { margin-block-end: 0; }
 :is(.format, .wp-block-table) :is(tbody, tfoot) tr:last-child :is(th, td) { border-block-end: 0; }
 
 :is(.format, .wp-block-table) thead th {
-	background-color: var(--md-color-tertiary);
-	color: var(--md-color-text-secondary);
+	background-color: var(--md-color-surface);
+	color: var(--md-on-surface);
 	font-weight: var(--md-bold);
 }
 
 :is(.format, .wp-block-table) tfoot :is(th, td) {
-	background-color: var(--md-color-tertiary);
+	background-color: var(--md-color-surface);
 	border-block-start: var(--md-border-width) solid var(--md-border);
+	color: var(--md-on-surface);
 	font-weight: 400;
 }
 

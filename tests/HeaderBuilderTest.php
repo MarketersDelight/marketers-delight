@@ -54,7 +54,7 @@ class HeaderBuilderTest extends MD_TestCase {
 		$this->assertStringContainsString( '.header:where(:not(.menu-scroll)) :is(.primary-menu, .aside-menu)', $header );
 		$this->assertStringContainsString( '.menu-scroller .scroller-list { overflow: visible; }', $header );
 		$this->assertStringContainsString( '.header .menu-scroller { margin-block-end: 0; }', $header );
-		$this->assertStringContainsString( '.menu-scroller { border-block-start: var(--md-border-width) solid var(--md-header-border); }', $header );
+		$this->assertStringContainsString( 'border-block: var(--md-border-width) solid var(--md-header-border);', $header );
 		$this->assertStringContainsString( '.menu-scroll .header-controls { padding-block-end: var(--md-half); }', $header );
 		$this->assertStringContainsString( '@supports not (anchor-scope: --item) {', $menus );
 		$this->assertStringContainsString( '.menu-scroller .nav-menu :is(.sub-menu, .trigger) { display: none; }', $menus );
@@ -75,7 +75,7 @@ class HeaderBuilderTest extends MD_TestCase {
 
 	public function test_menu_trigger_renders_after_links_and_before_trigger_hook() {
 		$source = $this->source( 'header.php' );
-		$links = strpos( $source, 'md_link( $header[' );
+		$links = strpos( $source, 'md_link( $link );' );
 		$menu = strpos( $source, "md_trigger( 'menu', array( 'builder' => \$header ) );", $links );
 		$hook = strpos( $source, 'md_hook_header_triggers();' );
 

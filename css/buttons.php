@@ -74,12 +74,16 @@ input[type="submit"], .link, .taglink, .button, .wp-element-button {
 	background-color: var(--md-tag-background);
 	border-radius: 50px;
 	box-shadow: inset 0 0 0 1px var(--md-border);
-	color: var(--md-text);
+	color: var(--md-tag-text);
 	flex-shrink: 0;
 	padding: var(--md-third) var(--md-half);
 	text-decoration: none;
 	transition: var(--md-transition);
 }
+
+.taglink .has-muted-color { color: var(--md-tag-text-muted); }
+
+.taglink:is(:hover, .active) { --md-tag-text-muted: var(--md-text-muted); }
 
 .taglink:hover {
 	background-color: var(--md-border);
@@ -92,17 +96,22 @@ input[type="submit"], .link, .taglink, .button, .wp-element-button {
 	color: var(--md-links);
 }
 
+.taglink-outline {
+	--md-tag-text: var(--md-text);
+	--md-tag-text-muted: var(--md-text-muted);
+}
+
 .taglink-outline, .taglink-outline:hover { background-color: var(--md-content-box-background); }
 
 /* BUTTONS */
 
 input[type="submit"], .button, .wp-element-button {
 	appearance: none;
-	background-color: var(--md-button-bg);
+	background-color: var(--md-button-bg, var(--md-action-primary));
 	border: var(--md-button-border);
 	border-radius: var(--md-button-radius);
 	box-shadow: var(--md-button-shadow);
-	color: var(--md-button-text);
+	color: var(--md-button-text, var(--md-action-primary-text));
 	cursor: pointer;
 	font-size: inherit;
 	font-family: inherit;
@@ -127,9 +136,15 @@ input[type="submit"]:hover, .button:hover, .wp-element-button:hover { transform:
 
 <?php foreach ( md_button_types() as $slug => $type )
 	echo join( ', ', $type['selectors'] ) . ' {' . $design->button_vars( $slug ) . " }\n\n"; ?>
-.button.button-text {
+
+.button.button-text, .is-style-text .wp-element-button {
 	padding-inline: 0;
 	text-decoration: underline;
+}
+
+.button.button-text:hover, .is-style-text .wp-element-button:hover {
+	color: var(--md-links);
+	transform: none;
 }
 
 /* COLORS */
@@ -162,7 +177,10 @@ input[type="submit"]:hover, .button:hover, .wp-element-button:hover { transform:
 
 /* STYLES */
 
-.button.button-cancel { background-color: var(--md-color-danger); }
+.button.button-cancel {
+	--md-button-text: var(--md-on-danger);
+	background-color: var(--md-color-danger);
+}
 
 .button.button-disabled {
 	background-color: color-mix(in srgb, var(--md-text) 45%, transparent);

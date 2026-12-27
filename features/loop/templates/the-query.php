@@ -3,6 +3,8 @@
 $query = $loop['query'] instanceof WP_Query ? $loop['query'] : new WP_Query( $loop['query'] );
 
 if ( $query->have_posts() ) {
+    md_loop_scroller_open( $loop );
+
     echo '<div class="' . esc_attr( $loop_classes ) . '"' . $loop_columns_style . '>';
 
     while ( $query->have_posts() ) {
@@ -12,6 +14,8 @@ if ( $query->have_posts() ) {
     }
 
     echo '</div>';
+
+    md_loop_scroller_close( $loop );
 }
 
 else {

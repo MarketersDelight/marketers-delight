@@ -107,8 +107,8 @@ class md_values {
 
 	/**
 	 * Levels for the page being viewed. Singles use the post in the loop, unless
-	 * $id names another. Tags read like categories, then the site; date pages read
-	 * the post type, then the site; search, which mixes post types, reads the site.
+	 * $id names another. Tags read like categories, then the site; date and search
+	 * pages read the site, so a post type archive's header and sections stay there.
 	 *
 	 * @since 6.2.2
 	 */
@@ -158,15 +158,9 @@ class md_values {
 				array( 'type' => 'post_type', 'post_type' => $post_type, 'inherited' => true )
 			);
 
-		if ( is_search() )
-			return array( array( 'type' => 'site' ) );
+		// Search and date archives
 
-		// Date archives
-
-		return array(
-			array( 'type' => 'post_type', 'post_type' => $post_type ),
-			array( 'type' => 'site' )
-		);
+		return array( array( 'type' => 'site' ) );
 	}
 
 	/**

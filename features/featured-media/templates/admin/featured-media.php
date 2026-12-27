@@ -1,82 +1,69 @@
-<div class="<?php echo $args['is_post'] ? 'columns-33-67' : 'columns-2'; ?> columns-single md-full-select">
+<!-- Media -->
 
-	<!-- Media -->
+<div class="<?php echo $args['is_post'] ? 'columns-3' : 'columns-2'; ?> columns-single md-full-select mb-third">
 
-	<div class="col col1">
+	<?php if ( ! $args['image_only'] ) : ?>
 
-		<?php if ( ! $args['image_only'] ) : ?>
-		<div class="mb-single">
-			<?php if ( ! $can_edit_code && $media_type === 'custom_html' ) : ?>
-				<p class="md-label"><?php esc_html_e( 'Custom HTML is managed by an administrator.', 'md' ); ?></p>
-			<?php else :
-				$fields->field( 'media_type', array(
-					'classes' => 'md-conditional-option',
-					'empty_label' => $args['is_post'] ? __( 'Featured Image', 'md' ) : __( 'Image', 'md' ),
-					'options' => $type_options
-				) );
-			endif; ?>
-		</div>
-		<?php endif; ?>
+	<div class="col">
 
-		<?php if ( ! $args['is_post'] ) : ?>
-		<div id="<?php echo $prefix; ?>_featured_media_image" class="md-conditional-item md-conditional-image md-conditional-default" style="display: <?php echo in_array( $media_type, array( '', 'image' ) ) ? 'block' : 'none'; ?>">
-			<?php $fields->field( 'image' ); ?>
-		</div>
-		<?php endif; ?>
+		<?php if ( ! $can_edit_code && $media_type === 'custom_html' ) : ?>
+			<p class="md-label"><?php esc_html_e( 'Custom HTML is managed by an administrator.', 'md' ); ?></p>
 
-		<?php if ( ! $args['is_post'] && ! $args['image_only'] )
+		<?php else :
+			$fields->field( 'media_type', array(
+				'classes' => 'md-conditional-option',
+				'empty_label' => $args['is_post'] ? __( 'Featured Image', 'md' ) : __( 'Image', 'md' ),
+				'options' => $type_options
+			) );
+		endif; ?>
+
+	</div>
+
+	<?php endif; ?>
+
+	<div class="col">
+
+		<?php if ( $args['image_only'] )
+			$fields->field( 'image' );
+		else
 			include md_template( 'features', 'featured-media/admin/media-source', true ); ?>
 
 	</div>
 
-	<!-- Layout -->
-
-	<div class="col col2">
-
-		<div class="md-conditional mb-third<?php echo $args['is_post'] ? ' columns-2 columns-single' : ''; ?>">
-
-			<div class="mb-third<?php echo $args['is_post'] ? ' col' : ''; ?>">
-				<?php $fields->field( 'position', array(
-					'classes' => 'md-conditional-option',
-					'empty_label' => $args['position_label'],
-					'options' => $positions,
-					'groups' => $position_groups
-				) ); ?>
-			</div>
-
-			<div class="md-conditional-item md-conditional-default md-conditional-title_left md-conditional-title_right md-conditional-left md-conditional-right<?php echo $args['is_post'] ? ' col' : ''; ?>" style="display: <?php echo in_array( $position, $side_positions, true ) ? 'block' : 'none'; ?>">
-				<?php $fields->field( 'mobile', array(
-					'empty_label' => __( 'Stack (default)', 'md' )
-				) ); ?>
-			</div>
-
-		</div>
-
-		<?php if ( ! $args['is_post'] )
-			$fields->field( 'image_width', $width ); ?>
-
-	</div>
-
 </div>
 
-<?php if ( $args['is_post'] ) : ?>
+<?php if ( $can_edit_code && ! $args['image_only'] ) : ?>
 
-<!-- Width -->
+<div id="<?php echo $prefix; ?>_featured_media_custom_html" class="md-conditional-item md-conditional-custom_html mb-third" style="display: <?php echo $media_type === 'custom_html' ? 'block' : 'none'; ?>">
+	<?php $fields->field( 'custom_html' ); ?>
+</div>
 
-<div class="columns-3 columns-single">
+<?php endif; ?>
+
+<!-- Layout -->
+
+<div class="md-conditional columns-3 columns-single md-full-select">
+
 	<div class="col">
-		<?php $fields->field( 'image_width', $width ); ?>
+		<?php $fields->field( 'position', array(
+			'classes' => 'md-conditional-option',
+			'empty_label' => $args['position_label'],
+			'options' => $positions,
+			'groups' => $position_groups
+		) ); ?>
 	</div>
-</div>
 
-<!-- Source -->
-
-<?php if ( ! $args['image_only'] ) : ?>
-<div class="columns-67-33 columns-single">
-	<div class="col col1">
-		<?php include md_template( 'features', 'featured-media/admin/media-source', true ); ?>
+	<div class="col md-conditional-item md-conditional-default md-conditional-title_left md-conditional-title_right md-conditional-left md-conditional-right" style="display: <?php echo in_array( $position, $side_positions, true ) ? 'block' : 'none'; ?>">
+		<?php $fields->field( 'mobile', array(
+			'empty_label' => __( 'Stack (default)', 'md' )
+		) ); ?>
 	</div>
-</div>
-<?php endif; ?>
 
-<?php endif; ?>
+	<div class="col">
+		<?php $fields->field( 'image_width', array(
+			'type' => 'range',
+			'unit' => 'px'
+		) ); ?>
+	</div>
+
+</div>

@@ -5,6 +5,25 @@
  * @since 6.0
  */
 
+// WP_Query records its args and returns the post IDs a test sets
+
+if ( ! class_exists( 'WP_Query' ) ) {
+	class WP_Query {
+
+		public $posts = array();
+
+		public function __construct( $args = array() ) {
+			$GLOBALS['__test_wp_query_args'] = $args;
+			$this->posts = $GLOBALS['__test_wp_query_posts'] ?? array();
+		}
+
+		public function have_posts() {
+			return ! empty( $this->posts );
+		}
+
+	}
+}
+
 class FeaturedMediaTest extends MD_InheritanceTestCase {
 
 	private function set_author_media( $media = array() ) {
@@ -74,5 +93,45 @@ class FeaturedMediaTest extends MD_InheritanceTestCase {
 		) );
 
 		$this->assertSame( 'left', $media['position'] );
+	}
+
+	private function latest( $media = array() ) {
+		unset( $GLOBALS['__test_wp_query_args'] );
+		$GLOBALS['__test_wp_query_posts'] = array( 55 );
+		md_test_set_query( array( 'post_type' => 'post' ) );
+
+		return md_latest_media_id( $media );
+	}
+
+	public function test_post_media_shows_the_latest_or_last_updated_post() {
+		$this->assertSame( 55, $this->latest() );
+		$this->assertArrayNotHasKey( 'orderby', $GLOBALS['__test_wp_query_args'] );
+		$this->assertSame( array( 'post' ), $GLOBALS['__test_wp_query_args']['post_type'] );
+
+		$this->assertSame( 55, $this->latest( array( 'latest_source' => 'updated' ) ) );
+		$this->assertSame( 'modified', $GLOBALS['__test_wp_query_args']['orderby'] );
+	}
+
+	public function test_post_media_shows_a_chosen_published_post_only() {
+		$GLOBALS['__test_post_statuses'] = array( 9 => 'publish', 10 => 'draft' );
+
+		$this->assertSame( 9, $this->latest( array( 'latest_source' => 'post', 'latest_post' => '9' ) ) );
+		$this->assertSame( 0, $this->latest( array( 'latest_source' => 'post', 'latest_post' => '10' ) ) );
+		$this->assertSame( 0, $this->latest( array( 'latest_source' => 'post' ) ) );
+		$this->assertArrayNotHasKey( '__test_wp_query_args', $GLOBALS, 'A chosen post never runs a query' );
+	}
+
+	public function test_post_media_skips_types_without_pages() {
+		$GLOBALS['__test_hidden_post_types'] = array( 'stream_activity' );
+		md_test_set_filter( 'md_latest_media_query', function( $args ) {
+			$args['post_type'] = array( 'post', 'stream_activity' );
+			return $args;
+		} );
+
+		$this->latest();
+
+		$this->assertSame( array( 'post' ), $GLOBALS['__test_wp_query_args']['post_type'] );
+
+		unset( $GLOBALS['__test_hidden_post_types'] );
 	}
 }

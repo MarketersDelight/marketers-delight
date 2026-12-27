@@ -13,7 +13,7 @@ input, textarea {
 	padding: var(--md-half);
 }
 
-input[type="text"], input[type="url"], input[type="email"], input[type="search"], input[type="password"], textarea,
+input[type="text"], input[type="url"], input[type="email"], input[type="search"], input[type="password"], textarea, select,
 .form-icons .input-field {
 	--md-text: var(--md-form-text);
 	--md-text-muted: var(--md-form-text-muted);
@@ -30,7 +30,7 @@ input[type="text"], input[type="url"], input[type="email"], input[type="search"]
 
 :is(input[type="text"], input[type="url"], input[type="email"], input[type="search"], input[type="password"], textarea)::placeholder { color: var(--md-text-muted); }
 
-input[type="text"]:focus, input[type="url"]:focus, input[type="email"]:focus, input[type="search"]:focus, input[type="password"]:focus, textarea:focus,
+input[type="text"]:focus, input[type="url"]:focus, input[type="email"]:focus, input[type="search"]:focus, input[type="password"]:focus, textarea:focus, select:focus,
 .form-icons .input-field:focus-within {
 	border-color: var(--md-links);
 	box-shadow: var(--md-field-focus-shadow);
@@ -53,10 +53,14 @@ textarea {
 }
 
 select {
+	appearance: none;
+	background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8'%3E%3Cpath d='m1 1 5 5 5-5' fill='none' stroke='%23888' stroke-width='1.6'/%3E%3C/svg%3E");
+	background-position: right var(--md-half) center;
+	background-repeat: no-repeat;
+	font-family: inherit;
 	font-size: inherit;
 	max-width: 100%;
-	padding: var(--md-third);
-	width: 100%;
+	padding: var(--md-half) var(--md-mid) var(--md-half) var(--md-half);
 }
 
 .required { color: var(--md-color-danger); }
@@ -104,25 +108,25 @@ select {
 .inputs { gap: var(--md-field-gap); }
 
 .inputs > :not(:first-child) {
-	border-start-start-radius: var(--md-field-inner-radius);
 	border-end-start-radius: var(--md-field-inner-radius);
+	border-start-start-radius: var(--md-field-inner-radius);
 	margin-inline-start: var(--md-field-overlap);
 }
 
 .inputs > :not(:last-child) {
-	border-start-end-radius: var(--md-field-inner-radius);
 	border-end-end-radius: var(--md-field-inner-radius);
+	border-start-end-radius: var(--md-field-inner-radius);
 }
 
 .search-form > .inputs > :last-child {
-	border-start-end-radius: var(--md-field-inner-radius);
 	border-end-end-radius: var(--md-field-inner-radius);
+	border-start-end-radius: var(--md-field-inner-radius);
 }
 
 .search-form > .submit {
 	align-self: var(--md-field-align);
-	border-start-start-radius: var(--md-field-button-radius);
 	border-end-start-radius: var(--md-field-button-radius);
+	border-start-start-radius: var(--md-field-button-radius);
 	margin-inline-start: calc(var(--md-field-gap) - var(--md-half) + var(--md-field-overlap));
 }
 

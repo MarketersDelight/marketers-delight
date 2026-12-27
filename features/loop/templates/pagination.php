@@ -7,9 +7,6 @@ $nxtlabel = ! empty( $loop['next_label'] ) ? $loop['next_label'] : __( 'Next', '
 $nxtlabel .= md_icon( 'angle-right', array( 'classes' => 'next-icon' ) );
 
 $query_pagination = ! empty( $loop['query'] ) && $loop['query'] instanceof WP_Query && ! empty( $page_arg );
-$pagination_base = $query_pagination
-	? str_replace( $big, '%#%', add_query_arg( array( $page_arg => $big ), get_pagenum_link( 1 ) ) )
-	: str_replace( $big, '%#%', esc_url( get_pagenum_link( $big ) ) );
 
 echo '<nav class="pagination ' . esc_attr( $classes ) . '" aria-label="' . esc_attr__( 'Pagination', 'md' ) . '">';
 
@@ -30,14 +27,23 @@ elseif ( $type == 'prev_next' ) {
 
 }
 
-else echo paginate_links( array(
-	'base' => $pagination_base,
-	'type' => 'list',
-	'format' => $query_pagination ? '' : '?paged=%#%',
-	'current' => $page,
-	'prev_text' => $prelabel,
-	'next_text' => $nxtlabel,
-	'total' => $total
-) );
+else {
+	$pagination_args = array(
+		'type' => 'list',
+		'current' => $page,
+		'prev_text' => $prelabel,
+		'next_text' => $nxtlabel,
+		'total' => $total
+	);
+
+	if ( $query_pagination ) {
+		$first_page = get_pagenum_link( 1 );
+		$base = add_query_arg( array( $page_arg => $big ), $first_page );
+		$pagination_args['base'] = str_replace( $big, '%#%', $base );
+		$pagination_args['format'] = '';
+	}
+
+	echo paginate_links( $pagination_args );
+}
 
 echo '</nav>';

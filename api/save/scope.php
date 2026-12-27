@@ -134,7 +134,7 @@ class md_scope {
 		foreach ( $target['path'] as $key )
 			$value = is_array( $value ) && isset( $value[$key] ) ? $value[$key] : array();
 
-		if ( $this->has_standalone() )
+		if ( $this->is_meta() )
 			$value = $this->standalone_meta( $target['fields'], $value );
 
 		return is_array( $value ) ? $value : array();
@@ -152,16 +152,6 @@ class md_scope {
 		$stored = $this->is_meta() ? get_metadata( $this->type, $this->id, 'marketers_delight', true ) : get_option( $option, array() );
 
 		return is_array( $stored ) ? $stored : array();
-	}
-
-	/**
-	 * Posts and users can store a field in its own meta key.
-	 *
-	 * @since 6.2.4
-	 */
-
-	public function has_standalone() {
-		return in_array( $this->type, array( 'post', 'user' ), true );
 	}
 
 	/**
@@ -194,34 +184,19 @@ class md_scope {
 	 * @since 6.0
 	 */
 
-	public function write_standalone_meta( $save, $groups ) {
-		$settings = $this->type === 'user' ? 'user_meta' : 'meta_boxes';
-
-		foreach ( md_register( $settings ) as $id => $group ) {
-			if ( empty( $group['fields'] ) || ! current_user_can( md_meta_group_capability( $this->type, $group ), $this->id ) )
-				continue;
-
-			foreach ( $group['fields'] as $key => $field ) {
+	public function write_standalone_meta( $save, $targets ) {
+		foreach ( $targets as $group => $target )
+			foreach ( $target['fields'] as $key => $field ) {
 				if ( empty( $field['standalone'] ) )
 					continue;
 
-				// A saved group without the key had it cleared
-
-				if ( ! isset( $save[$id] ) || ! is_array( $save[$id] ) || ! array_key_exists( $key, $save[$id] ) ) {
-					if ( in_array( $id, $groups, true ) )
-						delete_metadata( $this->type, $this->id, $key );
-
-					continue;
-				}
-
-				if ( $save[$id][$key] === '' )
-					delete_metadata( $this->type, $this->id, $key );
+				if ( isset( $save[$group][$key] ) && $save[$group][$key] !== '' )
+					update_metadata( $this->type, $this->id, $key, wp_slash( $save[$group][$key] ) );
 				else
-					update_metadata( $this->type, $this->id, $key, wp_slash( $save[$id][$key] ) );
+					delete_metadata( $this->type, $this->id, $key );
 
-				unset( $save[$id][$key] );
+				unset( $save[$group][$key] );
 			}
-		}
 
 		return $save;
 	}

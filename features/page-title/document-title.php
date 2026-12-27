@@ -64,3 +64,25 @@ function md_document_title_parts( $parts ) {
 }
 
 add_filter( 'document_title_parts', 'md_document_title_parts' );
+
+/**
+ * Give SEO plugins that title untitled posts "Untitled" the title MD resolves
+ * above, starting with The SEO Framework.
+ *
+ * @since 6.2.4
+ */
+
+function md_seo_framework_title( $title, $args ) {
+	$post = get_queried_object();
+
+	if ( ! isset( $args ) && is_singular() && $post instanceof WP_Post && ! trim( $post->post_title ) ) {
+		$parts = apply_filters( 'document_title_parts', array( 'title' => '' ) );
+
+		if ( ! empty( $parts['title'] ) )
+			$title = $parts['title'];
+	}
+
+	return $title;
+}
+
+add_filter( 'the_seo_framework_title_from_generation', 'md_seo_framework_title', 10, 2 );

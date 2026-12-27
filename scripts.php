@@ -39,6 +39,17 @@ tabs: function() {
 	document.querySelectorAll( '.tabbed' ).forEach( function( group ) {
 		const tabs = group.querySelectorAll( '.tab' ),
 			  panels = Array.from( group.querySelectorAll( '.tab-panel' ) );
+		const reveal = function( tab ) {
+			const bar = tab.parentElement,
+				  observer = new ResizeObserver( function() {
+					observer.disconnect();
+					const t = tab.getBoundingClientRect(),
+						  b = bar.getBoundingClientRect();
+					if ( t.left < b.left || t.right > b.right )
+						bar.scrollLeft += t.left - b.left;
+				  } );
+			observer.observe( bar );
+		};
 		const activate = function( index ) {
 			tabs.forEach( function( tab, i ) {
 				tab.classList.toggle( 'active', i === index );
@@ -48,11 +59,8 @@ tabs: function() {
 			panels.forEach( function( panel, i ) {
 				panel.classList.toggle( 'active', i === index );
 			} );
-			const bar = tabs[ index ] && tabs[ index ].parentElement,
-				  t = bar && tabs[ index ].getBoundingClientRect(),
-				  b = bar && bar.getBoundingClientRect();
-			if ( bar && ( t.left < b.left || t.right > b.right ) )
-				bar.scrollLeft += t.left - b.left;
+			if ( tabs[ index ] )
+				reveal( tabs[ index ] );
 		};
 		const open = function( hash ) {
 			const target = hash ? document.getElementById( hash.slice( 1 ) ) : null;
@@ -116,7 +124,7 @@ toggle: function() {
 
 	document.addEventListener( 'click', function( e ) {
 		for ( let i = closers.length - 1; i >= 0; i-- ) {
-			if ( closers[i].parent.contains( e.target ) )
+			if ( closers[i].parent.contains( e.target ) || closers[i].trigger.contains( e.target ) )
 				continue;
 
 			closers[i].parent.classList.remove( closers[i].className );
@@ -147,8 +155,45 @@ toggle: function() {
 		parent.classList.toggle( className );
 		trigger.setAttribute( 'aria-expanded', parent.classList.contains( className ) );
 
-		if ( trigger.getAttribute( 'data-toggle-close' ) && parent.classList.contains( className ) )
+		if ( trigger.getAttribute( 'aria-haspopup' ) && trigger.closest( '.header-controls' ) && parent.classList.contains( className ) )
+			closeTriggers( parent.closest( '.header' ) );
+
+		if ( ( trigger.getAttribute( 'data-toggle-close' ) || trigger.getAttribute( 'aria-haspopup' ) ) && parent.classList.contains( className ) )
 			closers.push( { parent: parent, trigger: trigger, className: className } );
+	} );
+
+	function closeTriggers( header ) {
+		if ( ! header )
+			return;
+
+		header.querySelectorAll( '.trigger.toggled[data-md-trigger]' ).forEach( function( open ) {
+			if ( document.querySelector( '.' + open.getAttribute( 'data-md-parent' ) ) !== header )
+				return;
+
+			Array.from( header.classList ).forEach( function( name ) {
+				if ( name.startsWith( 'toggle-' ) || name.startsWith( 'from-' ) )
+					header.classList.remove( name );
+			} );
+
+			open.classList.remove( 'toggled' );
+			open.setAttribute( 'aria-expanded', false );
+		} );
+	}
+
+	document.addEventListener( 'keydown', function( e ) {
+		if ( e.key !== 'Escape' )
+			return;
+
+		for ( let i = closers.length - 1; i >= 0; i-- ) {
+			const open = closers[i];
+
+			if ( open.parent.contains( document.activeElement ) )
+				open.trigger.focus();
+
+			open.parent.classList.remove( open.className );
+			open.trigger.setAttribute( 'aria-expanded', false );
+			closers.splice( i, 1 );
+		}
 	} );
 
 	document.querySelectorAll( '.toggle[aria-expanded]' ).forEach( function( toggle ) {
@@ -238,51 +283,60 @@ closeOverlay: function( name, parent ) {
 	} );
 },
 scrollerNav: function() {
-	const wraps = document.getElementsByClassName( 'scroller-nav' );
-	for ( let i = 0; i < wraps.length; i++ ) {
-		let wrap = wraps[i],
-			list = wrap.querySelector( '.scroller-list' ),
+	document.querySelectorAll( '.scroller-nav' ).forEach( function( wrap ) {
+		const isLoop = wrap.classList.contains( 'scroller-loop' ),
+			list = wrap.querySelector( isLoop ? '.scroll' : '.scroller-list' ),
 			prev = wrap.querySelector( '.scroller-arrow-prev' ),
 			next = wrap.querySelector( '.scroller-arrow-next' );
 
-		if ( ! list || wrap.mdScroller )
-			continue;
+		if ( ! list || ! prev || ! next || wrap.mdScroller )
+			return;
 
 		wrap.mdScroller = true;
+		let current = isLoop ? null : list.querySelector( '.current-menu-item, .current-menu-ancestor' );
 
-		function updateArrows() {
-			const overflow = list.scrollWidth > wrap.clientWidth,
-				start = list.scrollLeft <= 0,
-				end = list.scrollLeft >= list.scrollWidth - list.clientWidth - 1;
+		const update = function() {
+			const left = list.scrollLeft,
+				fits = list.scrollWidth <= ( isLoop ? list.clientWidth + 1 : wrap.clientWidth ),
+				end = left >= list.scrollWidth - list.clientWidth - 1,
+				jump = current ? current.getBoundingClientRect().left - list.getBoundingClientRect().left : 0;
 
-			list.classList.toggle( 'scroller-overflow', overflow );
+			let media = null;
 
-			if ( prev )
-				prev.classList.toggle( 'arrow-hidden', ! overflow || start );
+			current = null;
 
-			if ( next )
-				next.classList.toggle( 'arrow-hidden', ! overflow || end );
-		}
+			if ( isLoop )
+				list.querySelectorAll( '.featured-media' ).forEach( function( item ) {
+					const box = item.getBoundingClientRect();
 
-		if ( prev )
-			prev.addEventListener( 'click', function() {
-				list.scrollBy( { left: -160, behavior: 'smooth' } );
+					if ( ! media || box.height < media.height )
+						media = box;
+				} );
+
+			const arrowTop = media ? Math.round( media.top - wrap.getBoundingClientRect().top + media.height / 2 ) : null;
+
+			requestAnimationFrame( function() {
+				list.classList.toggle( 'scroller-overflow', ! fits );
+				prev.classList.toggle( 'arrow-hidden', fits || left <= 0 );
+				next.classList.toggle( 'arrow-hidden', fits || end );
+
+				if ( arrowTop !== null )
+					wrap.style.setProperty( '--md-scroller-arrow-top', arrowTop + 'px' );
+
+				if ( jump )
+					list.scrollBy( { left: jump, behavior: 'instant' } );
 			} );
+		};
 
-		if ( next )
-			next.addEventListener( 'click', function() {
-				list.scrollBy( { left: 160, behavior: 'smooth' } );
-			} );
-
-		list.addEventListener( 'scroll', updateArrows, { passive: true } );
-		window.addEventListener( 'resize', updateArrows );
-		updateArrows();
-
-		const current = list.querySelector( '.current-menu-item, .current-menu-ancestor' );
-
-		if ( current )
-			list.scrollTo( { left: current.getBoundingClientRect().left - list.getBoundingClientRect().left + list.scrollLeft, behavior: 'instant' } );
-	}
+		prev.addEventListener( 'click', function() {
+			list.scrollBy( { left: isLoop ? list.clientWidth * -0.8 : -160, behavior: 'smooth' } );
+		} );
+		next.addEventListener( 'click', function() {
+			list.scrollBy( { left: isLoop ? list.clientWidth * 0.8 : 160, behavior: 'smooth' } );
+		} );
+		list.addEventListener( 'scroll', update, { passive: true } );
+		new ResizeObserver( update ).observe( list );
+	} );
 },
 <?php if ( has_action( 'md_hook_js_onscroll' ) ) : ?>
 onScroll: function() {

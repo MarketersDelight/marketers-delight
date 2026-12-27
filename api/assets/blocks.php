@@ -21,6 +21,7 @@ class md_blocks {
 	public function init() {
 		add_filter( 'md_style_css_templates', array( $this, 'css_templates' ) );
 		add_filter( 'md_theme_json', array( $this, 'theme_json' ) );
+		add_action( 'init', array( $this, 'button_styles' ) );
 
 		if ( function_exists( 'render_block' ) && $this->enabled() ) {
 			remove_filter( 'render_block', 'wp_render_layout_support_flag', 10, 2 );
@@ -31,13 +32,33 @@ class md_blocks {
 	}
 
 	/**
-	 * Whether Advanced block styling is on.
+	 * Whether Advanced block styling is on: the default, unless Restore WordPress
+	 * block styling is ticked.
 	 *
 	 * @since 6.2.3
 	 */
 
 	public function enabled() {
-		return (bool) md_setting( array( 'settings', 'head', 'blocks' ) );
+		return ! md_setting( array( 'settings', 'head', 'core_blocks' ) );
+	}
+
+	/**
+	 * Offer each button type with a block selector as a Button block style,
+	 * except styles the Button block has already, like Outline.
+	 *
+	 * @since 6.3
+	 */
+
+	public function button_styles() {
+		$button = WP_Block_Type_Registry::get_instance()->get_registered( 'core/button' );
+		$core = $button ? wp_list_pluck( (array) $button->styles, 'name' ) : array();
+
+		foreach ( md_button_types() as $slug => $type )
+			if ( ! in_array( $slug, $core, true ) && in_array( ".is-style-$slug .wp-element-button", $type['selectors'], true ) )
+				register_block_style( 'core/button', array(
+					'name' => $slug,
+					'label' => $type['label']
+				) );
 	}
 
 	/**
@@ -54,8 +75,8 @@ class md_blocks {
 	}
 
 	/**
-	 * Hide editor controls that need core's global styles: duotone filters
-	 * and the image lightbox.
+	 * Hide editor controls that need core's global styles: duotone filters and
+	 * the image lightbox. An empty block gap keeps core's spacing out of the editor.
 	 *
 	 * @since 6.2.3
 	 */
@@ -65,6 +86,7 @@ class md_blocks {
 			$json['settings']['color']['customDuotone'] = false;
 			$json['settings']['color']['duotone'] = array();
 			$json['settings']['blocks']['core/image']['lightbox']['allowEditing'] = false;
+			$json['styles']['spacing']['blockGap'] = '';
 		}
 
 		return $json;

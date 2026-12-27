@@ -125,6 +125,7 @@ class OptinsCtaSnapshotTest extends MD_InheritanceTestCase {
 			array( 'bg-color-hex-dark', $text + array( 'bg_color' => '#2a1938' ) ),
 			array( 'bg-color-palette-light', $text + array( 'bg_color' => 'cream' ) ),
 			array( 'bg-image-overlay', $text + array(
+				'position' => 'before_footer',
 				'bg_image' => array( 'id' => 30 ),
 				'bg_style' => 'cover',
 				'overlay' => 'primary',

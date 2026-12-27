@@ -104,11 +104,12 @@ class TitleRenderTest extends MD_InheritanceTestCase {
 			'archive_meta' => array(
 				'before_title' => '<div class="byline before-title archive-meta">Before</div>',
 				'inside_title' => '<div class="byline inside-title archive-meta">Inside</div>',
+				'before_description' => '<div class="byline before-description archive-meta">Lead</div>',
 				'after_title' => '<div class="byline after-title archive-meta">After</div>'
 			)
 		) ) );
 
-		$order = array( 'Before', '<h1 class="title">Section title</h1>', 'Inside', 'Section description', 'After', 'Join' );
+		$order = array( 'Before', '<h1 class="title">Section title</h1>', 'Inside', 'Lead', 'Section description', 'Join', 'After' );
 		$last = -1;
 
 		foreach ( $order as $needle ) {
@@ -121,6 +122,25 @@ class TitleRenderTest extends MD_InheritanceTestCase {
 		}
 
 		$this->assertStringContainsString( '<div class="title-inline">', $html );
+	}
+
+	public function test_a_post_keeps_its_byline_before_the_cta() {
+		md_test_set_query( array( 'is_home' => false, 'is_singular' => true, 'post_type' => 'post' ) );
+		md_test_set_filter( 'md_byline', array( 'note' => array( 'template' => function() { echo '<span>By line</span>'; } ) ) );
+		md_test_set_option( 'marketers_delight', array( 'post' => array( 'byline' => array( 'builder' => array(
+			'note' => array( 'builder_area' => 'single', 'builder_type' => 'note', 'position' => 'after_title' )
+		) ) ) ) );
+
+		ob_start();
+		md_title_position( 'after_title', 'post', array(
+			'byline' => true,
+			'data' => array( 'cta' => array( 'page_cta' => 'custom', 'custom_html' => 'Join' ) )
+		) );
+		$html = ob_get_clean();
+
+		$this->assertStringContainsString( 'By line', $html );
+		$this->assertStringContainsString( 'Join', $html );
+		$this->assertLessThan( strpos( $html, 'Join' ), strpos( $html, 'By line' ) );
 	}
 
 	public function test_title_aside_meta_splits_the_title_into_regions() {
@@ -150,6 +170,16 @@ class TitleRenderTest extends MD_InheritanceTestCase {
 
 		$this->assertStringContainsString( 'has-aside', $html );
 		$this->assertGreaterThan( strpos( $html, '<div class="title-aside">' ), strpos( $html, 'Join' ), 'The CTA prints in the aside' );
+	}
+
+	public function test_cta_that_prints_nothing_makes_no_aside() {
+		$html = $this->render( $this->data( array(
+			'cta' => array( 'page_cta' => 'custom', 'custom_html' => '', 'title_position' => 'byline_aside' )
+		) ) );
+
+		$this->assertStringNotContainsString( 'has-aside', $html );
+		$this->assertStringNotContainsString( 'title-aside', $html );
+		$this->assertStringNotContainsString( 'class="cta', $html );
 	}
 
 	public function test_cta_placed_before_the_title() {
@@ -196,6 +226,17 @@ class TitleRenderTest extends MD_InheritanceTestCase {
 		$this->assertStringContainsString( '<p>Section description</p>', $html );
 		$this->assertStringContainsString( 'Section CTA', $html );
 		$this->assertStringNotContainsString( 'Page', $html );
+	}
+
+
+	public function test_featured_media_outside_the_loop_lazy_loads_past_the_threshold() {
+		$data = $this->data( array( 'media' => array( 'media_type' => 'image', 'position' => 'left', 'image' => array( 'id' => 34 ) ) ) );
+
+		$this->assertStringNotContainsString( 'loading="lazy"', $this->render( $data ), 'Images under the threshold keep core\'s loading' );
+
+		$GLOBALS['__test_lazy_threshold'] = 0;
+
+		$this->assertStringContainsString( 'loading="lazy"', $this->render( $data ) );
 	}
 
 }

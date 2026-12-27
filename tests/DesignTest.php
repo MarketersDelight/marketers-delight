@@ -104,6 +104,7 @@ class DesignTest extends MD_TestCase {
 		$this->assertSame( 'button', $colors['actions']['primary']['bg_color'] );
 		$this->assertSame( '#AE2525', $colors['actions']['status']['danger_color'] );
 		$this->assertSame( '#C75000', $colors['actions']['status']['warning_color'] );
+		$this->assertSame( '#15803D', $colors['actions']['status']['success_color'] );
 		$this->assertSame( 'card', $colors['header']['bg_color'] );
 		$this->assertSame( '', $colors['header']['menu']['link_color'] );
 		$this->assertSame( 'surface', $colors['content']['main_bg_color'] );
@@ -111,7 +112,7 @@ class DesignTest extends MD_TestCase {
 		$this->assertSame( '', $colors['content']['box_border_color'] );
 		$this->assertSame( 'text-main', $colors['content']['box_text_color'] );
 		$this->assertSame( 'text-secondary', $colors['content']['box_muted_text_color'] );
-		$this->assertSame( 'primary', $colors['content']['box_link_color'] );
+		$this->assertSame( '', $colors['content']['box_link_color'], 'Box links inherit the site link color.' );
 		$this->assertArrayNotHasKey( 'box_headline_color', $roles['content'] );
 		$this->assertArrayNotHasKey( 'box_headline_link_color', $roles['content'] );
 		$this->assertSame( '', $colors['sidebar']['bg_color'] );
@@ -307,11 +308,11 @@ class DesignTest extends MD_TestCase {
 	}
 
 	public function test_text_main_reaches_text_but_not_secondary() {
-		$colors = $this->palette_colors( array( 'secondary' => '#1E1E1E', 'text-main' => '#777777' ) );
+		$colors = $this->palette_colors( array( 'secondary' => '#1E1E1E', 'text-main' => '#555555' ) );
 
-		$this->assertSame( '#777777', $colors['header']['text_color'] );
-		$this->assertSame( '#777777', $colors['content']['box_text_color'] );
-		$this->assertSame( '#777777', $colors['footer']['text_color'] );
+		$this->assertSame( '#555555', $colors['header']['text_color'] );
+		$this->assertSame( '#555555', $colors['content']['box_text_color'] );
+		$this->assertSame( '#555555', $colors['footer']['text_color'] );
 		$this->assertSame( '#1E1E1E', $colors['actions']['secondary']['bg_color'] );
 	}
 
@@ -324,9 +325,76 @@ class DesignTest extends MD_TestCase {
 	}
 
 	public function test_auto_keeps_readable_colors_like_white_on_green() {
-		$colors = $this->palette_colors( array( 'button' => '#22A340' ) );
+		$colors = $this->palette_colors( array( 'button' => '#15803D' ) );
 
 		$this->assertSame( '#FFFFFF', $colors['actions']['primary']['text_color'] );
+	}
+
+	public function test_box_links_follow_the_site_link_color() {
+		$colors = $this->palette_colors( array( 'primary' => '#AE2525' ) );
+
+		$this->assertSame( $colors['site']['link_color'], $colors['content']['box_link_color'] );
+
+		md_test_set_settings( array( 'colors' => array( 'site' => array( 'link_color' => 'text-main' ) ) ) );
+		$colors = ( new md_design )->values()['colors'];
+
+		$this->assertSame( $colors['palette']['text-main'], $colors['content']['box_link_color'] );
+	}
+
+	public function test_status_colors_stay_readable_on_a_dark_page() {
+		md_test_set_settings( array( 'colors' => array( 'palette' => array( 'background' => array( 'hex' => '#121212' ), 'text-main' => array( 'hex' => '#EEEEEE' ) ) ) ) );
+		$colors = ( new md_design )->values()['colors'];
+
+		foreach ( array( 'danger_color', 'warning_color', 'success_color' ) as $status )
+			$this->assertGreaterThanOrEqual( 4.5, md_color_contrast( $colors['actions']['status'][$status], '#121212' ), $status );
+
+		md_test_set_settings( array( 'colors' => array( 'palette' => array( 'background' => array( 'hex' => '#121212' ) ), 'actions' => array( 'status' => array( 'danger_color' => '#AE2525' ) ) ) ) );
+		$colors = ( new md_design )->values()['colors'];
+
+		$this->assertSame( '#AE2525', $colors['actions']['status']['danger_color'], 'A saved color is never changed.' );
+	}
+
+	public function test_deprecated_text_scale_is_kept_with_the_design_math() {
+		$deprecated = file_get_contents( dirname( __DIR__ ) . '/functions/deprecated-functions.php' );
+		$design = file_get_contents( dirname( __DIR__ ) . '/api/design/design.php' );
+		$ratios = '$ratios = array( 1, 0.9, 0.9 * 0.85 );';
+
+		$this->assertStringContainsString( 'function md_text_scale( $value, $step = 1 ) {', $deprecated, 'Released in 6.2.x, so child themes may call it' );
+		$this->assertStringContainsString( $ratios, $deprecated );
+		$this->assertStringContainsString( $ratios, $design );
+	}
+
+	public function test_accent_is_primary_readable_on_the_page_and_a_saved_one_is_kept() {
+		md_test_set_settings( array() );
+		$colors = ( new md_design )->values()['colors'];
+
+		$this->assertSame( '#AE2525', $colors['site']['accent_color'], 'Primary by default' );
+
+		md_test_set_settings( array( 'colors' => array( 'palette' => array( 'background' => array( 'hex' => '#121212' ), 'text-main' => array( 'hex' => '#EEEEEE' ) ) ) ) );
+		$colors = ( new md_design )->values()['colors'];
+
+		$this->assertGreaterThanOrEqual( 4.5, md_color_contrast( $colors['site']['accent_color'], '#121212' ), 'Unsaved, it reaches 4.5:1 on a dark page' );
+
+		md_test_set_settings( array( 'colors' => array( 'palette' => array( 'tertiary' => array( 'hex' => '#E10600' ) ), 'site' => array( 'accent_color' => 'tertiary' ) ) ) );
+		$colors = ( new md_design )->values()['colors'];
+
+		$this->assertSame( '#E10600', $colors['site']['accent_color'], 'A style can point it at another palette color' );
+
+		md_test_set_settings( array( 'colors' => array( 'palette' => array( 'tertiary' => array( 'hex' => '#FF8FB1' ) ), 'site' => array( 'accent_color' => 'tertiary' ) ) ) );
+		$colors = ( new md_design )->values()['colors'];
+
+		$this->assertGreaterThanOrEqual( 4.5, md_color_contrast( $colors['site']['accent_color'], '#FFFFFF' ), 'A palette color picked for it is made readable too' );
+
+		md_test_set_settings( array( 'colors' => array( 'site' => array( 'accent_color' => '#FF8FB1' ) ) ) );
+		$colors = ( new md_design )->values()['colors'];
+
+		$this->assertSame( '#FF8FB1', $colors['site']['accent_color'], 'A typed hex is kept exactly' );
+	}
+
+	public function test_auto_text_needs_4_5_to_1_like_body_text() {
+		$colors = $this->palette_colors( array( 'button' => '#22A340' ) );
+
+		$this->assertGreaterThanOrEqual( 4.5, md_color_contrast( $colors['actions']['primary']['text_color'], '#22A340' ) );
 	}
 
 	public function test_light_text_on_a_white_card_never_stays_unreadable() {
@@ -449,31 +517,31 @@ class DesignTest extends MD_TestCase {
 	public function test_heading_letters_come_from_h1_and_levels_only_override_differences() {
 		md_test_set_settings( array(
 			'typography' => array(
-				'h1' => array( 'letter_spacing' => '-0.5', 'text_transform' => 'uppercase' ),
-				'h2' => array( 'letter_spacing' => '-0.5', 'text_transform' => 'uppercase' ),
+				'h1' => array( 'letter_spacing' => '-0.02', 'text_transform' => 'uppercase' ),
+				'h2' => array( 'letter_spacing' => '-0.02', 'text_transform' => 'uppercase' ),
 				'h3' => array( 'letter_spacing' => '0' ),
 				'h4' => array( 'text_transform' => 'lowercase' ),
-				'header' => array( 'letter_spacing' => '1.5', 'text_transform' => 'capitalize' )
+				'header' => array( 'letter_spacing' => '0.1', 'text_transform' => 'capitalize' )
 			)
 		) );
 
 		$fonts = $this->design->fonts( $this->design->values() );
 
-		$this->assertSame( '-0.5px', $fonts['heading']['letter_spacing'] );
+		$this->assertSame( '-0.02em', $fonts['heading']['letter_spacing'] );
 		$this->assertSame( 'uppercase', $fonts['heading']['text_transform'] );
 		$this->assertArrayNotHasKey( 'h2', $fonts['heading_overrides'] );
-		$this->assertSame( array( 'letter_spacing' => '0px' ), $fonts['heading_overrides']['h3'] );
+		$this->assertSame( array( 'letter_spacing' => '0em' ), $fonts['heading_overrides']['h3'] );
 		$this->assertSame( array( 'text_transform' => 'lowercase' ), $fonts['heading_overrides']['h4'] );
 		$this->assertArrayNotHasKey( 'h5', $fonts['heading_overrides'] );
 		$design_css = new md_design_css( $this->design );
-		$design_css->letters( array( 'letter_spacing' => '1.5', 'text_transform' => 'capitalize' ), 'header' );
+		$design_css->letters( array( 'letter_spacing' => '0.1', 'text_transform' => 'capitalize' ), 'header' );
 		$design_css->letters( array( 'letter_spacing' => 0 ), 'h3' );
 		$design_css->letters( array( 'letter_spacing' => '', 'text_transform' => 'bogus' ), 'footer' );
 		$variables = $design_css->variables();
 
-		$this->assertSame( '1.5px', $variables['header-letter-spacing'] );
+		$this->assertSame( '0.1em', $variables['header-letter-spacing'] );
 		$this->assertSame( 'capitalize', $variables['header-text-transform'] );
-		$this->assertSame( '0px', $variables['h3-letter-spacing'] );
+		$this->assertSame( '0em', $variables['h3-letter-spacing'] );
 		$this->assertSame( 'inherit', $variables['footer-letter-spacing'] );
 		$this->assertSame( 'inherit', $variables['footer-text-transform'] );
 	}
@@ -481,14 +549,14 @@ class DesignTest extends MD_TestCase {
 	public function test_empty_h2_letters_take_h1() {
 		md_test_set_settings( array(
 			'typography' => array(
-				'h1' => array( 'letter_spacing' => '2', 'text_transform' => 'uppercase' ),
+				'h1' => array( 'letter_spacing' => '0.04', 'text_transform' => 'uppercase' ),
 				'h2' => array( 'letter_spacing' => '', 'text_transform' => '' )
 			)
 		) );
 
 		$fonts = $this->design->fonts( $this->design->values() );
 
-		$this->assertSame( '2px', $fonts['heading']['letter_spacing'] );
+		$this->assertSame( '0.04em', $fonts['heading']['letter_spacing'] );
 		$this->assertFalse( isset( $fonts['heading_overrides']['h2'] ) );
 	}
 
@@ -531,11 +599,24 @@ class DesignTest extends MD_TestCase {
 		$this->assertEquals( 45, $typography['h2']['line_height']['desktop'] );
 	}
 
-	public function test_huge_defaults_to_twice_h1_with_a_tight_line_height() {
+	public function test_huge_defaults_to_three_scale_steps_above_h1_with_a_tight_line_height() {
 		$huge = $this->design->defaults()['typography']['huge'];
 
-		$this->assertEquals( array( 'desktop' => 90, 'mobile' => 51 ), $huge['font_size'] );
-		$this->assertEquals( array( 'desktop' => 95, 'mobile' => 54 ), $huge['line_height'] );
+		$this->assertEquals( array( 'desktop' => 68, 'mobile' => 47 ), $huge['font_size'] );
+		$this->assertEquals( array( 'desktop' => 75, 'mobile' => 52 ), $huge['line_height'] );
+	}
+
+	public function test_huge_follows_the_type_scale() {
+		md_test_set_settings( array(
+			'typography' => array(
+				'body' => array( 'font_size' => array( 'desktop' => 16 ) ),
+				'h1' => array( 'font_size' => array( 'desktop' => 64 ) )
+			)
+		) );
+
+		$typography = $this->design->values()['typography'];
+
+		$this->assertEquals( 128, $typography['huge']['font_size']['desktop'], 'Three steps above 64 on a 16 → 64 scale' );
 	}
 
 	public function test_saved_huge_size_sets_its_line_height() {
@@ -550,7 +631,7 @@ class DesignTest extends MD_TestCase {
 		$typography = $this->design->values()['typography'];
 
 		$this->assertEquals( 120, $typography['huge']['font_size']['desktop'] );
-		$this->assertEquals( 126, $typography['huge']['line_height']['desktop'] );
+		$this->assertEquals( 132, $typography['huge']['line_height']['desktop'] );
 	}
 
 	public function test_zero_anchors_fall_back_without_division_by_zero() {

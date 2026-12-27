@@ -47,6 +47,28 @@ class PalettesTest extends MD_TestCase {
 		$this->assertSame( 'dark', $palettes->scheme( 'default', 'alternate' ) );
 	}
 
+	public function test_the_alternate_palette_sets_additional_colors_too() {
+		md_test_set_settings( array( 'colors' => array(
+			'custom' => array(
+				array( 'name' => 'Blue Tint', 'key' => 'blue-tint', 'hex' => '#D6E6EF' ),
+				array( 'name' => 'Sand', 'hex' => '#EFE1C2' )
+			),
+			'alternate' => array(
+				'blue-tint' => array( 'hex' => '#14232C' ),
+				'background' => array( 'hex' => '#101010' )
+			)
+		) ) );
+		$palettes = new md_palettes;
+		$main = $palettes->source( 'default' );
+		$alternate = $palettes->source( 'default', 'alternate' );
+
+		$this->assertSame( '#14232C', $alternate['colors']['custom'][0]['hex'] );
+		$this->assertSame( '#EFE1C2', $alternate['colors']['custom'][1]['hex'] );
+		$this->assertSame( '#D6E6EF', $main['colors']['custom'][0]['hex'] );
+		$this->assertArrayNotHasKey( 'blue-tint', $alternate['colors']['palette'] );
+		$this->assertSame( '#101010', $alternate['colors']['palette']['background']['hex'] );
+	}
+
 	public function test_a_dark_main_with_a_light_alternate_differs_too() {
 		md_test_set_settings( array( 'colors' => array(
 			'palette' => $this->dark_alternate(),
@@ -86,6 +108,33 @@ class PalettesTest extends MD_TestCase {
 		$this->assertFalse( md_color_is_light( $draft['background'] ) );
 		$this->assertTrue( md_color_is_light( $draft['text-main'] ) );
 		$this->assertGreaterThanOrEqual( 4.5, md_color_contrast( $draft['primary'], $draft['background'] ) );
+	}
+
+	public function test_the_dark_draft_keeps_links_fills_and_cards_readable() {
+		md_test_set_settings( array() );
+		$draft = ( new md_design_colors )->opposite();
+
+		foreach ( array( 'background', 'surface', 'card' ) as $area ) {
+			$this->assertGreaterThanOrEqual( 4.5, md_color_contrast( $draft['primary'], $draft[$area] ), "Links on $area" );
+			$this->assertGreaterThanOrEqual( 4.5, md_color_contrast( $draft['button'], $draft[$area] ), "Outline buttons on $area" );
+		}
+
+		$this->assertGreaterThanOrEqual( 4.5, md_color_contrast( '#1E1E1E', $draft['button'] ), 'Dark label on Button' );
+		$this->assertGreaterThanOrEqual( 3, md_color_contrast( $draft['secondary'], $draft['background'] ), 'Secondary on the page' );
+		$this->assertGreaterThanOrEqual( 4.5, md_color_contrast( '#FFFFFF', $draft['secondary'] ), 'White text on Secondary' );
+
+		$this->assertGreaterThanOrEqual( 1.12, md_color_contrast( $draft['card'], $draft['background'] ) );
+	}
+
+	public function test_outline_buttons_use_the_button_color_only_when_it_reads_on_the_page() {
+		$render = new ReflectionMethod( 'md_css', 'render' );
+		md_test_set_settings( array() );
+
+		$this->assertStringContainsString( '--md-action-outline: var(--md-color-button);', $render->invoke( new md_css, 'style' ) );
+
+		md_test_set_settings( array( 'colors' => array( 'palette' => array( 'button' => array( 'hex' => '#FFD21F' ) ) ) ) );
+
+		$this->assertStringContainsString( '--md-action-outline: var(--md-color-text);', $render->invoke( new md_css, 'style' ) );
 	}
 
 	public function test_the_alternate_and_light_and_dark_setting_change_no_css() {

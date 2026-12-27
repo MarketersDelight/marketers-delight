@@ -67,7 +67,7 @@ class ThemeJsonTest extends MD_TestCase {
 
 		md_test_set_settings( array(
 			'typography' => array(
-				'h1' => array( 'letter_spacing' => '-1', 'text_transform' => 'uppercase' ),
+				'h1' => array( 'letter_spacing' => '-0.02', 'text_transform' => 'uppercase' ),
 				'h3' => array( 'text_transform' => 'lowercase' )
 			)
 		) );
@@ -75,7 +75,7 @@ class ThemeJsonTest extends MD_TestCase {
 		$json = ( new md_theme_json )->build();
 		$elements = $json['styles']['elements'];
 
-		$this->assertSame( '-1px', $elements['heading']['typography']['letterSpacing'] );
+		$this->assertSame( '-0.02em', $elements['heading']['typography']['letterSpacing'] );
 		$this->assertSame( 'uppercase', $elements['heading']['typography']['textTransform'] );
 		$this->assertArrayNotHasKey( 'textTransform', $elements['h2']['typography'] );
 		$this->assertSame( 'lowercase', $elements['h3']['typography']['textTransform'] );
@@ -112,7 +112,7 @@ class ThemeJsonTest extends MD_TestCase {
 	}
 
 	public function test_block_spacing_is_on_with_advanced_block_styling() {
-		md_test_set_settings( array( 'settings' => array( 'head' => array( 'blocks' => true ) ) ) );
+		md_test_set_settings( array() );
 
 		$json = ( new md_theme_json )->build();
 
@@ -133,7 +133,7 @@ class ThemeJsonTest extends MD_TestCase {
 		$this->assertCount( 8, $spacing );
 		$this->assertSame( '32px', $spacing['single']['size'] );
 		$this->assertSame( 'var:preset|border-radius|rounded', $button['border']['radius'] );
-		$this->assertSame( '#1C8735', $button['color']['background'] );
+		$this->assertSame( 'var(--md-action-primary)', $button['color']['background'], 'Colors are variables, so palettes and sections reach core buttons.' );
 		$this->assertSame( 'var:preset|spacing|half', $button['spacing']['padding']['top'] );
 		$this->assertSame(
 			'calc(var(--wp--preset--spacing--half) + var(--wp--preset--spacing--third))',

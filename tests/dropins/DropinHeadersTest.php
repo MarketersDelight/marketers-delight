@@ -159,6 +159,24 @@ class DropinHeadersTest extends MD_Dropin_TestCase {
 		$this->assertSame( array( 'stream' ), $this->active() );
 	}
 
+	public function test_rewrite_keeps_dropins_only_listed_as_active() {
+		$this->place( 'stream', $this->header_dropin( 'stream' ) );
+		$this->place( 'videos', $this->header_dropin( 'videos' ) );
+
+		md_update_dropins( array( 'installed' => array( 'stream' => array( 'status' => array( 'enable' => true ) ) ) ) );
+		md_update_setting_part( array( 'dropins' => array( 'active' => array( 'stream', 'videos' ) ) ) );
+
+		md_update_dropins( md_dropins_setting() );
+
+		$this->assertSame( array( 'stream', 'videos' ), $this->active() );
+
+		$state = md_dropins_setting();
+		unset( $state['installed']['videos']['status']['enable'] );
+		md_update_dropins( $state );
+
+		$this->assertSame( array( 'stream' ), $this->active() );
+	}
+
 	public function test_active_dropin_missing_from_disk_is_not_loaded() {
 		md_update_dropins( array( 'installed' => array( 'gone' => array( 'status' => array( 'enable' => true ) ) ) ) );
 

@@ -16,7 +16,10 @@
 .menu .menu-item a {
 	display: block;
 	padding-block: var(--md-third);
+	text-decoration: none;
 }
+
+.menu .menu-item a:hover { text-decoration: underline; }
 
 .menu .sub-menu { padding-inline-start: var(--md-half); }
 
@@ -135,22 +138,35 @@
     .header.center.toggle-menu .header-primary:not(:last-child),
 	:where(.nav-menu) .menu-item:not(:last-child) { border-block-end: var(--md-border-width) solid var(--md-header-border); }
 	/* TOGGLE */
-	.nav-menu .toggle {
-		border: var(--md-border-width) solid var(--md-header-border);
-		border-width: 0 0 0 1px;
+	.nav-menu .toggle .trigger-icon {
+		align-items: center;
+		background-color: var(--md-tint);
+		border-radius: 50%;
+		display: flex;
+		height: var(--md-single);
+		justify-content: center;
+		width: var(--md-single);
 	}
 	.nav-menu .toggle-menu-item > .trigger .trigger-icon:after { content: '\e817'; }
 	/* SUB MENU */
 	.nav-menu .sub-menu { flex-basis: 100%; }
 	.nav-menu .toggle-menu-item > .sub-menu {
-		background-color: var(--md-tint);
 		height: auto;
 		opacity: 1;
+		padding-block-end: var(--md-third);
+		padding-inline-start: var(--md-half);
 		transition: opacity 200ms linear, transform 200ms ease-out;
 		transform: translateY(0);
 		visibility: visible;
 	}
-	.nav-menu .sub-menu .menu-item a { padding-block: var(--md-third); }
+	.nav-menu .sub-menu .menu-item { border-inline-start: 2px solid var(--md-header-border); }
+	.nav-menu .sub-menu .menu-item:not(:last-child) { border-block-end: 0; }
+	.nav-menu .sub-menu .current-menu-item { border-inline-start-color: var(--md-header-menu-active); }
+	.nav-menu .sub-menu .menu-item a {
+		font-size: var(--md-font-size-small);
+		padding-block: var(--md-small);
+	}
+	.nav-menu .sub-menu .sub-menu { padding-block-end: 0; }
 	/* SCROLL */
 	.menu-scroller .nav-menu { display: flex; }
 	.menu-scroller .nav-menu > .menu-item {
@@ -166,10 +182,17 @@
 			anchor-name: --item;
 			anchor-scope: --item;
 		}
-		.menu-scroller .sub-menu {
+		.menu-scroller .menu-item-has-children > a { padding-inline-end: 0; }
+		.menu-scroller .nav-menu .toggle .trigger-icon {
+			background-color: transparent;
+			height: auto;
+			width: auto;
+		}
+		.menu-scroller .menu-item > .sub-menu {
 			background-color: var(--md-header-submenu-background);
 			border-radius: var(--md-border-radius);
 			box-shadow: var(--md-box-shadow-small);
+			padding: 0;
 			position: fixed;
 				inset-block-start: anchor(end);
 				inset-inline-start: anchor(start);
@@ -178,6 +201,7 @@
 			white-space: normal;
 			width: <?php echo $submenu_width; ?>;
 		}
+		.menu-scroller .sub-menu .menu-item { border-inline-start: 0; }
 		.menu-scroller .sub-menu .sub-menu {
 			box-shadow: none;
 			position: static;

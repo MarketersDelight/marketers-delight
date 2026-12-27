@@ -34,7 +34,27 @@
 		styles: function() {
 			var save = this.liveSave,
 				dialog = document.querySelector( '.md-style-switch-dialog' ),
+				overlays = Array.prototype.slice.call( document.querySelectorAll( '.theme-overlay' ) ),
 				target = '';
+
+			overlays.forEach( function( overlay, i ) {
+				overlay.querySelectorAll( '[data-md-step]' ).forEach( function( button ) {
+					var off = ! overlays[i + Number( button.dataset.mdStep )];
+
+					button.disabled = off;
+					button.classList.toggle( 'disabled', off );
+				} );
+			} );
+
+			function step( overlay, by ) {
+				var next = overlays[overlays.indexOf( overlay ) + by];
+
+				if ( ! next )
+					return;
+
+				overlay.hidden = true;
+				details( next, true );
+			}
 
 			function details( overlay, open ) {
 				overlay.hidden = ! open;
@@ -64,6 +84,9 @@
 
 				if ( overlay && e.target.closest( '.close, .theme-backdrop' ) )
 					details( overlay, false );
+
+				if ( overlay && e.target.closest( '[data-md-step]' ) )
+					step( overlay, Number( e.target.closest( '[data-md-step]' ).dataset.mdStep ) );
 
 				if ( change && dialog && save.form && save.dirty() ) {
 					e.preventDefault();
@@ -99,6 +122,9 @@
 
 				if ( e.key === 'Escape' && overlay )
 					details( overlay, false );
+
+				if ( overlay && ( e.key === 'ArrowLeft' || e.key === 'ArrowRight' ) && ! e.target.closest( 'input, select, textarea' ) )
+					step( overlay, e.key === 'ArrowLeft' ? -1 : 1 );
 
 				if ( e.key === 'Escape' && menu ) {
 					menu.open = false;
@@ -324,12 +350,16 @@
 				$( document ).on( 'click', '.md-tab', function( e ) {
 					e.preventDefault();
 					var tab = $( this ).data( 'md-tab' ),
-						parent = $( this ).closest( '.md-tabs' );
+						parent = $( this ).closest( '.md-tabs' ),
+						nav = $( this ).closest( '.nav-tab-wrapper' )[0],
+						content = parent.children( '.' + tab )[0];
 					parent.children( '.nav-tab-wrapper' ).find( '.md-tab' ).removeClass( 'nav-tab-active' );
 					$( this ).addClass( 'nav-tab-active' );
 					parent.children( '.md-tab-content' ).removeClass( 'active' );
 					parent.children( '.' + tab ).addClass( 'active' );
 					MD.sortable.filterPalette( $( this ) );
+					if ( nav && content && content.getBoundingClientRect().top < nav.getBoundingClientRect().bottom - 2 )
+						parent[0].scrollIntoView();
 				});
 			},
 			reset: function( tabs ) {
@@ -707,6 +737,18 @@
 
 					$( this ).text( $( this ).attr( 'data-md-swap-text' ) );
 					$( this ).attr( 'data-md-swap-text', text );
+				});
+
+				$( 'select[name$="[colors][light_dark]"]' ).each( function() {
+					var main = $( this ).find( 'option[value="main"]' ),
+						alternate = $( this ).find( 'option[value="alternate"]' ),
+						text = main.text();
+
+					main.text( alternate.text() );
+					alternate.text( text );
+
+					if ( $( this ).val() )
+						$( this ).val( $( this ).val() === 'main' ? 'alternate' : 'main' );
 				});
 
 				MD.liveSave.save();

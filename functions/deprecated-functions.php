@@ -179,3 +179,17 @@ function md_module( $keys = null, $default = null, $args = array() ) {
 	) );
 }
 
+
+/**
+ * Scale a body text value down to Small (step 1) or Tiny (step 2). Use the
+ * --md-font-size-small / -tiny variables, or md_design::text_scale().
+ *
+ * @since 6.0
+ * @deprecated 6.3
+ */
+
+function md_text_scale( $value, $step = 1 ) {
+	$ratios = array( 1, 0.9, 0.9 * 0.85 );
+
+	return round( $value * $ratios[$step] );
+}

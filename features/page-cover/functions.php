@@ -41,6 +41,9 @@ function md_cover( $context = null ) {
 			$cover = array_replace_recursive( $post_type_cover, $single_cover );
 		else
 			$cover = $single_cover;
+
+		if ( ! empty( $single_cover['photo']['id'] ) && empty( $single_cover['bg_color'] ) && empty( $post_type_cover['photo']['id'] ) )
+			unset( $cover['bg_color'] );
 	}
 	elseif ( is_category() || is_tax() ) {
 		$tax_cover = md_value( array(
@@ -74,7 +77,7 @@ function md_cover( $context = null ) {
 	)
 		$cover = array();
 
-	return $cover;
+	return apply_filters( 'md_cover', $cover, $context );
 }
 
 /**
@@ -94,6 +97,9 @@ function md_cover_classes( $context = 'post', $cover = null ) {
 	$classes[] = 'cover';
 
 	$classes[] = ! empty( $cover['display']['alternate'] ) || md_color_is_light( $cover['bg_color'] ?? '' ) ? 'text-dark' : 'text-white';
+
+	if ( ! empty( $cover['bg_color'] ) && ! md_color_class( $cover['bg_color'], 'bg_color' ) )
+		$classes[] = 'fixed-color';
 
 	if ( ! empty( $cover['photo']['id'] ) )
 		$classes[] = 'has-image';
@@ -168,7 +174,7 @@ function md_overlay( $context = 'post', $cover = null ) {
 		return;
 
 	if ( ! empty( $cover['bg_color'] ) )
-		$style['vars']['md-overlay'] = md_color_hex( $cover['bg_color'] );
+		$style['vars']['md-overlay'] = md_color_var( $cover['bg_color'] );
 
 	if ( isset( $cover['overlay_opacity'] ) && $cover['overlay_opacity'] !== '' )
 		$style['vars']['md-overlay-opacity'] = $cover['overlay_opacity'];

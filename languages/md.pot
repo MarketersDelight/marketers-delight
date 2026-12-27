@@ -95,14 +95,9 @@ msgstr ""
 msgid "Keep at the top of %s"
 msgstr ""
 
-#: admin/admin.php:521
 #: admin/dropins/actions.php:208
 #: api/dropins/upgrader-skin.php:68
 msgid "Go to Drop-ins"
-msgstr ""
-
-#: admin/admin.php:523
-msgid "Your X profile and other social profiles are moving to the Author Extras Drop-in, which adds YouTube, Instagram and more to the author box."
 msgstr ""
 
 #: admin/admin.php:551
@@ -3781,7 +3776,7 @@ msgstr ""
 
 #: api/save/save.php:288
 #, php-format
-msgid "`%s` is code, which needs an administrator who can add unfiltered HTML. It was left as it is."
+msgid "`%s` holds code or turns it on or off, which needs an administrator who can add unfiltered HTML. It was left as it is."
 msgstr ""
 
 #: api/save/scope.php:59

@@ -57,9 +57,22 @@ if ( md_has_header() ) :
 						'builder' => $header
 					) );
 
+				if ( ! empty( $header['elements']['style_chooser'] ) )
+					foreach ( $header['elements']['style_chooser'] as $chooser_id ) {
+						$chooser = $header['fields'][$chooser_id] ?? array();
+						$chooser['id'] = $chooser_id;
+						$chooser['trigger_only'] = true;
+
+						md_style_chooser_item( $chooser );
+					}
+
 				if ( ! empty( $header['elements']['link'] ) )
-					foreach ( $header['elements']['link'] as $c => $link_id )
-						md_link( $header['fields'][$link_id] ?? array() );
+					foreach ( $header['elements']['link'] as $c => $link_id ) {
+						$link = $header['fields'][$link_id] ?? array();
+						$link['size'] = 'small';
+
+						md_link( $link );
+					}
 
 				if ( $mobile !== 'scroll' && ( ( md_has_menu() && $mobile !== 'expanded' ) || md_has_panel() ) )
 					md_trigger( 'menu', array( 'builder' => $header ) );

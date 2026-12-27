@@ -291,34 +291,42 @@ class BylineTest extends MD_InheritanceTestCase {
 		$this->assertSame( array(), md_get_byline( 'before_content', $args ) );
 	}
 
-	public function test_stack_collects_every_item_set_under_the_author_in_order() {
-		$items = array(
-			'author' => array( 'a' => array( 'settings' => array( 'avatar' => true ) ) ),
-			'date' => array( 'd' => array( 'stack' => array( 'author' => true ) ) ),
-			'video_views' => array( 'v' => array( 'stack' => array( 'author' => true ) ) ),
-			'share' => array( 's' => array() )
-		);
+	private function render_stack( $items ) {
+		md_byline( 'before_title', array(
+			'loop' => array( 'post_type' => 'post', 'remove_byline' => array() ),
+			'items' => $items
+		) );
 
-		$stack = md_byline_stack( $items );
+		return $GLOBALS['__test_rendered_byline_stack'];
+	}
+
+	public function test_stack_collects_every_item_set_under_the_author_in_order() {
+		$stack = $this->render_stack( array(
+			'author' => array( 'settings' => array( 'avatar' => true ) ),
+			'date' => array( 'stack' => array( 'author' => true ) ),
+			'video_views' => array( 'stack' => array( 'author' => true ) ),
+			'share' => array()
+		) );
 
 		$this->assertSame( array( 'date', 'video_views' ), array_keys( $stack ), 'Both stacked items, in builder order' );
-		$this->assertArrayNotHasKey( 'share', $stack, 'Unstacked items stay in the row' );
+		$this->assertSame( array( 'author', 'share' ), $GLOBALS['__test_rendered_byline_items'], 'Stacked items leave the row, unstacked items stay' );
 	}
 
 	public function test_without_an_author_item_nothing_stacks() {
-		$items = array(
-			'date' => array( 'd' => array( 'stack' => array( 'author' => true ) ) ),
-			'share' => array( 's' => array() )
-		);
+		$stack = $this->render_stack( array(
+			'date' => array( 'stack' => array( 'author' => true ) ),
+			'share' => array()
+		) );
 
-		$this->assertSame( array(), md_byline_stack( $items ) );
+		$this->assertSame( array(), $stack );
+		$this->assertSame( array( 'date', 'share' ), $GLOBALS['__test_rendered_byline_items'] );
 	}
 
 	public function test_the_author_item_never_stacks_under_itself() {
-		$items = array( 'author' => array( 'a' => array( 'stack' => array( 'author' => true ) ) ) );
+		$stack = $this->render_stack( array( 'author' => array( 'stack' => array( 'author' => true ) ) ) );
 
-		$this->assertSame( array(), md_byline_stack( $items ) );
+		$this->assertSame( array(), $stack );
+		$this->assertSame( array( 'author' ), $GLOBALS['__test_rendered_byline_items'] );
 	}
 
 }
-

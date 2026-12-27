@@ -100,7 +100,8 @@ class md_effects extends md_api {
 	}
 
 	/**
-	 * The Forms and Effects sections, in the Elements group after Buttons.
+	 * The Forms and Effects sections, in the Elements group after Buttons, and Box
+	 * Style in Layout.
 	 *
 	 * @since 6.3
 	 */
@@ -163,7 +164,6 @@ class md_effects extends md_api {
 			'keys' => array(
 				array( 'effects', 'border_radius' ),
 				array( 'effects', 'border_width' ),
-				array( 'effects', 'box_style' ),
 				array( 'effects', 'dividers' ),
 				array( 'effects', 'shadow_style' ),
 				array( 'effects', 'shadow_color' )
@@ -187,13 +187,6 @@ class md_effects extends md_api {
 								'placeholder' => (int) $effects['border_width'],
 								'min' => 0,
 								'max' => 6
-							)
-						),
-						array(
-							'field' => 'box_style',
-							'args' => array(
-								'label' => '',
-								'options' => array( 'remove' => __( 'Remove <b>Box Style</b>', 'md' ) )
 							)
 						),
 						array(
@@ -227,6 +220,22 @@ class md_effects extends md_api {
 				)
 			)
 		);
+
+		if ( isset( $sections['layout'] ) )
+			$sections['layout']['groups'][] = array(
+				'label' => __( 'Boxes', 'md' ),
+				'description' => __( 'Content in boxes, or right on the page background.', 'md' ),
+				'fields' => $this->fields,
+				'rows' => array(
+					array(
+						'field' => 'box_style',
+						'args' => array(
+							'label' => '',
+							'options' => array( 'remove' => __( 'Remove <b>Box Style</b>', 'md' ) )
+						)
+					)
+				)
+			);
 
 		return $sections;
 	}

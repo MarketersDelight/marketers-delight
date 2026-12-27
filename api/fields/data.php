@@ -76,9 +76,10 @@ class md_fields_data {
 		$fields['letter_spacing'] = array(
 			'type' => 'range',
 			'label' => __( 'Letter Spacing', 'md' ),
-			'min' => -5,
-			'max' => 10,
-			'step' => 0.1
+			'min' => -0.1,
+			'max' => 0.3,
+			'step' => 0.005,
+			'unit' => 'em'
 		);
 
 		$fields['text_transform'] = array(
@@ -94,7 +95,7 @@ class md_fields_data {
 	 * Option groups for featured image position selects. Each label in
 	 * values['featured_image'] still reads on its own once picked.
 	 *
-	 * @since 6.3
+	 * @since 6.2.4
 	 */
 
 	public function featured_image_groups() {
@@ -109,7 +110,7 @@ class md_fields_data {
 	 * Byline positions in page order, the title's own from
 	 * md_title_meta_positions() in the middle.
 	 *
-	 * @since 6.3
+	 * @since 6.2.4
 	 */
 
 	public function byline_positions() {

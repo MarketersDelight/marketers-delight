@@ -9,6 +9,7 @@
 class md_design {
 
 	private $colors;
+	private $logo_colors = array();
 	private $source;
 	private $from_site;
 	private $letter_cases = array( 'uppercase', 'lowercase', 'capitalize' );
@@ -32,6 +33,27 @@ class md_design {
 	}
 
 	/**
+	 * Each color role's palette key after values() resolved them, '' when typed.
+	 *
+	 * @since 6.3
+	 */
+
+	public function color_references() {
+		return $this->colors->references();
+	}
+
+	/**
+	 * The site title and tagline colors values() filled in, as the role variables
+	 * they follow. Saved colors aren't listed.
+	 *
+	 * @since 6.3
+	 */
+
+	public function logo_colors() {
+		return $this->logo_colors;
+	}
+
+	/**
 	 * Merge saved design settings over the calculated defaults, then turn palette
 	 * references into final colors. Typography is already resolved, so saved
 	 * values can't replace its scale.
@@ -52,11 +74,17 @@ class md_design {
 		$palette = $this->colors->active_palette();
 		$values['colors'] = $this->colors->resolve( $values['colors'], $palette, $this->saved( 'colors' ) );
 
-		if ( empty( $values['logo']['site_title']['color'] ) )
-			$values['logo']['site_title']['color'] = $values['colors']['header']['text_color'];
+		$this->logo_colors = array();
 
-		if ( empty( $values['logo']['site_tagline']['color'] ) )
+		if ( empty( $values['logo']['site_title']['color'] ) ) {
+			$values['logo']['site_title']['color'] = $values['colors']['header']['text_color'];
+			$this->logo_colors['site_title'] = 'var(--md-header-text)';
+		}
+
+		if ( empty( $values['logo']['site_tagline']['color'] ) ) {
 			$values['logo']['site_tagline']['color'] = $values['colors']['site']['muted_text_color'];
+			$this->logo_colors['site_tagline'] = 'var(--md-site-text-muted)';
+		}
 
 		foreach ( array( 'site_title', 'site_tagline' ) as $logo ) {
 			$value = $values['logo'][$logo]['color'];
@@ -123,7 +151,7 @@ class md_design {
 	private function layout( $line_height ) {
 		$width = (array) md_value( array( 'settings', 'width' ) );
 		$post_width = ! empty( $width['content'] ) ? $width['content'] : round( 21 * $line_height );
-		$gutter = $this->saved( array( 'effects', 'box_style', 'remove' ) ) ? 0 : ( $line_height + round( $line_height / 2 ) ) * 2;
+		$gutter = md_value( array( 'effects', 'box_style', 'remove' ) ) ? 0 : ( $line_height + round( $line_height / 2 ) ) * 2;
 		$content_width = apply_filters( 'md_filter_css_content_width', $post_width + $gutter, $post_width, $line_height );
 
 		// Match theme.json wideSize to the frontend's percentage breakout.
@@ -225,8 +253,8 @@ class md_design {
 		}
 
 		$huge = $this->saved_font_size( $typography, 'huge', array(
-			'desktop' => round( $h1['desktop'] * 2 ),
-			'mobile' => round( $h1['mobile'] * 1.5 )
+			'desktop' => round( $h1['desktop'] * pow( $step_ratio, 3 ) ),
+			'mobile' => round( $h1['mobile'] * pow( $step_ratio_mobile, 3 ) )
 		) );
 
 		$typography['body']['font_size']['desktop'] = $font_size;
@@ -251,8 +279,8 @@ class md_design {
 			'huge' => array(
 				'font_size' => $huge,
 				'line_height' => array(
-					'desktop' => round( $huge['desktop'] * 1.05 ),
-					'mobile' => round( $huge['mobile'] * 1.05 )
+					'desktop' => round( $huge['desktop'] * 1.1 ),
+					'mobile' => round( $huge['mobile'] * 1.1 )
 				)
 			),
 			'h1' => array(
@@ -400,7 +428,7 @@ class md_design {
 	}
 
 	/**
-	 * A saved letter spacing in px, or empty when unset. Zero is a real value.
+	 * A saved letter spacing in em, or empty when unset. Zero is a real value.
 	 *
 	 * @since 6.2.2
 	 */
@@ -409,7 +437,7 @@ class md_design {
 		$spacing = '';
 
 		if ( isset( $font['letter_spacing'] ) && is_numeric( $font['letter_spacing'] ) )
-			$spacing = (float) $font['letter_spacing'] . 'px';
+			$spacing = (float) $font['letter_spacing'] . 'em';
 
 		return $spacing;
 	}

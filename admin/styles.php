@@ -37,6 +37,7 @@ class md_styles_screen extends md_api {
 
 	public function actions() {
 		add_action( 'admin_post_md_style_default', array( $this, 'make_default' ) );
+		add_action( 'admin_post_md_style_save', array( $this, 'save_as' ) );
 		add_action( 'admin_post_md_style_install', array( $this, 'install' ) );
 		add_action( 'admin_post_md_style_activate', array( $this, 'activate' ) );
 		add_action( 'admin_post_md_style_deactivate', array( $this, 'deactivate' ) );
@@ -261,6 +262,24 @@ class md_styles_screen extends md_api {
 	}
 
 	/**
+	 * Save the site's design as a new default style, leaving Marketers Delight clean.
+	 *
+	 * @since 6.3
+	 */
+
+	public function save_as() {
+		$this->verify( 'md_style_save' );
+		$name = isset( $_POST['md_style_name'] ) ? wp_unslash( $_POST['md_style_name'] ) : '';
+		$result = $this->styles()->save_as( $name );
+		$message = '';
+
+		if ( ! is_wp_error( $result ) )
+			$message = sprintf( __( '%s is now your default style, and Marketers Delight is back to its own look.', 'md' ), $result['name'] );
+
+		$this->back( $result, $message );
+	}
+
+	/**
 	 * Add a style to the active styles visitors can choose from.
 	 *
 	 * @since 6.3
@@ -364,6 +383,7 @@ class md_styles_screen extends md_api {
 			$card['delete'] = $this->action_url( 'md_style_delete', $slug );
 			$card['reset_confirm'] = sprintf( __( 'Clear your edits to %s? It goes back to its own values.', 'md' ), $card['name'] );
 			$card['delete_confirm'] = sprintf( __( 'Delete %s and your edits to it? This can\'t be undone.', 'md' ), $card['name'] );
+			$card['save_as'] = $slug === 'default' && $card['default'] && $card['edits'] && $this->can_upload();
 			$card['palettes'] = array();
 
 			if ( $palettes->alternate( $slug ) )

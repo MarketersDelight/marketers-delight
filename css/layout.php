@@ -12,6 +12,20 @@
 	width: 100%;
 }
 
+.inner-row { padding-inline: max(var(--md-half), calc((100% - var(--md-width-site)) / 2)); }
+
+.content-wrap.rows > .content {
+	display: grid;
+	grid-template-columns: [row-start] minmax(var(--md-half), 1fr) [inner-start] minmax(0, var(--md-width-site)) [inner-end] minmax(var(--md-half), 1fr) [row-end];
+}
+
+.content-wrap.rows > .content > *,
+.content-wrap.rows .categories > * { grid-column: inner; }
+
+.content-wrap.rows .categories { display: contents; }
+
+.content-wrap.rows .categories > .inner-row { grid-column: row; }
+
 .main {
 	background-color: var(--md-content-main-background);
 	padding-block: var(--md-single);
@@ -26,11 +40,16 @@
 <?php foreach ( array( '.sidebar, .panel' => 'sidebar', '.footer' => 'footer' ) as $selector => $key ) {
 	echo "$selector { font-size: {$asides[$key]['font_size']}; line-height: {$asides[$key]['line_height']}; }";
 
-	if ( $typography[$key] )
-		echo "\n$selector {\n{$typography[$key]}}\n";
+	if ( $text_styles[$key] )
+		echo "\n$selector {\n{$text_styles[$key]}}\n";
 } ?>
 
 /* SIDEBAR / PANEL */
+
+:is(.sidebar, .panel, .footer) :is(.small, .foot) {
+	font-size: var(--md-font-size-tiny);
+	line-height: var(--md-line-height-tiny);
+}
 
 .sidebar {
 	--md-text: var(--md-sidebar-text);
@@ -41,6 +60,14 @@
 	color: var(--md-text);
 	position: relative;
 }
+
+:is(.sidebar-sticky, .sidebar-sticky-last) { --md-sticky-offset: var(--md-half); }
+
+.header.sticky + :is(.sidebar-sticky, .sidebar-sticky-last) { --md-sticky-offset: var(--md-triple); }
+
+.admin-bar :is(.sidebar-sticky, .sidebar-sticky-last) { --md-sticky-offset: calc(var(--wp-admin--admin-bar--height) + var(--md-half)); }
+
+.admin-bar .header.sticky + :is(.sidebar-sticky, .sidebar-sticky-last) { --md-sticky-offset: calc(var(--wp-admin--admin-bar--height) + var(--md-triple)); }
 
 .panel {
 	--md-text: var(--md-panel-text);
@@ -112,7 +139,8 @@
 	.compact .content-wrap:not(:last-child) { margin-block-end: 0; }
 	.compact .content:not(:last-child) { margin-block-end: 0; }
 	.compact .content {
-		flex: 0 1 <?php echo round( $content_width / $site_width * 100 ); ?>%;
+		flex: 1 1 <?php echo round( $content_width / $site_width * 100 ); ?>%;
+		max-width: var(--md-width-content);
 		min-width: 0;
 	}
 	.compact .sidebar {
@@ -121,4 +149,16 @@
 	}
 	.sidebar-left .sidebar { order: 1; }
 	.sidebar-left .content { order: 2; }
+	:is(.single, .page) .compact .plain-style .the-content > :not(.alignwide, .alignfull, .featured-media, .wp-block-image:has(> .alignright)),
+	:is(.single, .page) .compact .plain-style > .entry > .item:not(.the-content) { max-width: var(--md-width-post); }
+	:is(.single, .page) .compact .plain-style .the-content > .aligncenter { margin-inline: 0; }
+	.sidebar-sticky .sidebar {
+		align-self: start;
+		position: sticky;
+			inset-block-start: var(--md-sticky-offset);
+	}
+	.sidebar-sticky-last .sidebar > :last-child {
+		position: sticky;
+			inset-block-start: var(--md-sticky-offset);
+	}
 }

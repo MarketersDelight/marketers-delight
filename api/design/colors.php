@@ -8,10 +8,12 @@
 class md_design_colors {
 
 	private $merged = array();
+	private $unresolved = array();
+	private $resolved_palette = array();
 	private $saved = array();
 	private $source = array();
 	private $from_site;
-	private $min_contrast = 3;
+	private $min_contrast = 4.5;
 
 	/**
 	 * Fixed palette keys and their built-in hex values.
@@ -71,6 +73,11 @@ class md_design_colors {
 				'default' => '',
 				'inherit' => array( 'site', 'muted_text_color' )
 			),
+			'accent_color' => array(
+				'label' => 'Accent',
+				'default' => 'primary',
+				'readable' => array( 'site', 'bg_color' )
+			),
 			'headline_color' => array(
 				'label' => 'Headlines',
 				'default' => '',
@@ -108,11 +115,18 @@ class md_design_colors {
 			'status' => array(
 				'danger_color' => array(
 					'label' => 'Danger',
-					'default' => '#AE2525'
+					'default' => '#AE2525',
+					'readable' => array( 'site', 'bg_color' )
 				),
 				'warning_color' => array(
 					'label' => 'Warning',
-					'default' => '#C75000'
+					'default' => '#C75000',
+					'readable' => array( 'site', 'bg_color' )
+				),
+				'success_color' => array(
+					'label' => 'Success',
+					'default' => '#15803D',
+					'readable' => array( 'site', 'bg_color' )
 				)
 			)
 		),
@@ -201,7 +215,8 @@ class md_design_colors {
 			),
 			'box_link_color' => array(
 				'label' => 'Links',
-				'default' => 'primary'
+				'default' => '',
+				'inherit' => array( 'site', 'link_color' )
 			),
 			'page_cover_overlay_color' => array(
 				'label' => 'Page Cover Overlay',
@@ -305,6 +320,28 @@ class md_design_colors {
 	}
 
 	/**
+	 * A readable color on a background: $preferred when it reaches 4.5:1, else the
+	 * palette's text, white, a fixed dark, black, or a fixed dark or light.
+	 *
+	 * @since 6.3
+	 */
+
+	public function text_on( $background, $preferred = '' ) {
+		$palette = $this->base_palette();
+		$candidates = array( $preferred, $palette['text-main']['hex'], '#FFFFFF', '#1E1E1E', '#000000' );
+		$text = '';
+
+		foreach ( $candidates as $candidate )
+			if ( ! $text && $candidate && md_color_contrast( $candidate, $background ) >= 4.5 )
+				$text = $candidate;
+
+		if ( ! $text )
+			$text = md_color_is_light( $background ) ? '#1E1E1E' : '#FFFFFF';
+
+		return $text;
+	}
+
+	/**
 	 * The built-in palette with saved hex overrides. Additional colors are left
 	 * out, so the palette screen always shows the same set.
 	 *
@@ -319,7 +356,7 @@ class md_design_colors {
 			'card' => __( 'Card', 'md' ),
 			'primary' => __( 'Primary', 'md' ),
 			'secondary' => __( 'Secondary', 'md' ),
-			'tertiary' => __( 'Accent', 'md' ),
+			'tertiary' => __( 'Tint', 'md' ),
 			'divider' => __( 'Border', 'md' ),
 			'highlight' => __( 'Highlight', 'md' ),
 			'text-main' => __( 'Text', 'md' ),
@@ -345,26 +382,49 @@ class md_design_colors {
 	}
 
 	/**
-	 * This palette in the opposite scheme, as key => hex: grays and surfaces flip
-	 * with the page, colors keep their hue at 4.5:1 on it. White is left out.
+	 * This palette in the opposite scheme, as key => hex. Surfaces and grays flip,
+	 * Secondary stays a 3:1 fill, other colors keep 4.5:1 on every surface.
 	 *
 	 * @since 6.3
 	 */
 
 	public function opposite() {
 		$palette = $this->base_palette();
-		$page = md_color_flip( $palette['background']['hex'] );
 		$surfaces = array( 'background', 'surface', 'card', 'divider', 'highlight' );
+		$flipped = array();
 		$opposite = array();
 
 		unset( $palette['white'] );
 
+		foreach ( $surfaces as $key )
+			$flipped[$key] = md_color_flip( $palette[$key]['hex'] );
+
+		$page = $flipped['background'];
+		$dark = ! md_color_is_light( $page );
+
+		if ( $dark )
+			$flipped['card'] = md_color_readable( $flipped['card'], $page, 1.12 );
+
+		$area = $page;
+
+		foreach ( array( 'surface', 'card' ) as $key )
+			if ( ( md_color_luminance( $flipped[$key] ) > md_color_luminance( $area ) ) === $dark )
+				$area = $flipped[$key];
+
 		foreach ( $palette as $key => $color ) {
 			$hsl = md_color_hsl( $color['hex'] );
-			$opposite[$key] = md_color_readable( $color['hex'], $page );
+			$hex = md_color_readable( $color['hex'], $area );
 
-			if ( $hsl[1] < 0.2 || in_array( $key, $surfaces, true ) )
-				$opposite[$key] = md_color_flip( $color['hex'] );
+			if ( isset( $flipped[$key] ) )
+				$hex = $flipped[$key];
+			elseif ( $key === 'secondary' )
+				$hex = md_color_readable( $color['hex'], $page, 3 );
+			elseif ( $key === 'button' && $dark )
+				$hex = md_color_readable( $hex, '#1E1E1E' );
+			elseif ( $hsl[1] < 0.2 )
+				$hex = md_color_flip( $color['hex'] );
+
+			$opposite[$key] = $hex;
 		}
 
 		return $opposite;
@@ -515,6 +575,9 @@ class md_design_colors {
 	 */
 
 	public function resolve( $colors, $palette, $saved = array() ) {
+		$this->unresolved = $colors;
+		$this->resolved_palette = $palette;
+
 		foreach ( array_keys( $this->roles ) as $group )
 			if ( isset( $colors[$group] ) )
 				$colors[$group] = $this->resolve_palette_colors( $colors[$group], $palette );
@@ -523,6 +586,50 @@ class md_design_colors {
 		$this->saved = (array) $saved;
 
 		return $this->resolve_roles( $this->roles, array(), $colors );
+	}
+
+	/**
+	 * Each resolved role's palette key, in the role tree's shape: the key it was set
+	 * to or inherits, or '' for typed colors and roles `auto` changed.
+	 *
+	 * @since 6.3
+	 */
+
+	public function references( $roles = null, $path = array() ) {
+		$references = array();
+
+		foreach ( $roles ?? $this->roles as $key => $role ) {
+			$role_path = array_merge( $path, array( $key ) );
+
+			if ( array_key_exists( 'default', $role ) )
+				$references[$key] = $this->role_key( $role_path );
+			else
+				$references[$key] = $this->references( $role, $role_path );
+		}
+
+		return $references;
+	}
+
+	/**
+	 * The palette key a role's final color comes from, or ''.
+	 *
+	 * @since 6.3
+	 */
+
+	private function role_key( $path ) {
+		$role = $this->path_value( $this->roles, $path );
+		$value = $this->path_value( $this->unresolved, $path );
+		$key = '';
+
+		if ( ( $value === '' || $value === null ) && ! empty( $role['inherit'] ) )
+			$key = $this->role_key( $role['inherit'] );
+		elseif ( is_string( $value ) && isset( $this->resolved_palette[$value] ) )
+			$key = $value;
+
+		if ( $key && strtolower( $this->role_color( $path ) ) !== strtolower( $this->resolved_palette[$key]['hex'] ) )
+			$key = '';
+
+		return $key;
 	}
 
 	/**
@@ -562,9 +669,9 @@ class md_design_colors {
 	}
 
 	/**
-	 * One role's final color: its own, else the role it inherits. An unsaved
-	 * `auto` role too close to its background becomes the site's Text or
-	 * Contrast Text, or a fixed dark or light color if that's too close too.
+	 * One role's final color: its own, else what it inherits. `readable` roles keep their
+	 * hue at 4.5:1 unless a hex was typed; unsaved `auto` roles too close to their
+	 * background become Text, Contrast Text, or a fixed dark or light.
 	 *
 	 * @since 6.2
 	 */
@@ -576,7 +683,13 @@ class md_design_colors {
 		if ( ( $color === '' || $color === null ) && ! empty( $role['inherit'] ) )
 			$color = $this->role_color( $role['inherit'] );
 
-		if ( empty( $role['auto'] ) || $this->path_value( $this->saved, $path ) )
+		$saved = $this->path_value( $this->saved, $path );
+		$typed = is_string( $saved ) && strpos( $saved, '#' ) === 0;
+
+		if ( ! empty( $role['readable'] ) && ! $typed )
+			$color = md_color_readable( $color, $this->role_color( $role['readable'] ) );
+
+		if ( empty( $role['auto'] ) || $saved )
 			return $color;
 
 		$bg = $this->role_color( $role['auto'] );

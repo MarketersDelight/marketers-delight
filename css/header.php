@@ -7,7 +7,7 @@
 .header {
 	background-color: var(--md-header-background);
 	color: var(--md-header-text);
-	<?php echo $typography['header']; ?>
+	<?php echo $text_styles['header']; ?>
 }
 
 .header:not(.cover) { border-block-end: <?php echo $effects['divider_width']; ?> <?php echo $effects['divider_style']; ?> var(--md-header-border); }
@@ -27,14 +27,12 @@
 
 .full-cover .header {
 	background-color: transparent;
+	margin-block-start: var(--md-half);
 	position: absolute;
 		inset-inline-start: 0;
-		inset-block-start: var(--md-half);
 	width: 100%;
 	z-index: 10;
 }
-
-.admin-bar.full-cover .header { inset-block-start: var(--wp-admin--admin-bar--height); }
 
 .header .inner {
 	align-items: center;
@@ -84,6 +82,7 @@
 /* SITE TITLE + TAGLINE */
 
 .logo {
+	--md-logo-accent: var(--md-accent);
 	flex: <?php echo $logo_flex; ?>;
 	max-width: <?php echo $logo_width; ?>;
 }
@@ -116,14 +115,14 @@
 <?php endif; ?>
 
 .site-name {
-	<?php echo $typography['site_title']; ?>
+	<?php echo $text_styles['site_title']; ?>
 }
 
 .site-name, .site-name a, .site-name a:hover { color: var(--md-site-title); }
 
 .tagline {
 	color: var(--md-site-tagline);
-	<?php echo $typography['tagline']; ?>
+	<?php echo $text_styles['tagline']; ?>
 }
 
 .tagline a { color: var(--md-site-tagline); }
@@ -174,7 +173,10 @@
 		flex-direction: column;
 		width: 100%;
 	}
-	.menu-scroller { border-block-start: var(--md-border-width) solid var(--md-header-border); }
+	.menu-scroller {
+		background-color: var(--md-tint);
+		border-block: var(--md-border-width) solid var(--md-header-border);
+	}
 	.menu-scroll .header-controls { padding-block-end: var(--md-half); }
 	.header-triggers { flex: 1; }
 	.header:where(:not(.menu-scroll)) :is(.primary-menu, .aside-menu),
@@ -193,6 +195,97 @@
 	.full-cover .header[class*="toggle-"] :is(.site-name a, .logo a, .tagline, .trigger, .nav-menu > .menu-item > a) { color: inherit; }
 }
 
+<?php if ( $style_chooser ) : ?>
+/* STYLE CHOOSER */
+
+.header-style-chooser { position: relative; }
+
+@media (min-width: 900px) {
+	.toggle-search .header-style-chooser { display: none; }
+}
+
+.md-style-current { white-space: nowrap; }
+
+:root:not([data-md-scheme="dark"]) .md-when-dark,
+:root[data-md-scheme="dark"] .md-when-light { display: none; }
+
+.md-style-menu {
+	background-color: var(--md-header-submenu-background);
+	border: var(--md-border-width) solid var(--md-header-submenu-border);
+	border-radius: var(--md-border-radius);
+	box-shadow: var(--md-box-shadow-small);
+	display: none;
+	flex-direction: column;
+	font-size: var(--md-font-size-small);
+	inset-block-start: calc(100% + var(--md-small));
+	inset-inline-end: 0;
+	line-height: var(--md-line-height-small);
+	padding-block: var(--md-small);
+	position: absolute;
+	width: <?php echo $submenu_width; ?>;
+	z-index: 70;
+}
+
+.toggle-md-style-chooser > .md-style-menu { display: flex; }
+
+.md-style-menu [hidden] { display: none; }
+
+.md-style-menu-label {
+	color: var(--md-text-muted);
+	font-size: var(--md-font-size-tiny);
+	padding: var(--md-small) var(--md-half);
+}
+
+.md-style-menu-item {
+	align-items: center;
+	color: var(--md-header-submenu-links);
+	cursor: pointer;
+	display: flex;
+	gap: var(--md-small);
+	padding: var(--md-small) var(--md-half);
+	text-align: start;
+	width: 100%;
+}
+
+.md-style-menu-item:is(:hover, :focus-visible) { color: var(--md-header-submenu-hover); }
+
+.md-style-menu-item[aria-checked="true"] {
+	background-color: var(--md-tint-strong);
+	font-weight: var(--md-bold);
+}
+
+.md-style-menu-divider {
+	border-block-start: var(--md-border-width) solid var(--md-header-submenu-border);
+	margin-block: var(--md-small);
+}
+
+.md-style-menu-palettes {
+	display: flex;
+	gap: var(--md-small);
+	padding: var(--md-small) var(--md-half);
+}
+
+.md-style-menu-palettes .md-style-menu-item {
+	border-radius: var(--md-border-radius);
+	flex: 1;
+	justify-content: center;
+	padding: var(--md-small);
+}
+
+@media (max-width: 900px) {
+	:is(.header-primary, .header-aside) .header-style-chooser:not(.toggle-md-style-chooser),
+	.toggle-md-style-chooser > .md-style-chooser-button { display: none; }
+	:is(.header-primary, .header-aside) .toggle-md-style-chooser {
+		order: -1;
+		padding: var(--md-small) var(--md-half) var(--md-half);
+	}
+	.md-style-menu {
+		position: static;
+		width: auto;
+	}
+}
+
+<?php endif; ?>
 @media (min-width: 600px) {
 		.admin-bar .header.sticky { inset-block-start: var(--wp-admin--admin-bar--height); }
 }

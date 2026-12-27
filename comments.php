@@ -1,4 +1,7 @@
-<section id="comments" class="comments post-footer item">
+<?php
+$classes = apply_filters( 'md_comments_classes', 'comments post-footer item' );
+?>
+<section id="comments" class="<?php echo esc_attr( $classes ); ?>">
 
 <?php echo ! md_has_sidebar() ? '<div class="wrap">' : ''; ?>
 

@@ -18,7 +18,7 @@ function md_color_palette() {
 
 /**
  * The one list of what Design is: whole groups, and trees of keys inside
- * groups that mix design with site content. Styles own exactly these.
+ * groups that mix design with site content. Styles own exactly these; Box Style is layout.
  *
  * @since 6.2 As md_settings_file::design_groups().
  * @since 6.3 Public.
@@ -30,7 +30,7 @@ function md_design_groups() {
 	return array(
 		'colors' => true,
 		'typography' => true,
-		'effects' => true,
+		'effects' => array_fill_keys( array( 'border_radius', 'border_width', 'dividers', 'button_radius', 'button_weight', 'button_case', 'button_shadow', 'form_button', 'field_style', 'field_radius', 'field_join', 'shadow_style', 'shadow_color' ), true ),
 		'logo' => array(
 			'logo_width' => true,
 			'site_title' => $type,
@@ -67,6 +67,23 @@ function md_color_hex( $value ) {
 }
 
 /**
+ * A palette color as its CSS variable, so it follows the color scheme. Any
+ * other value comes back as its hex.
+ *
+ * @since 6.3
+ */
+
+function md_color_var( $value ) {
+	$names = array( 'text-main' => 'text' );
+	$color = md_color_hex( $value );
+
+	if ( md_color_class( $value ) )
+		$color = 'var(--md-color-' . ( $names[$value] ?? $value ) . ')';
+
+	return $color;
+}
+
+/**
  * Button variants beside Primary (plain .button). Each sets only the button
  * variables, so a style restyles all of them; add your own with md_button_types.
  *
@@ -77,7 +94,7 @@ function md_button_types() {
 	return apply_filters( 'md_button_types', array(
 		'secondary' => array(
 			'label' => __( 'Secondary', 'md' ),
-			'selectors' => array( '.button-secondary', '.button-sec' ),
+			'selectors' => array( '.button-secondary', '.button-sec', '.is-style-secondary .wp-element-button' ),
 			'vars' => array(
 				'bg' => 'var(--md-action-secondary)',
 				'text' => 'var(--md-action-secondary-text)'
@@ -88,13 +105,13 @@ function md_button_types() {
 			'selectors' => array( '.button-outline', '.is-style-outline .wp-element-button' ),
 			'vars' => array(
 				'bg' => 'transparent',
-				'text' => 'var(--md-action-primary)',
+				'text' => 'var(--md-action-outline)',
 				'border' => '3px solid currentColor'
 			)
 		),
 		'text' => array(
 			'label' => __( 'Text', 'md' ),
-			'selectors' => array( '.button-text' ),
+			'selectors' => array( '.button-text', '.is-style-text .wp-element-button' ),
 			'vars' => array(
 				'bg' => 'transparent',
 				'text' => 'var(--md-links)',
@@ -300,17 +317,23 @@ function md_color_is_light( $color ) {
 }
 
 /**
- * Get the site text color that reads best on a background: Text on light
- * backgrounds, Contrast Text on dark ones. No background returns nothing.
+ * Get the text color that reads best on a background: Text or Contrast Text for
+ * palette colors, so it follows the scheme, and a fixed color for any other.
  *
  * @since 6.0.3
  */
 
 function md_contrast_text( $bg ) {
-	if ( ! $bg )
-		return '';
+	$text = '';
 
-	return md_color_is_light( $bg ) ? 'var(--md-site-text)' : 'var(--md-site-text-contrast)';
+	if ( md_color_class( $bg ) )
+		$text = md_color_is_light( $bg ) ? 'var(--md-site-text)' : 'var(--md-site-text-contrast)';
+	elseif ( $bg ) {
+		$colors = new md_design_colors;
+		$text = $colors->text_on( $bg );
+	}
+
+	return $text;
 }
 
 /**

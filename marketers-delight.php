@@ -77,6 +77,7 @@ final class marketers_delight {
 		require_once MD_DIR . 'api/design/css.php';
 		require_once MD_DIR . 'api/styles/styles.php';
 		require_once MD_DIR . 'api/styles/palettes.php';
+		require_once MD_DIR . 'api/styles/chooser.php';
 		require_once MD_DIR . 'api/assets/css.php';
 		require_once MD_DIR . 'api/design/theme-json.php';
 		require_once MD_DIR . 'api/assets/js.php';
@@ -257,6 +258,9 @@ final class marketers_delight {
 		$palettes = new md_palettes;
 		$palettes->init();
 
+		$chooser = new md_style_chooser;
+		$chooser->init();
+
 		$enqueue = new md_enqueue;
 		$enqueue->init();
 
@@ -271,7 +275,7 @@ final class marketers_delight {
 
 		add_action( 'after_setup_theme', array( $this, 'setup' ) );
 		add_action( 'body_class', array( $this, 'body_class' ) );
-		add_filter( 'user_contactmethods', array( $this, 'profile_fields' ) );
+		add_filter( 'user_contactmethods', array( $this, 'profile_fields' ), 5 );
 		add_action( 'widgets_init', array( $this, 'widgets' ) );
 		add_filter( 'block_categories_all', array( $this, 'block_categories' ) );
 	}
@@ -364,23 +368,6 @@ final class marketers_delight {
 			}
 		}
 
-		// A term narrowed to one post type (?post_type=) keeps its term classes
-
-		$term = get_queried_object();
-
-		if ( $term instanceof WP_Term && is_post_type_archive() ) {
-			$slug = sanitize_html_class( $term->slug, $term->term_id );
-
-			if ( $term->taxonomy === 'category' )
-				$term_classes = array( 'category', "category-$slug", "category-$term->term_id" );
-			elseif ( $term->taxonomy === 'post_tag' )
-				$term_classes = array( 'tag', "tag-$slug", "tag-$term->term_id" );
-			else
-				$term_classes = array( 'tax-' . sanitize_html_class( $term->taxonomy ), "term-$slug", "term-$term->term_id" );
-
-			$classes = array_unique( array_merge( $classes, $term_classes ) );
-		}
-
 		// Remove excess WP classes
 		$classes = array_diff( $classes, array(
 			'single-format-standard',
@@ -391,15 +378,13 @@ final class marketers_delight {
 	}
 
 	/**
-	 * Register an X profile field until Author Extras, which keeps X with
-	 * the author's other social profiles, is active. Moving out of MD.
+	 * Register an X profile field, before other plugins add their own.
 	 *
 	 * @since 4.1
 	 */
 
 	public function profile_fields( $fields ) {
-		if ( ! md_has( 'author' ) )
-			$fields['twitter'] = __( 'X username or URL', 'md' );
+		$fields['twitter'] = __( 'X username or URL', 'md' );
 
 		return $fields;
 	}

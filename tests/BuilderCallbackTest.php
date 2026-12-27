@@ -20,6 +20,7 @@ if ( ! function_exists( 'esc_html' ) ) {
 class MD_Builder_Callback_Probe {
 
 	public $row;
+	public $element;
 
 	public function field( $id, $args ) {}
 
@@ -40,8 +41,9 @@ class BuilderCallbackTest extends MD_TestCase {
 			'title' => 'Query Loop',
 			'icon' => 'list-view',
 			'color' => '',
-			'admin_callback' => function( $group, $type, $fields, $saved_row ) use ( $probe ) {
+			'admin_callback' => function( $group, $type, $fields, $saved_row, $element ) use ( $probe ) {
 				$probe->row = $saved_row;
+				$probe->element = $element;
 			}
 		);
 
@@ -64,6 +66,7 @@ class BuilderCallbackTest extends MD_TestCase {
 		}
 
 		$this->assertSame( $row, $probe->row );
+		$this->assertSame( $fields, $probe->element );
 	}
 
 }

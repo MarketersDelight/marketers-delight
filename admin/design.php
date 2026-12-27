@@ -43,7 +43,7 @@ class md_colors extends md_api {
 
 		$fields['light_dark'] = array(
 			'type' => 'select',
-			'options' => array( 'main' )
+			'options' => array( 'main', 'alternate' )
 		);
 
 		$fields['custom'] = array(
@@ -199,20 +199,26 @@ class md_colors extends md_api {
 	}
 
 	/**
-	 * The Colors, Elements and Layout sections, each as groups of rows.
+	 * The Colors, Elements and Site sections, each as groups of rows.
 	 *
 	 * @since 6.3
 	 */
 
 	private function color_sections() {
 		$colors = __( 'Colors', 'md' );
-		$layout = __( 'Layout', 'md' );
+		$site = __( 'Site', 'md' );
 		$editing = $this->styles()->editing();
-		$always = __( 'Always light', 'md' );
+		$starts = array(
+			'main' => __( 'Light', 'md' ),
+			'alternate' => __( 'Dark', 'md' )
+		);
 		$light_dark = array();
 
 		if ( $this->palettes->scheme( $editing ) === 'dark' )
-			$always = __( 'Always dark', 'md' );
+			$starts = array(
+				'alternate' => __( 'Light', 'md' ),
+				'main' => __( 'Dark', 'md' )
+			);
 
 		if ( $this->palettes->differs( $editing ) )
 			$light_dark = array(
@@ -223,10 +229,10 @@ class md_colors extends md_api {
 						'field' => 'light_dark',
 						'args' => array(
 							'type' => 'select',
-							'label' => __( 'Visitors See', 'md' ),
-							'description' => __( 'Following the device shows the dark palette to visitors whose device is set to dark mode, and the light one to everyone else. Always uses the main palette.', 'md' ),
-							'empty_label' => __( 'Light or dark, following their device', 'md' ),
-							'options' => array( 'main' => $always )
+							'label' => __( 'Visitors See First', 'md' ),
+							'description' => __( 'What visitors see until they pick light or dark with the Style Chooser. Their device\'s setting shows dark to visitors whose device is in dark mode, and light to everyone else.', 'md' ),
+							'empty_label' => __( 'Their device\'s setting', 'md' ),
+							'options' => $starts
 						)
 					)
 				)
@@ -256,20 +262,25 @@ class md_colors extends md_api {
 						'rows' => $this->color_rows( array( 'site' ), array( 'link_color', 'muted_link_color' ) )
 					),
 					array(
+						'label' => __( 'Accent', 'md' ),
+						'description' => __( 'Emphasized words, ledes and your logo\'s accent.', 'md' ),
+						'rows' => $this->color_rows( array( 'site' ), array( 'accent_color' ) )
+					),
+					array(
 						'label' => __( 'Headings', 'md' ),
 						'description' => __( 'H1 to H6, and headings that link, like post titles.', 'md' ),
 						'rows' => $this->color_rows( array( 'site' ), array( 'headline_color', 'headline_link_color' ) )
 					),
 					array(
 						'label' => __( 'Status', 'md' ),
-						'description' => __( 'Errors, warnings and delete buttons.', 'md' ),
+						'description' => __( 'Errors, warnings, delete buttons and good news.', 'md' ),
 						'rows' => $this->color_rows( array( 'actions', 'status' ) )
 					)
 				)
 			),
 			'header' => array(
 				'icon' => 'dashicons-table-row-before',
-				'group' => $layout,
+				'group' => $site,
 				'label' => __( 'Header', 'md' ),
 				'description' => __( 'Header bar, menu and submenu colors.', 'md' ),
 				'keys' => array( array( 'colors', 'header' ) ),
@@ -289,7 +300,7 @@ class md_colors extends md_api {
 			),
 			'content' => array(
 				'icon' => 'dashicons-text-page',
-				'group' => $layout,
+				'group' => $site,
 				'label' => __( 'Content', 'md' ),
 				'description' => __( 'Colors for your content.', 'md' ),
 				'keys' => array( array( 'colors', 'content' ) ),
@@ -310,7 +321,7 @@ class md_colors extends md_api {
 		);
 		$sections['sidebar'] = array(
 			'icon' => 'dashicons-align-pull-right',
-			'group' => $layout,
+			'group' => $site,
 			'label' => __( 'Sidebar and Panel', 'md' ),
 			'description' => __( 'Colors for your sidebar and widget panel.', 'md' ),
 			'keys' => array( array( 'colors', 'sidebar' ), array( 'colors', 'panel' ) ),
@@ -329,7 +340,7 @@ class md_colors extends md_api {
 		);
 		$sections['footer'] = array(
 			'icon' => 'dashicons-table-row-after',
-			'group' => $layout,
+			'group' => $site,
 			'label' => __( 'Footer', 'md' ),
 			'description' => __( 'Colors for your footer.', 'md' ),
 			'keys' => array( array( 'colors', 'footer' ) ),
@@ -494,8 +505,8 @@ class md_colors extends md_api {
 	public function palette() {
 		$palette = $this->palette;
 		$editing = $this->styles()->editing();
-		$own_values = $this->styles()->values( $editing );
-		$own_colors = new md_design_colors( $own_values );
+		$style_values = $this->styles()->values( $editing );
+		$style_colors = new md_design_colors( $style_values );
 		$alternate = $this->palettes->alternate( $editing );
 		$source = $this->styles()->editing_source();
 		$hex_roles = $this->hex_roles( $this->colors->roles, $source['colors'] ?? array(), array() );
@@ -503,13 +514,11 @@ class md_colors extends md_api {
 		$alternate_defaults = array();
 		$current = array();
 
-		foreach ( $own_colors->base_palette() as $color_key => $color )
+		foreach ( $style_colors->base_palette() as $color_key => $color )
 			$palette_defaults[$color_key] = $color['hex'];
 
-		foreach ( $palette as $color_key => $color ) {
-			$current[$color_key] = $color['hex'];
-			$alternate_defaults[$color_key] = $own_values['colors']['alternate'][$color_key]['hex'] ?? $color['hex'];
-		}
+		foreach ( $palette as $color_key => $color )
+			$alternate_defaults[$color_key] = $style_values['colors']['alternate'][$color_key]['hex'] ?? $color['hex'];
 
 		$views = array(
 			'palette' => $palette_defaults,
@@ -531,10 +540,17 @@ class md_colors extends md_api {
 		$start = __( 'This style has one palette. Copy it or suggest a draft in the opposite scheme to start another, then adjust the colors and save.', 'md' );
 		$hex_note = sprintf( __( 'These colors are set to a hex value, so they stay the same with either palette. Pick a palette color for them to change too: %s.', 'md' ), implode( ', ', $hex_roles ) );
 		$remove = __( 'Remove this palette? This saves right away.', 'md' );
+		$printed = $this->colors;
+
+		if ( $editing !== md_active_style() )
+			$printed = new md_design_colors( $this->styles()->source( $editing ) );
+
+		foreach ( $printed->base_palette() as $color_key => $color )
+			$current[$color_key] = $color['hex'];
 
 		$fills = array(
 			'copy' => $current,
-			'draft' => $this->colors->opposite()
+			'draft' => $printed->opposite()
 		);
 
 		include md_template( 'admin/palette', true );

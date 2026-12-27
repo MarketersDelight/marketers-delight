@@ -73,7 +73,7 @@
 				<hr class="mb-third" />
 				<?php endif;
 
-				call_user_func( $fields['admin_callback'], $group, $type, $this, $row );
+				call_user_func( $fields['admin_callback'], $group, $type, $this, $row, $fields );
 			?>
 		</div>
 

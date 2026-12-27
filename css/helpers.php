@@ -20,8 +20,6 @@
 .text-right, .has-text-align-right { text-align: right; }
 .text-center, .has-text-align-center { text-align: center; }
 
-.lh1 { line-height: 1; }
-
 .caps { text-transform: uppercase; }
 
 .font-size {
@@ -68,6 +66,8 @@ cite, .tiny {
 	line-height: var(--md-h6-line-height);
 }
 
+.lh1 { line-height: 1; }
+
 .highlight {
 	background-color: var(--md-color-highlight);
 	padding-inline: var(--md-small);
@@ -91,7 +91,7 @@ cite, .tiny {
 .badge {
     background-color: var(--md-color-warning);
     border-radius: var(--md-border-radius);
-	color: var(--md-site-text-contrast);
+	color: var(--md-on-warning);
 	font-size: var(--md-font-size-tiny);
 	font-weight: normal;
 	line-height: 1;
@@ -233,10 +233,12 @@ cite, .tiny {
 	.reverse-mobile { flex-direction: row-reverse; }
 	.wrap-mobile { flex-wrap: wrap; }
 	.justify-center-mobile { justify-content: center; }
+	.justify-start-mobile { justify-content: flex-start; }
 	.items-center-mobile { align-items: center; }
 	.items-stretch-mobile { align-items: stretch; }
 	.width-full-mobile { width: 100%; }
 	.text-center-mobile { text-align: center; }
+	.text-start-mobile { text-align: start; }
 }
 
 /* WIDTHS */
@@ -260,9 +262,10 @@ cite, .tiny {
 	min-width: 0;
 }
 
+.wp-block-column[style*="flex-basis"] { flex-grow: 0; }
+
 @media (max-width: 781px) {
-	.wp-block-columns:not(.is-not-stacked-on-mobile) { flex-wrap: wrap; }
-	.wp-block-columns:not(.is-not-stacked-on-mobile) > .wp-block-column { flex-basis: 100%; }
+	.wp-block-columns:not(.is-not-stacked-on-mobile) { display: grid; }
 }
 
 .columns, [class*="columns-"] {
@@ -363,6 +366,7 @@ foreach ( array( 'scroll' => '', 'scroll-mobile' => '(max-width: 800px)' ) as $s
 		"\toverflow-x: auto;\n".
 		"\toverscroll-behavior-x: contain;\n".
 		"\tpadding: var(--md-scroll-inset, var(--md-half));\n".
+		"\tposition: relative;\n".
 		"\tscroll-padding-inline: var(--md-scroll-inset, var(--md-half));\n".
 		"\tscroll-snap-type: x mandatory;\n".
 		"\tscrollbar-width: none;\n".
@@ -396,10 +400,13 @@ echo ".pb-none { padding-block-end: 0; }\n";
 /* EDITOR COLORS */
 
 foreach ( $palette as $color_slug => $color_val ) {
-	echo ".has-$color_slug-background-color { background-color: $color_val; }\n".
+	echo ".has-$color_slug-background-color { --md-on-color: {$on_palette[$color_slug]['text']}; --md-on-color-link: {$on_palette[$color_slug]['link']}; background-color: $color_val; }\n".
+		 ".has-$color_slug-background-color:not(.wp-element-button, .button, input) { --md-action-primary: {$on_palette[$color_slug]['button']}; --md-action-outline: var(--md-action-primary); --md-action-primary-text: {$on_palette[$color_slug]['button_text']}; --md-button-bg: var(--md-action-primary); --md-button-text: var(--md-action-primary-text); }\n".
 		 ".has-$color_slug-border-color { border-color: $color_val; }\n".
 		 ".has-$color_slug-color, a.has-$color_slug-color { color: $color_val; }\n";
 }
+
+echo ".has-background:not(.has-text-color) { --md-accent: var(--md-on-color-link, currentColor); --md-headline-links: currentColor; --md-headlines: currentColor; --md-links: var(--md-on-color-link, currentColor); --md-links-muted: currentColor; --md-text-muted: color-mix(in srgb, currentColor 80%, transparent); color: var(--md-on-color, currentColor); }\n";
 
 echo ".has-text-color { --md-headlines: currentColor; --md-headline-links: currentColor; --md-text-muted: color-mix(in srgb, currentColor 80%, transparent); --md-links-muted: currentColor; }\n";
 

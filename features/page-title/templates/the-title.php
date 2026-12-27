@@ -21,13 +21,19 @@ md_title_position( 'before_title', $context, $args );
 
 do_action( "md_hook_before_{$context}_title" );
 
-if ( $has_inside )
+if ( $has_inside && ! $is_inside_byline )
 	echo '<div class="title-inline">';
 
-if ( ! empty( $title ) )
-	echo "<{$h} class=\"title{$h_class}\"{$h_style}>" . $title . "</{$h}>";
+if ( ! empty( $title ) ) {
+	echo "<{$h} class=\"title{$h_class}\"{$h_style}>" . $title;
 
-if ( $has_inside ) {
+	if ( $is_inside_byline )
+		md_byline( 'inside_title', $inside_args );
+
+	echo "</{$h}>";
+}
+
+if ( $has_inside && ! $is_inside_byline ) {
 	md_title_meta( 'inside_title', $context, $args );
 
 	echo '</div>';
@@ -36,6 +42,8 @@ if ( $has_inside ) {
 do_action( "md_hook_after_{$context}_title" );
 
 if ( isset( $args['description'] ) ) {
+	md_title_position( 'before_description', $context, $args );
+
 	md_description( $context, isset( $args['data'] ) ? array( 'description' => $args['data']['description'] ) : array() );
 
 	md_title_position( 'after_title', $context, $args );

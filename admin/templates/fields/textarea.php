@@ -5,6 +5,7 @@ if ( isset( $args['classes'] ) )
 	$classes[] = $args['classes'];
 $classes = join( ' ', $classes );
 $rows = ! empty( $args['rows'] ) ? intval( $args['rows'] ) : 6;
+$value = str_replace( '&amp;', '&', (string) $option );
 $attrs = array(
 	'name' => $name,
 	'id' => $id,
@@ -21,4 +22,4 @@ foreach ( $attrs as $key => $val )
 	$attr .= $val === true ? " $key" : ' ' . $key . '="' . esc_attr( $val ) . '"';
 ?>
 
-<textarea<?php echo $attr; ?>><?php echo esc_textarea( $option ); ?></textarea>
+<textarea<?php echo $attr; ?>><?php echo esc_textarea( $value ); ?></textarea>

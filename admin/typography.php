@@ -56,14 +56,14 @@ class md_typography extends md_api {
 		$values = $this->design()->values();
 		$defaults = $this->design()->defaults();
 		$defaults = $defaults['typography'];
-		$own_values = $this->styles()->values( $this->styles()->editing() );
-		$own = $own_values['typography'] ?? array();
+		$style_values = $this->styles()->values( $this->styles()->editing() );
+		$style_type = $style_values['typography'] ?? array();
 		$spacing = $values['typography']['h1']['letter_spacing'] ?? '';
 		$from_h1 = __( 'Inherit from <h1>', 'md' );
 		$body = $this->sizes( $defaults['body'] );
 		$body['bold'] = true;
-		$h1 = $this->heading_args( 'h1', $defaults, $own, __( 'Inherit from body', 'md' ) );
-		$h1['letters'] = array( 'spacing' => $own['h1']['letter_spacing'] ?? '', 'case' => __( 'Normal', 'md' ) );
+		$h1 = $this->heading_args( 'h1', $defaults, $style_type, __( 'Inherit from body', 'md' ) );
+		$h1['letters'] = array( 'spacing' => $style_type['h1']['letter_spacing'] ?? '', 'case' => __( 'Normal', 'md' ) );
 		$huge = $this->sizes( $defaults['huge'] );
 		$huge['font_family'] = array( 'placeholder' => $from_h1 );
 		$huge['font_weight'] = array( 'empty_label' => $from_h1 );
@@ -78,7 +78,7 @@ class md_typography extends md_api {
 		);
 
 		foreach ( array( 'h2', 'h3', 'h4', 'h5', 'h6' ) as $h ) {
-			$args = $this->heading_args( $h, $defaults, $own, $from_h1 );
+			$args = $this->heading_args( $h, $defaults, $style_type, $from_h1 );
 			$args['letters'] = array( 'spacing' => $spacing, 'case' => $from_h1 );
 			$headings[] = array(
 				'label' => sprintf( __( 'Heading (%s)', 'md' ), $h ),
@@ -178,13 +178,13 @@ class md_typography extends md_api {
 	 * @since 6.3
 	 */
 
-	private function heading_args( $h, $defaults, $own, $inherit ) {
+	private function heading_args( $h, $defaults, $style_type, $inherit ) {
 		$args = $this->sizes( $defaults[$h] );
 		$font = $inherit;
-		$weight = $own[$h]['font_weight'] ?? '';
+		$weight = $style_type[$h]['font_weight'] ?? '';
 
-		if ( ! empty( $own[$h]['font_family'] ) ) {
-			$families = explode( ',', $own[$h]['font_family'] );
+		if ( ! empty( $style_type[$h]['font_family'] ) ) {
+			$families = explode( ',', $style_type[$h]['font_family'] );
 			$font = trim( $families[0], " '\"" );
 		}
 

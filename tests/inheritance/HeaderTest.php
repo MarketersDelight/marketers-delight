@@ -28,4 +28,44 @@ class HeaderTest extends MD_InheritanceTestCase {
 		$this->assertStringNotContainsString( "sanitize_key( \$items['id'] )", $source );
 	}
 
+	private function menu_item( $id, $parent, $url, $classes = array() ) {
+		return (object) array(
+			'ID' => $id,
+			'menu_item_parent' => $parent,
+			'url' => $url,
+			'classes' => $classes,
+			'current' => in_array( 'current-menu-item', $classes, true )
+		);
+	}
+
+	public function test_a_post_marks_its_archive_link_and_not_its_term_links() {
+		require_once dirname( __DIR__, 2 ) . '/features/header/functions.php';
+		md_test_set_query( array( 'is_singular' => true, 'post_type' => 'post' ) );
+
+		$items = md_nav_menu_archive_context( array(
+			$this->menu_item( 1, 0, 'https://example.test/start/', array( 'current-menu-ancestor' ) ),
+			$this->menu_item( 2, 1, 'https://example.test/category/5/', array( 'current-post-ancestor', 'current-menu-parent' ) ),
+			$this->menu_item( 3, 0, 'https://example.test/post/' )
+		) );
+
+		$this->assertSame( array(), array_values( $items[0]->classes ) );
+		$this->assertSame( array(), array_values( $items[1]->classes ) );
+		$this->assertSame( array( 'current-menu-item' ), array_values( $items[2]->classes ) );
+	}
+
+	public function test_a_dropdown_holding_the_current_post_stays_marked() {
+		require_once dirname( __DIR__, 2 ) . '/features/header/functions.php';
+		md_test_set_query( array( 'is_singular' => true, 'post_type' => 'post' ) );
+
+		$items = md_nav_menu_archive_context( array(
+			$this->menu_item( 1, 0, 'https://example.test/start/', array( 'current-menu-ancestor', 'current-menu-parent' ) ),
+			$this->menu_item( 2, 1, 'https://example.test/this-post/', array( 'current-menu-item' ) ),
+			$this->menu_item( 3, 0, 'https://example.test/post/' )
+		) );
+
+		$this->assertSame( array( 'current-menu-ancestor' ), array_values( $items[0]->classes ) );
+		$this->assertSame( array( 'current-menu-item' ), array_values( $items[1]->classes ) );
+		$this->assertSame( array( 'current-menu-item' ), array_values( $items[2]->classes ) );
+	}
+
 }

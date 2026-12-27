@@ -97,7 +97,7 @@ class ButtonsTest extends MD_TestCase {
 
 		$this->assertSame( ' --md-button-bg: var(--md-form-button-bg); --md-button-text: var(--md-form-button-text); --md-button-border: var(--md-form-button-border); --md-button-shadow: var(--md-form-button-shadow);', $buttons['form'] );
 		$this->assertSame( 'transparent', $variables['form-button-bg'] );
-		$this->assertSame( 'var(--md-action-primary)', $variables['form-button-text'] );
+		$this->assertSame( 'var(--md-action-outline)', $variables['form-button-text'] );
 		$this->assertSame( '3px solid currentColor', $variables['form-button-border'] );
 		$this->assertSame( 'var(--md-button-shadow)', $variables['form-button-shadow'] );
 	}
@@ -105,7 +105,7 @@ class ButtonsTest extends MD_TestCase {
 	public function test_variant_css_is_variables_only() {
 		$css = ( new md_design )->button_vars( 'outline' );
 
-		$this->assertSame( ' --md-button-bg: transparent; --md-button-text: var(--md-action-primary); --md-button-border: 3px solid currentColor;', $css );
+		$this->assertSame( ' --md-button-bg: transparent; --md-button-text: var(--md-action-outline); --md-button-border: 3px solid currentColor;', $css );
 		$this->assertSame( '', ( new md_design )->button_vars( 'nope' ) );
 	}
 

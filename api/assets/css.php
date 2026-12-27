@@ -125,8 +125,15 @@ class md_css {
 		$templates = array_merge( $templates, apply_filters( 'md_dropins_css_templates', array() ) );
 		$templates = apply_filters( 'md_style_css_templates', $templates );
 
-		if ( $this->style !== 'default' )
-			$templates['styles'] = array( 'path' => '', 'scope' => ':root' );
+		if ( $this->style !== 'default' ) {
+			$styles = new md_styles;
+			$scope = ':root';
+
+			if ( count( $styles->active_styles() ) > 1 )
+				$scope = ':root:where(:not([data-md-style]))';
+
+			$templates['styles'] = array( 'path' => '', 'scope' => $scope );
+		}
 
 		$child = get_stylesheet_directory() . '/style.css';
 
@@ -226,6 +233,8 @@ class md_css {
 				return $result;
 		}
 
+		$this->compile_layers();
+
 		if ( class_exists( 'WP_Theme_JSON_Resolver' ) )
 			WP_Theme_JSON_Resolver::clean_cached_data();
 
@@ -296,6 +305,8 @@ class md_css {
 		$theme_url = wp_make_link_relative( get_stylesheet_directory_uri() );
 
 		$colors = $values['colors'];
+		$color_css = $this->color_css( $colors, $design->color_references() );
+		$logo_colors = $design->logo_colors();
 		$fonts = $design->fonts( $values );
 		$fonts = $design_css->fonts( $fonts );
 		$effects = $design->effects();
@@ -338,7 +349,8 @@ class md_css {
 		$logo_width = $design_css->css( 'logo-width', $logo_desktop, 'none' );
 		$logo_width_mobile = $design_css->css( 'logo-width-mobile', $logo_mobile, 'var(--md-logo-width)' );
 		$sizes = $design_css->sizes( $values['typography'] );
-		$typography = array(
+		$typography = $values['typography'];
+		$text_styles = array(
 			'body' => $design_css->letters( $values['typography']['body'] ),
 			'heading' => $design_css->letters( $h1, 'heading' ),
 			'header' => $design_css->typography( $values['typography']['header'], 'header' ),
@@ -363,8 +375,12 @@ class md_css {
 		$comment_space = $design_css->css( 'comment-space', ( $values['typography']['body']['line_height']['mobile'] - $spacers['small']['desktop'] ) . 'px' );
 		$submenu_px = md_setting( array( 'header', 'submenu_width' ), ( $spacers['double']['desktop'] * 5 ) );
 		$submenu_width = $design_css->css( 'submenu-width', $submenu_px . 'px' );
+		$chooser = new md_style_chooser;
+		$style_chooser = $chooser->used();
 		$palette = array();
 		$palette_variables = array( 'background', 'surface', 'card', 'primary', 'secondary', 'tertiary', 'divider', 'highlight', 'text-main' => 'text', 'text-secondary', 'white' );
+
+		$on_palette = array();
 
 		foreach ( $design_colors->editor_colors() as $color ) {
 			$slug = $color['slug'];
@@ -374,7 +390,54 @@ class md_css {
 				$palette[$slug] = "var(--md-color-$name)";
 			else
 				$palette[$slug] = $design_css->css( "color-$slug", $color['color'] );
+
+			$choices = array(
+				array( $colors['site']['text_color'], $color_css['site']['text_color'] ),
+				array( $colors['site']['link_color'], $color_css['site']['link_color'] ),
+				array( $colors['palette']['text-main'], 'var(--md-color-text)' ),
+				array( $colors['actions']['primary']['bg_color'], $color_css['actions']['primary']['bg_color'] ),
+				array( $colors['actions']['primary']['text_color'], $color_css['actions']['primary']['text_color'] ),
+				array( $color['color'], $palette[$slug] )
+			);
+			$on_text = $design_colors->text_on( $color['color'], $colors['site']['text_color'] );
+			$on_link = $design_colors->text_on( $color['color'], $colors['site']['link_color'] );
+			$on_button = $colors['actions']['primary']['bg_color'];
+			$on_button_text = $colors['actions']['primary']['text_color'];
+
+			if ( md_color_contrast( $on_button, $color['color'] ) < 3 ) {
+				$on_button = $on_text;
+				$on_button_text = $color['color'];
+			}
+
+			$on_palette[$slug] = array(
+				'text' => $design_css->css( "on-$slug", $this->color_ref( $on_text, $choices ) ),
+				'link' => $design_css->css( "on-$slug-link", $this->color_ref( $on_link, $choices ) ),
+				'button' => $design_css->css( "on-$slug-button", $this->color_ref( $on_button, $choices ) ),
+				'button_text' => $design_css->css( "on-$slug-button-text", $this->color_ref( $on_button_text, $choices ) )
+			);
 		}
+
+		$status = $colors['actions']['status'];
+		$fills = array(
+			'accent' => $colors['site']['accent_color'],
+			'danger' => $status['danger_color'],
+			'warning' => $status['warning_color'],
+			'success' => $status['success_color']
+		);
+		$text_choices = array(
+			array( $colors['site']['contrast_text_color'], 'var(--md-site-text-contrast)' ),
+			array( $colors['palette']['text-main'], 'var(--md-color-text)' )
+		);
+
+		foreach ( $fills as $fill => $hex ) {
+			$on_fill = $design_colors->text_on( $hex, $colors['site']['contrast_text_color'] );
+			$design_css->css( "on-$fill", $this->color_ref( $on_fill, $text_choices ) );
+		}
+
+		$outline = $color_css['actions']['primary']['bg_color'];
+
+		if ( md_color_contrast( $colors['actions']['primary']['bg_color'], $colors['site']['bg_color'] ) < 4.5 )
+			$outline = $color_css['site']['text_color'];
 
 		$gradients = $design_colors->editor_gradients( $palette );
 		$color_scheme = md_color_is_light( $colors['palette']['background'] ) ? 'light' : 'dark';
@@ -388,7 +451,7 @@ class md_css {
 		$double = $spacers['double']['desktop'];
 		$triple = $spacers['triple']['desktop'];
 
-		$advanced_blocks = md_setting( array( 'settings', 'head', 'blocks' ) );
+		$advanced_blocks = ! md_setting( array( 'settings', 'head', 'core_blocks' ) );
 		$gutter_width = round( ( $site_width - $post_width ) / 2 );
 		$breakout = ( $gutter_width / $post_width ) * 100;
 
@@ -499,28 +562,210 @@ class md_css {
 	}
 
 	/**
-	 * What a page needs to show another style too: its --md-* variables that
-	 * differ from the active style's, its fonts and css.php, under its scope.
+	 * Another style's main layer: its variables that differ from the active style's,
+	 * its fonts and css.php. Its alternate layer holds only the variables its other
+	 * palette changes, and loads after the main one.
 	 *
 	 * @since 6.3
 	 */
 
-	public function layer( $slug ) {
-		$active = new md_css;
-		$style = new md_css( $slug );
+	public function layer( $slug, $palette = 'main' ) {
+		$palettes = new md_palettes;
+		$main = $palettes->source( $slug, 'main' );
+		$style = new md_css( $slug, $main );
+		$style_variables = $style->variables();
 		$scope = '[data-md-style="' . $slug . '"]';
-		$changed = array_diff_assoc( $style->variables(), $active->variables() );
+		$selector = ":root$scope";
 		$css = '';
+
+		if ( $palette === 'alternate' ) {
+			$alternate_source = $palettes->source( $slug, 'alternate' );
+			$alternate = new md_css( $slug, $alternate_source );
+			$alternate_variables = $alternate->variables();
+			$changed = array_diff_assoc( $alternate_variables, $style_variables );
+			$selector .= '[data-md-palette="alternate"]';
+		}
+		else {
+			$active = new md_css;
+			$active_variables = $active->variables();
+			$changed = array_diff_assoc( $style_variables, $active_variables );
+		}
 
 		foreach ( $changed as $name => $value )
 			$css .= "\t$name: $value;\n";
 
 		if ( $css )
-			$css = "$scope {\n$css}\n\n";
+			$css = "$selector {\n$css}\n\n";
 
-		$style->files['layer'] = array( 'templates' => array( 'styles' => array( 'path' => '', 'scope' => $scope ) ) );
+		if ( $palette === 'main' ) {
+			$style->files['layer'] = array( 'templates' => array( 'styles' => array( 'path' => '', 'scope' => $scope ) ) );
+			$css .= $style->render( 'layer' );
+		}
 
-		return $css . $style->render( 'layer' );
+		return $css;
+	}
+
+	/**
+	 * The active style's alternate palette, once, for [data-md-palette="alternate"]
+	 * (the head script sets it). Without JavaScript, a style that starts on it, or on the
+	 * device's scheme, gets the palette colors. Empty without an alternate.
+	 *
+	 * @since 6.3
+	 */
+
+	public function palette_layer() {
+		$palettes = new md_palettes;
+		$source = $palettes->source( $this->style, 'alternate' );
+		$alternate = new md_css( $this->style, $source );
+		$alternate_variables = $alternate->variables();
+		$variables = $this->variables();
+		$changed = array_diff_assoc( $alternate_variables, $variables );
+		$lines = '';
+		$fallback = '';
+		$colors = '';
+		$css = '';
+
+		foreach ( $changed as $name => $value ) {
+			$lines .= "\n\t$name: $value;";
+
+			if ( strpos( $name, '--md-color-' ) === 0 ) {
+				$fallback .= "\n\t\t$name: $value;";
+				$colors .= "\n\t$name: $value;";
+			}
+		}
+
+		$start = $palettes->start( $this->style );
+
+		if ( $fallback && $start === 'device' ) {
+			$scheme = $palettes->scheme( $this->style, 'alternate' );
+			$css .= "@media (prefers-color-scheme: $scheme) {\n\t:root:not([data-md-style]):not([data-md-palette]) {{$fallback}\n\t}\n}\n\n";
+		}
+		elseif ( $fallback && $start === 'alternate' )
+			$css .= ":root:not([data-md-style]):not([data-md-palette]) {{$colors}\n}\n\n";
+
+		if ( $lines ) {
+			$css .= ":root:not([data-md-style])[data-md-palette=\"alternate\"] {{$lines}\n}\n";
+			$main_scheme = $palettes->scheme( $this->style, 'main' );
+			$css .= $this->cover_palette( $variables, $changed, $main_scheme );
+		}
+
+		return $css;
+	}
+
+	/**
+	 * Covers with a fixed color that suits the main palette keep that palette under
+	 * the alternate: its changed colors and every variable built on them.
+	 *
+	 * @since 6.3
+	 */
+
+	private function cover_palette( $variables, $changed, $scheme ) {
+		$kept = $changed;
+		$class = $scheme === 'light' ? 'text-dark' : 'text-white';
+		$lines = '';
+
+		do {
+			$count = count( $kept );
+
+			foreach ( $variables as $name => $value ) {
+				if ( isset( $kept[$name] ) || ! preg_match_all( '/var\((--[\w-]+)/', $value, $used ) )
+					continue;
+
+				$uses = array_flip( $used[1] );
+
+				if ( array_intersect_key( $uses, $kept ) )
+					$kept[$name] = $value;
+			}
+		} while ( count( $kept ) !== $count );
+
+		$main = array_intersect_key( $variables, $kept );
+
+		foreach ( $main as $name => $value )
+			$lines .= "\n\t$name: $value;";
+
+		return "\n:where(:root:not([data-md-style])[data-md-palette=\"alternate\"] .cover.fixed-color.$class) {{$lines}\n}\n";
+	}
+
+	/**
+	 * Write the files visitors load for other palettes and styles: the active
+	 * style's alternate, and each other active style's palettes. Files for styles
+	 * that are no longer active are deleted.
+	 *
+	 * @since 6.3
+	 */
+
+	private function compile_layers() {
+		$styles = new md_styles;
+		$palettes = new md_palettes;
+		$written = array();
+		$palette_css = $this->palette_layer();
+
+		if ( $palette_css ) {
+			$file = "layer-{$this->style}-alternate.css";
+			$this->compiled->write( $file, $palette_css );
+			$written[] = $file;
+		}
+
+		foreach ( $styles->active_styles() as $slug ) {
+			if ( $slug === $this->style )
+				continue;
+
+			$names = array( 'main' );
+
+			if ( $palettes->alternate( $slug ) )
+				$names[] = 'alternate';
+
+			foreach ( $names as $palette ) {
+				$file = "layer-$slug-$palette.css";
+				$layer = $this->layer( $slug, $palette );
+				$layer = $this->clean( $layer );
+				$this->compiled->write( $file, $layer );
+				$written[] = $file;
+			}
+		}
+
+		foreach ( $this->compiled->find( 'layer-*.css' ) as $file )
+			if ( ! in_array( $file, $written, true ) )
+				$this->compiled->delete( $file );
+	}
+
+	/**
+	 * Color roles as CSS values: var(--md-color-*) where a role comes from a palette
+	 * color, so palette files only change the palette, and the hex otherwise.
+	 *
+	 * @since 6.3
+	 */
+
+	private function color_css( $colors, $references ) {
+		$names = array( 'text-main' => 'text' );
+
+		foreach ( $colors as $key => $value ) {
+			$reference = $references[$key] ?? '';
+
+			if ( is_array( $value ) )
+				$colors[$key] = $this->color_css( $value, (array) $reference );
+			elseif ( is_string( $reference ) && $reference !== '' )
+				$colors[$key] = 'var(--md-color-' . ( $names[$reference] ?? $reference ) . ')';
+		}
+
+		return $colors;
+	}
+
+	/**
+	 * The CSS value for a chosen color: the reference paired with the first choice
+	 * of the same color, or the color itself.
+	 *
+	 * @since 6.3
+	 */
+
+	private function color_ref( $hex, $choices ) {
+		$ref = $hex;
+
+		foreach ( $choices as $choice )
+			if ( $ref === $hex && is_string( $choice[0] ) && strtolower( $choice[0] ) === strtolower( $hex ) )
+				$ref = $choice[1];
+
+		return $ref;
 	}
 
 	/**

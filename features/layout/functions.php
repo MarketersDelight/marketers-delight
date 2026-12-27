@@ -17,7 +17,7 @@ function md_filter_template() {
  */
 
 function md_has_builder() {
-	return (bool) md_meta( array( 'layout', 'content', 'builder' ) );
+	return ( is_singular() || is_404() ) && (bool) md_post_meta( array( 'layout', 'content', 'builder' ), true );
 }
 
 /**
@@ -66,8 +66,14 @@ function md_content_box() {
 		return;
 
 	$has_builder = md_has_builder();
-	$loop_classes = md_loop_classes();
-	$loop_classes = $loop_classes['loop'];
+	$loop = md_get_loop();
+	$loop_classes = $loop['loop_classes'];
+	$wrap_class = 'inner';
+
+	if ( $has_builder )
+		$wrap_class = 'builder';
+	elseif ( ! empty( $loop['rows'] ) )
+		$wrap_class = 'rows';
 
 	include md_template( 'features', 'layout/content-box', true );
 }
@@ -86,6 +92,13 @@ function md_content_box_classes() {
 
 		if ( md_get_layout_toggle( array( 'sidebar', 'alt' ) ) )
 			$classes[] = 'sidebar-left';
+
+		$sidebar_id = md_get_layout_id( 'sidebar' );
+
+		if ( md_setting( array( 'settings', 'sidebars', $sidebar_id, 'sticky', 'last' ) ) )
+			$classes[] = 'sidebar-sticky-last';
+		elseif ( md_setting( array( 'settings', 'sidebars', $sidebar_id, 'sticky', 'enable' ) ) )
+			$classes[] = 'sidebar-sticky';
 	}
 	else $classes[] = 'expanded';
 

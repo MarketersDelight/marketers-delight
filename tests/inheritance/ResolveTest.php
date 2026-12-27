@@ -80,18 +80,30 @@ class ResolveTest extends MD_InheritanceTestCase {
 		$this->assertSame( array( 'value' => 'plain', 'source' => 'site' ), md_value( array( 'key' => array( 'colors', 'design' ), 'source' => true ) ) );
 	}
 
-	public function test_tag_and_date_pages_read_the_post_type_then_the_site() {
+	public function test_tag_pages_read_the_post_type_then_the_site() {
 		md_test_set_option( 'marketers_delight', array(
 			'cta' => array( 'text' => 'Site' ),
 			'post' => array( 'loop' => array( 'columns' => 3 ) )
 		) );
+		md_test_set_query( array( 'is_tag' => true, 'post_type' => 'post' ) );
 
-		foreach ( array( 'is_tag', 'is_date' ) as $page ) {
-			md_test_set_query( array( $page => true, 'post_type' => 'post' ) );
+		$this->assertSame( 3, md_value( array( 'key' => array( 'loop', 'columns' ), 'page' => true ) ) );
+		$this->assertSame( 'Site', md_value( array( 'key' => array( 'cta', 'text' ), 'page' => true ) ) );
+	}
 
-			$this->assertSame( 3, md_value( array( 'key' => array( 'loop', 'columns' ), 'page' => true ) ) );
-			$this->assertSame( 'Site', md_value( array( 'key' => array( 'cta', 'text' ), 'page' => true ) ) );
-		}
+	public function test_date_pages_read_the_site_but_keep_the_post_type_loop() {
+		md_test_set_option( 'marketers_delight', array(
+			'cta' => array( 'text' => 'Site' ),
+			'post' => array( 'cta' => array( 'text' => 'Blog' ), 'loop' => array( 'columns' => 3, 'loop_type' => 'category_posts' ) )
+		) );
+		md_test_set_query( array( 'is_date' => true, 'is_archive' => true, 'post_type' => 'post' ) );
+
+		$this->assertSame( 'Site', md_value( array( 'key' => array( 'cta', 'text' ), 'page' => true ) ) );
+
+		$loop = md_get_loop();
+
+		$this->assertSame( 3, $loop['columns'] );
+		$this->assertArrayNotHasKey( 'by_category', $loop );
 	}
 
 	public function test_tag_pages_skip_the_post_type_when_it_should_not_inherit() {

@@ -4,6 +4,7 @@ $type = ! empty( $args['hidden'] ) ? 'hidden' : ( $args['type'] === 'date' ? 'da
 $has_option = array_key_exists( 'option', $args );
 $option = $has_option ? $args['option'] : $option;
 $value = ! $has_option && isset( $args['default'] ) && $option == '' ? $args['default'] : $option;
+$value = str_replace( '&amp;', '&', (string) $value );
 $readonly = isset( $args['readonly'] ) || ( ! empty( $args['readonly_after_save'] ) && ! empty( $option ) );
 $classes = array( 'regular-text' );
 

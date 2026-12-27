@@ -284,4 +284,44 @@ class UpgradeTest extends MD_TestCase {
 
 		$this->assertSame( $settings, get_option( 'marketers_delight' ) );
 	}
+
+	public function test_63_restores_core_blocks_and_block_widgets_where_they_were_off() {
+		$upgraded = ( new md_upgrade )->restore_wp_defaults( array( 'version' => '6.2.4', 'settings' => array( 'title' => 'Site' ) ) );
+
+		$this->assertSame( array( 'core_blocks' => true, 'block_widgets' => true ), $upgraded['settings']['head'] );
+	}
+
+	public function test_63_removes_old_keys_where_they_were_on() {
+		$upgraded = ( new md_upgrade )->restore_wp_defaults( array( 'version' => '6.2.4', 'settings' => array( 'title' => 'Site', 'head' => array( 'blocks' => true, 'widgets' => true, 'wpjson' => true ) ) ) );
+
+		$this->assertSame( array( 'title' => 'Site', 'head' => array( 'wpjson' => true ) ), $upgraded['settings'] );
+	}
+
+	public function test_63_removes_an_emptied_settings_group() {
+		$upgraded = ( new md_upgrade )->restore_wp_defaults( array( 'version' => '6.2.4', 'settings' => array( 'head' => array( 'blocks' => true, 'widgets' => true ) ) ) );
+
+		$this->assertSame( array( 'version' => '6.2.4' ), $upgraded );
+	}
+
+	public function test_63_handles_each_setting_on_its_own() {
+		$upgraded = ( new md_upgrade )->restore_wp_defaults( array( 'settings' => array( 'head' => array( 'widgets' => true ) ) ) );
+
+		$this->assertSame( array( 'core_blocks' => true ), $upgraded['settings']['head'] );
+	}
+
+	public function test_63_saves_its_version_with_the_change_so_a_second_run_skips() {
+		update_option( 'marketers_delight', array( 'version' => '6.2.4', 'settings' => array( 'head' => array( 'blocks' => true ) ) ) );
+		$upgrade = new md_upgrade;
+
+		$this->assertTrue( $upgrade->upgrade_63() );
+		$this->assertSame( array( 'version' => '6.3', 'settings' => array( 'head' => array( 'block_widgets' => true ) ) ), get_option( 'marketers_delight' ) );
+		$this->assertSame( '6.3', $upgrade->saved_version() );
+	}
+
+	public function test_63_leaves_new_installs_on_the_new_defaults() {
+		$upgrade = new md_upgrade;
+
+		$this->assertSame( array(), $upgrade->restore_wp_defaults( array() ) );
+		$this->assertSame( array( 'version' => '6.3' ), $upgrade->restore_wp_defaults( array( 'version' => '6.3' ) ) );
+	}
 }

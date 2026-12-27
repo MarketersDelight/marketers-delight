@@ -16,10 +16,12 @@ do_action( "md_hook_{$context}_title_top" );
 
 if ( $has_inner ) {
 	echo '<div class="inner">';
-	do_action( "md_hook_{$context}_title_inner_top" );
+
+	if ( ! $top_in_wrap )
+		do_action( "md_hook_{$context}_title_inner_top" );
 }
 
-if ( $context != 'post' )
+if ( $title_full_media )
 	md_featured_media( $context, array(
 		'media' => $data['media'],
 		'show_image' => array( 'above_headline' )
@@ -49,6 +51,8 @@ if ( $media && in_array( $media_position, $title_images, true ) ) {
 	echo '</div>';
 
 	if ( ! $has_title_text ) {
+		md_title_position( 'before_description', $context, $args );
+
 		md_description( $context, array( 'description' => $data['description'] ) );
 
 		md_title_position( 'after_title', $context, $args );
@@ -69,20 +73,31 @@ else {
 	if ( $has_wrap )
 		echo '<div class="wrap">';
 
+	if ( $top_in_wrap )
+		do_action( "md_hook_{$context}_title_inner_top" );
+
 	if ( $args['aside'] )
 		echo '<div class="title-main">';
 
 	md_the_title( $context, $args );
 
-	if ( $context != 'post' )
+	if ( $title_full_media && ! $below_after_byline )
 		md_featured_media( $context, array(
 			'media' => $data['media'],
 			'show_image' => array( 'below_headline' )
 		) );
 
+	md_title_position( 'before_description', $context, $args );
+
 	md_description( $context, array( 'description' => $data['description'] ) );
 
 	md_title_position( 'after_title', $context, $args );
+
+	if ( $title_full_media && $below_after_byline )
+		md_featured_media( $context, array(
+			'media' => $data['media'],
+			'show_image' => array( 'below_headline' )
+		) );
 
 	if ( $args['aside'] ) {
 		echo '</div><div class="title-aside">';
@@ -95,7 +110,7 @@ else {
 	if ( $has_wrap )
 		echo '</div>';
 
-	if ( $context != 'post' )
+	if ( $title_full_media )
 		md_featured_media( $context, array(
 			'media' => $data['media'],
 			'show_image' => array( 'center' )

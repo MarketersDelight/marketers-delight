@@ -25,35 +25,18 @@ function md_get_title( $context = 'post' ) {
 	// Titles outside a loop like post type archives, category, etc.
 
 	if ( is_tax() || is_category() || is_tag() ) {
-		$title = md_term_meta( array( 'hero', 'archives_title' ) );
-
-		if ( ! $title )
-			$title = md_value( array(
-				'key' => 'archives_title',
-				'default' => single_term_title( '', false ),
-				'page' => true,
-				'inherit_post_type' => false
-			) );
-
-		$title = md_parse_text( $title, 'term' );
+		$term_title = single_term_title( '', false );
+		$title = md_parse_text( md_archive_value( 'archives_title', $term_title ), 'term' );
 	}
 	elseif ( is_home() || is_post_type_archive() || is_singular( 'post' ) ) {
 		$post_type_title = post_type_archive_title( '', false );
-		$title = md_parse_text( md_value( array(
-			'key' => 'archives_title',
-			'default' => $post_type_title,
-			'post_type' => md_get_post_type()
-		) ), 'archive' );
+		$title = md_parse_text( md_archive_value( 'archives_title', $post_type_title ), 'archive' );
 	}
 	elseif ( is_search() )
 		$title = sprintf( esc_html__( 'Search Results For: %s', 'md' ), '<span class="search-query">' . get_search_query() . '</span>' );
 	elseif ( is_author() ) {
-		$title = md_value( array(
-			'key' => 'archives_title',
-			'default' => get_the_author_meta( 'display_name', get_queried_object_id() ),
-			'post_type' => 'author'
-		) );
-		$title = md_parse_text( $title, 'archive' );
+		$author_name = get_the_author_meta( 'display_name', get_queried_object_id() );
+		$title = md_parse_text( md_archive_value( 'archives_title', $author_name ), 'archive' );
 	}
 	elseif ( is_year() )
 		$title = get_the_date( 'Y' ) ?: get_query_var( 'year' );
@@ -63,6 +46,36 @@ function md_get_title( $context = 'post' ) {
 		$title = get_the_date( 'F j, Y' ) ?: date_i18n( 'F j, Y', mktime( 0, 0, 0, (int) get_query_var( 'monthnum' ), (int) get_query_var( 'day' ), (int) get_query_var( 'year' ) ) );
 
 	return wp_kses_post( trim( (string) $title ) );
+}
+
+/**
+ * An archive's Page Title setting (archives_title, archives_text...) for the page
+ * being viewed: a term's own, then its taxonomy's; a post type's or author's. A
+ * single post reads its post type's, for the archive header shown above it.
+ *
+ * @since 6.2.3
+ */
+
+function md_archive_value( $key, $default = '' ) {
+	$value = '';
+	$args = array(
+		'key' => $key,
+		'default' => $default,
+		'page' => true,
+		'inherit_post_type' => false
+	);
+
+	if ( is_singular() ) {
+		$args['page'] = false;
+		$args['post_type'] = md_get_post_type();
+	}
+	elseif ( is_category() || is_tag() || is_tax() )
+		$value = md_term_meta( array( 'hero', $key ) );
+
+	if ( ! $value )
+		$value = md_value( $args );
+
+	return $value;
 }
 
 /**
@@ -79,26 +92,8 @@ function md_title_size( $context = 'post' ) {
 		if ( md_is_queried_post() )
 			$size = md_post_meta( array( 'page_text', 'title_size' ) );
 	}
-	elseif ( is_home() || is_post_type_archive() || is_singular( 'post' ) )
-		$size = md_value( array(
-			'key' => 'archives_title_size',
-			'post_type' => md_get_post_type()
-		) );
-	elseif ( is_tax() || is_category() || is_tag() ) {
-		$size = md_term_meta( array( 'hero', 'archives_title_size' ) );
-
-		if ( ! $size )
-			$size = md_value( array(
-				'key' => 'archives_title_size',
-				'page' => true,
-				'inherit_post_type' => false
-			) );
-	}
-	elseif ( is_author() )
-		$size = md_value( array(
-			'key' => 'archives_title_size',
-			'post_type' => 'author'
-		) );
+	elseif ( is_home() || is_post_type_archive() || is_singular( 'post' ) || is_tax() || is_category() || is_tag() || is_author() )
+		$size = md_archive_value( 'archives_title_size' );
 
 	return $size === 'huge' ? 'huge' : '';
 }
@@ -114,13 +109,15 @@ function md_title_data( $context = 'post', $args = array() ) {
 		return array();
 
 	$is_page = $context === 'page';
+	$loop = ! empty( $args['loop'] ) ? $args['loop'] : md_get_loop();
+	$is_queried_post = ! $is_page && empty( $loop['query'] ) && md_is_queried_post();
 
 	// Don't show title under conditions
 
 	if ( $is_page && md_value( array( 'key' => array( 'layout', 'content', 'headline' ), 'page' => true ) ) )
 		return array();
 
-	if ( ! $is_page && md_is_queried_post() && md_meta( array( 'layout', 'content', 'headline' ) ) )
+	if ( $is_queried_post && md_meta( array( 'layout', 'content', 'headline' ) ) )
 		return array();
 
 	$title = md_get_title( $context );
@@ -129,18 +126,28 @@ function md_title_data( $context = 'post', $args = array() ) {
 		return array();
 
 	$cover = md_cover( $context );
-	$has_header_cover = md_has_header_cover( $context, $cover );
+	$has_header_cover = $is_page || $is_queried_post ? md_has_header_cover( $context, $cover ) : false;
 
-	if ( $has_header_cover && in_the_loop() && md_is_queried_post() )
+	if ( $has_header_cover && in_the_loop() )
 		return array();
+
+	// With no content to read or click, an untitled post shows its first words, else its type's name
+
+	if ( ! $title && ! $is_page && ! $is_queried_post && ( $loop['content'] ?? '' ) === 'hide' ) {
+		$post_type = get_post_type_object( get_post_type() );
+		$title = md_first_words( get_post(), 14 );
+
+		if ( ! $title && $post_type )
+			$title = $post_type->labels->singular_name;
+
+		$title = esc_html( $title );
+	}
 
 	// Ok, show title. Posts in a loop use that loop's settings, like a Query Loop's
 
-	$loop = ! empty( $args['loop'] ) ? $args['loop'] : md_get_loop();
+	$media = apply_filters( 'md_title_media', md_has_media( $context, array( 'loop' => $loop, 'in_title' => true ) ), $context );
 
-	$media = apply_filters( 'md_title_media', md_has_media( $context, array( 'loop' => $loop ) ), $context );
-
-	return array(
+	$data = array(
 		'title' => $title,
 		'size' => md_title_size( $context ),
 		'description' => md_get_description( $context ),
@@ -153,6 +160,15 @@ function md_title_data( $context = 'post', $args = array() ) {
 		'has_sidebar' => md_has_sidebar(),
 		'loop' => $loop
 	);
+
+	if ( $is_page && is_paged() && apply_filters( 'md_title_slim_paged', true ) ) {
+		$data['description'] = '';
+		$data['media'] = null;
+		$data['cta'] = array();
+		$data['archive_meta'] = array();
+	}
+
+	return $data;
 }
 
 /**
@@ -181,11 +197,19 @@ function md_the_title( $context = 'post', $args = array() ) {
 		if ( $h !== "h$level" )
 			$h_class = " h$level" . $h_class;
 
-		if ( ! empty( $title ) )
-			$title = '<a href="' . get_permalink() . '">' . $title . '</a>';
+		if ( ! empty( $title ) ) {
+			$link_class = '';
+
+			if ( ( $args['loop']['content'] ?? '' ) !== 'full' )
+				$link_class = ' class="clickable"';
+
+			$title = '<a href="' . get_permalink() . '"' . $link_class . '>' . $title . '</a>';
+		}
 	}
 
 	$has_inside = md_has_title_meta( 'inside_title', $context, $args );
+	$is_inside_byline = $has_inside && $context === 'post';
+	$inside_args = array_merge( $args, array( 'html' => 'span' ) );
 	$has_category_icon = ! empty( $args['category_icon'] );
 
 	include md_template( 'features', 'page-title/the-title', true );
@@ -202,6 +226,7 @@ function md_title_meta_positions() {
 	return array(
 		'before_title' => __( 'Before Title', 'md' ),
 		'inside_title' => __( 'Inside Title', 'md' ),
+		'before_description' => __( 'Before Description', 'md' ),
 		'after_title' => __( 'After Title', 'md' ),
 		'byline_aside' => __( 'Title Aside', 'md' )
 	);
@@ -256,21 +281,26 @@ function md_get_title_cta_position( $args = array() ) {
 
 /**
  * Print everything placed at one title position: its meta, then the CTA
- * and foot text when the CTA is placed there.
+ * and foot text. After an archive's title, the meta comes last instead.
  *
  * @since 6.1
  */
 
 function md_title_position( $position, $context, $args = array() ) {
-	md_title_meta( $position, $context, $args );
+	$meta_last = $context != 'post' && $position === 'after_title';
 
-	if ( md_get_title_cta_position( $args ) !== $position )
-		return;
+	if ( ! $meta_last )
+		md_title_meta( $position, $context, $args );
 
-	md_cta( $context, $args['data']['cta'] ?? array() );
+	if ( md_get_title_cta_position( $args ) === $position ) {
+		md_cta( $context, $args['data']['cta'] ?? array() );
 
-	if ( ! empty( $args['data']['foot'] ) )
-		echo '<p class="foot">' . $args['data']['foot'] . '</p>';
+		if ( ! empty( $args['data']['foot'] ) )
+			echo '<p class="foot">' . $args['data']['foot'] . '</p>';
+	}
+
+	if ( $meta_last )
+		md_title_meta( $position, $context, $args );
 }
 
 /**
@@ -317,13 +347,32 @@ function md_title_template( $context, $data, $args = array() ) {
 	$has_inner = ( $has_header_cover || ! empty( $args['inner'] ) ) && ! md_in_inner();
 	$has_sidebar = $data['has_sidebar'];
 	$has_wrap = $context != 'post' && $media && ! in_array( $media['position'], $full_width, true );
+	$title_full_media = $context != 'post' || $has_header_cover;
+	$below_after_byline = $context == 'post';
 	$args['loop'] = ! empty( $args['loop'] ) ? $args['loop'] : array();
 	$media_position = $context == 'post' && empty( $media['author'] ) && ! empty( $loop['featured_image'] ) ? md_loop_media_position( $loop ) : ( $media['position'] ?? '' );
 
 	// An untitled post keeps its title area only to hold an image beside the title
 
-	if ( $context === 'post' && ! $data['title'] && ! ( $media && in_array( $media_position, $title_images, true ) ) )
+	if ( $context === 'post' && ! $data['title'] && ! ( $media && in_array( $media_position, $title_images, true ) ) ) {
+		if ( ! md_is_queried_post() && ( $loop['content'] ?? '' ) !== 'full' ) {
+			$label = md_first_words( get_post(), 10 );
+
+			echo '<a class="clickable" href="' . esc_url( get_permalink() ) . '" aria-label="' . esc_attr( $label ) . '"></a>';
+		}
+
 		return;
+	}
+
+	// A CTA that prints nothing takes no room, so its HTML is built once here
+
+	$cta = $args['data']['cta'] ?? array();
+	$cta_type = $cta['page_cta'] ?? '';
+
+	if ( $cta_type && $cta_type !== 'remove' && empty( $cta['html'] ) ) {
+		$cta['html'] = md_get_cta_html( $context, $cta );
+		$args['data']['cta'] = $cta['html'] === '' ? array() : $cta;
+	}
 
 	// Anything placed in Title Aside splits the title into main and side regions
 
@@ -336,6 +385,10 @@ function md_title_template( $context, $data, $args = array() ) {
 
 	if ( $args['aside'] )
 		$has_wrap = true;
+
+	// With media beside the title, the inner top hook prints at the top of the text column
+
+	$top_in_wrap = $has_inner && $has_wrap && ! $args['aside'] && $media && in_array( $media_position, array( 'left', 'right' ), true );
 
 	// Category identity
 
@@ -365,7 +418,7 @@ function md_title_template( $context, $data, $args = array() ) {
 	if ( $context === 'post' && ! $mobile && ! empty( $args['loop']['featured_image_mobile'] ) )
 		$mobile = $args['loop']['featured_image_mobile'];
 
-	if ( $media && ( $context != 'post' || in_array( $media_position, $title_images, true ) ) )
+	if ( $media && ( $context != 'post' || in_array( $media_position, $title_images, true ) || ( $has_header_cover && in_array( $media_position, $full_width, true ) ) ) )
 		$classes = array_merge( $classes, md_get_image_position_classes( $media_position, array( 'mobile' => $mobile ) ) );
 	elseif ( ! $media && $context == 'post' && empty( $cover['position'] ) )
 		$classes[] = 'no-media';
@@ -382,8 +435,14 @@ function md_title_template( $context, $data, $args = array() ) {
 			if ( ! empty( $cover['display']['bg_repeat'] ) )
 				$style['bg_image'] = wp_get_attachment_image_url( $cover['photo']['id'], 'full' );
 		}
-		elseif ( ! empty( $cover['bg_color'] ) )
-			$style['bg_color'] = $cover['bg_color'];
+		elseif ( ! empty( $cover['bg_color'] ) ) {
+			$cover_color = md_get_color( $cover['bg_color'], 'bg_color' );
+
+			if ( $cover_color['class'] )
+				$classes[] = $cover_color['class'];
+
+			$style = array_merge( $style, $cover_color['style'] );
+		}
 	}
 
 	// A centered title image keeps its aside stacked under the title
@@ -396,7 +455,7 @@ function md_title_template( $context, $data, $args = array() ) {
 	if ( ! empty( $args['classes'] ) )
 		$classes[] = $args['classes'];
 
-	if ( ! empty( $args['style'] ) )
+	if ( ! empty( $args['style'] ) && is_array( $args['style'] ) )
 		$style = array_merge( $style, $args['style'] );
 
 	$id = ! empty( $args['id'] ) ? ' id="' . esc_attr( $args['id'] ) . '"' : '';
@@ -452,26 +511,17 @@ function md_get_description( $context = 'post' ) {
 				$description = category_description();
 
 			if ( ! $description )
-				$description = md_value( array(
-					'key' => 'archives_text',
-					'taxonomy' => get_queried_object()->taxonomy,
-					'post_type' => md_get_post_type(),
-					'inherit_post_type' => false
-				) );
+				$description = md_archive_value( 'archives_text' );
 
 			$description = md_parse_text( $description, 'term' );
 		}
 		elseif ( is_post_type_archive() || is_home() )
-			$description = md_parse_text( md_value( array( 'key' => 'archives_text', 'post_type' => md_get_post_type() ) ), 'archive' );
+			$description = md_parse_text( md_archive_value( 'archives_text' ), 'archive' );
 		elseif ( is_author() ) {
 			$description = get_the_author_meta( 'description', get_queried_object_id() );
 
 			if ( empty( $description ) )
-				$description = md_value( array(
-					'key' => 'archives_text',
-					'default' => '',
-					'post_type' => 'author'
-				) );
+				$description = md_archive_value( 'archives_text' );
 
 			$description = md_parse_text( $description, 'archive' );
 		}
@@ -500,4 +550,34 @@ function md_category_identity( $term = null ) {
 		'color' => $color,
 		'text' => md_contrast_text( $color )
 	);
+}
+
+/**
+ * A category's icon tile in its colors, when it has an icon. Pass a size class
+ * to change it, ex: micro or mid.
+ *
+ * @since 6.2.4
+ */
+
+function md_category_icon( $term, $size = '' ) {
+	$identity = md_category_identity( $term );
+	$classes = 'category-title-icon square-icon';
+	$icon = '';
+	$style = '';
+
+	if ( $size )
+		$classes .= " $size";
+
+	if ( $identity['color'] )
+		$style = md_style( array(
+			'vars' => array(
+				'md-category-color' => $identity['color'],
+				'md-category-text' => $identity['text']
+			)
+		) );
+
+	if ( $identity['icon'] )
+		$icon = '<span class="' . esc_attr( $classes ) . '" aria-hidden="true"' . $style . '>' . md_icon( $identity['icon'] ) . '</span>';
+
+	return $icon;
 }

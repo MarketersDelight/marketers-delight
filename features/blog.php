@@ -8,7 +8,7 @@
 class md_post extends md_api {
 
 	public $post_type = 'post';
-	public $taxonomy = 'category';
+	public $taxonomy = array( 'category', 'post_tag' );
 
 	/**
 	 * Create admin page and meta box.
@@ -30,32 +30,6 @@ class md_post extends md_api {
 			),
 			'taxonomy' => true
 		);
-	}
-
-	/**
-	 * Tags get MD's term screens, like categories.
-	 *
-	 * @since 6.2.3
-	 */
-
-	public function term_meta( $taxonomies ) {
-		$taxonomies = parent::term_meta( $taxonomies );
-		$taxonomies[] = 'post_tag';
-
-		return $taxonomies;
-	}
-
-	/**
-	 * Tags get a settings tab under Blog, like categories.
-	 *
-	 * @since 6.2.3
-	 */
-
-	public function taxonomy_meta( $taxonomies ) {
-		$taxonomies = parent::taxonomy_meta( $taxonomies );
-		$taxonomies[] = 'post_tag';
-
-		return $taxonomies;
 	}
 
 	/**
@@ -92,8 +66,9 @@ class md_post extends md_api {
 	}
 
 	/**
-	 * A shared taxonomy's term pages list every post type that uses it, unless
-	 * the link asks for one (?post_type=, "See all" in post type groups).
+	 * Term pages of any taxonomy several post types share list all of them,
+	 * unless the link asks for one (?post_type=, "See all" in post type groups).
+	 * md_post always loads, so this runs once for every taxonomy.
 	 *
 	 * @since 6.2.4
 	 */
@@ -153,7 +128,9 @@ class md_post extends md_api {
 
 		$this->loop_query_vars( $wp, $taxonomy, $term_id );
 
-		$this->loop_sticky( $wp, 'post', $taxonomy, $term_id );
+		$this->loop_sticky( $wp, $taxonomy, $term_id );
+
+		$this->loop_skip_latest( $wp );
 
 		return $wp;
 	}

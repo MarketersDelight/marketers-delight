@@ -88,24 +88,6 @@ function md_term_meta( $keys = null, $id = null, $default = null ) {
 }
 
 /**
- * The capability a registered meta box or profile group needs: its
- * edit_post or edit_user flag lets editors and users in, else admins only.
- *
- * @since 6.2.4
- */
-
-function md_meta_group_capability( $type, $group ) {
-	$capability = 'manage_options';
-
-	if ( $type === 'post' && ! empty( $group['edit_post'] ) )
-		$capability = 'edit_post';
-	elseif ( $type === 'user' && ! empty( $group['edit_user'] ) )
-		$capability = 'edit_user';
-
-	return $capability;
-}
-
-/**
  * What a user stores at $keys: the current user, or the one $id names.
  *
  * @since 5.3.1
@@ -150,9 +132,38 @@ function md_meta( $keys = null, $id = null, $default = null ) {
 }
 
 /**
- * Get the current post type of a page. This function exists to cover
- * up a bug that changes the global Loop ID of the first post in the Loop
- * when a Loop Query is modified to combine two post types.
+ * The capability a registered meta box or profile group needs: its
+ * edit_post or edit_user flag lets editors and users in, else admins only.
+ *
+ * @since 6.2.4
+ */
+
+function md_meta_group_capability( $type, $group ) {
+	$capability = 'manage_options';
+
+	if ( $type === 'post' && ! empty( $group['edit_post'] ) )
+		$capability = 'edit_post';
+	elseif ( $type === 'user' && ! empty( $group['edit_user'] ) )
+		$capability = 'edit_user';
+
+	return $capability;
+}
+
+/**
+ * Whether the current user can change raw code, like tracking scripts: only an
+ * administrator who can add unfiltered HTML, since it's saved as written.
+ *
+ * @since 6.2.4
+ */
+
+function md_can_edit_code() {
+	return current_user_can( 'manage_options' ) && current_user_can( 'unfiltered_html' );
+}
+
+/**
+ * The post type whose settings a page uses, whatever its first post is: a shared
+ * taxonomy uses its home post type, and every search uses Articles so results
+ * always share one layout.
  *
  * @since 6.0
  */
@@ -164,6 +175,8 @@ function md_get_post_type( $post_id = null ) {
 
 	if ( $term_page && ( ! $post_type || ( ! in_the_loop() && md_is_shared_taxonomy( $taxonomy ) ) ) )
 		$post_type = md_taxonomy_post_type( $taxonomy );
+	elseif ( $post_id === null && is_search() && ! in_the_loop() )
+		$post_type = 'post';
 	elseif ( ! $post_type && $post_id === null ) {
 		if ( is_post_type_archive() ) {
 			$post_type = get_query_var( 'post_type' );
@@ -310,7 +323,8 @@ function md_builder_callback( $id, $type, $elements ) {
 		'header' => array(
 			'link' => 'md_link',
 			'search' => 'md_search',
-			'menu' => 'md_menu'
+			'menu' => 'md_menu',
+			'style_chooser' => 'md_style_chooser_item'
 		)
 	);
 	$callback = '';
@@ -382,11 +396,15 @@ function md_builder_items_for( $items, $post_type ) {
 
 function md_builder_row_hidden( $row ) {
 	$scope = $row['scope'] ?? array();
+	$is_term = is_category() || is_tag() || is_tax();
+	$filter = $is_term ? get_query_var( 'post_type' ) : '';
+	$is_filtered = $filter && is_string( $filter );
+	$hidden = false;
 
-	if ( ! empty( $scope['post_type_only'] ) && ( is_category() || is_tag() || is_tax() ) )
-		return true;
+	if ( ! empty( $scope['post_type_only'] ) && $is_term )
+		$hidden = true;
+	elseif ( ! empty( $scope['paged'] ) && ( is_paged() || $is_filtered ) )
+		$hidden = true;
 
-	$filtered = ( is_category() || is_tag() || is_tax() ) && is_string( get_query_var( 'post_type' ) ) && get_query_var( 'post_type' );
-
-	return ! empty( $scope['paged'] ) && ( is_paged() || $filtered );
+	return $hidden;
 }

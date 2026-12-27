@@ -76,6 +76,39 @@ class md_compiled_assets {
 	}
 
 	/**
+	 * Compiled assets whose names match a glob pattern, like layer-*.css.
+	 *
+	 * @since 6.3
+	 */
+
+	public function find( $pattern ) {
+		$paths = glob( $this->directory() . $pattern );
+		$found = array();
+
+		foreach ( $paths ? $paths : array() as $path )
+			$found[] = basename( $path );
+
+		return $found;
+	}
+
+	/**
+	 * Delete a compiled asset through WP_Filesystem.
+	 *
+	 * @since 6.3
+	 */
+
+	public function delete( $file ) {
+		$path = $this->path( $file );
+		$filesystem = $this->filesystem();
+		$deleted = false;
+
+		if ( $path && ! is_wp_error( $filesystem ) && $filesystem->exists( $path ) )
+			$deleted = $filesystem->delete( $path );
+
+		return $deleted;
+	}
+
+	/**
 	 * Safely publish a compiled asset through WP_Filesystem.
 	 *
 	 * @since 6.0

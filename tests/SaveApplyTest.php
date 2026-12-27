@@ -234,6 +234,19 @@ class SaveApplyTest extends MD_TestCase {
 		$this->assertSame( 'page_cover.title', $result['changed'][0]['key'], 'A list of groups keys each change by its group' );
 	}
 
+	public function test_post_scope_code_option_change_by_non_admin_is_kept_with_a_warning() {
+		$this->register( 'meta_boxes', array( 'featured_media' => array( 'edit_post' => true, 'fields' => array(
+			'media_type' => array( 'type' => 'select', 'options' => array( 'image', 'video', 'custom_html' ), 'code_options' => array( 'custom_html' ) )
+		) ) ) );
+		md_test_set_post( array( 'ID' => 10, 'post_type' => 'post' ) );
+		md_test_set_capability( 'manage_options', false );
+
+		$result = $this->apply( 'post:10', 'featured_media', array( 'media_type' => 'custom_html' ) );
+
+		$this->assertSame( '', get_post_meta( 10, 'marketers_delight', true ) );
+		$this->assertSame( array( '`media_type` holds code or turns it on or off, which needs an administrator who can add unfiltered HTML. It was left as it is.' ), $result['warnings'] );
+	}
+
 	public function test_post_scope_form_hands_validated_groups_to_the_save_filter() {
 		$this->register( 'meta_boxes', array( 'layout' => array( 'fields' => $this->fields ) ) );
 		md_test_set_post( array( 'ID' => 10, 'post_type' => 'post' ) );

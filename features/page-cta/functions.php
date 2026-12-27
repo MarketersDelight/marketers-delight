@@ -90,8 +90,7 @@ function md_get_cta( $context = 'post' ) {
 
 /**
  * CTA types with their labels, save rules and admin panels. Drop-ins add types
- * through md_page_cta_types; admin_callback gets ( $fields, $prefix ), and
- * 'heading' => false skips the panel heading and description for its own.
+ * through md_page_cta_types; admin_callback gets ( $fields, $prefix ).
  *
  * @since 6.1
  */
@@ -108,9 +107,7 @@ function md_page_cta_types() {
 					'fields' => $data->links( array( 'sort' => 'save' ) )
 				)
 			),
-			'description' => __( 'Buttons or text links.', 'md' ),
-			'admin_callback' => 'md_page_cta_links_admin',
-			'heading' => false
+			'admin_callback' => 'md_page_cta_links_admin'
 		),
 		'custom' => array(
 			'label' => __( 'Custom HTML', 'md' ),
@@ -120,7 +117,6 @@ function md_page_cta_types() {
 					'label' => __( 'Custom HTML', 'md' )
 				)
 			),
-			'description' => __( 'Your own HTML, like a form embed code.', 'md' ),
 			'admin_callback' => 'md_page_cta_custom_admin'
 		)
 	) );
@@ -208,8 +204,7 @@ function md_page_cta_admin( $fields, $prefix, $inherit = true ) {
 
 function md_page_cta_links_admin( $fields ) {
 	$fields->links_group( 'links', array(
-		'label' => __( 'Links', 'md' ),
-		'description' => __( 'Buttons or text links.', 'md' )
+		'label' => __( 'Links', 'md' )
 	) );
 }
 
@@ -220,5 +215,7 @@ function md_page_cta_links_admin( $fields ) {
  */
 
 function md_page_cta_custom_admin( $fields ) {
-	$fields->field( 'custom_html', array( 'label' => null ) );
+	$fields->field( 'custom_html', array(
+		'description' => __( 'Your own HTML, like a form embed code.', 'md' )
+	) );
 }

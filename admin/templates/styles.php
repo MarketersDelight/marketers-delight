@@ -106,6 +106,8 @@
 			<div class="theme-wrap wp-clearfix" role="document" tabindex="-1">
 
 				<div class="theme-header">
+					<button type="button" class="left dashicons" data-md-step="-1"><span class="screen-reader-text"><?php esc_html_e( 'Show previous style', 'md' ); ?></span></button>
+					<button type="button" class="right dashicons" data-md-step="1"><span class="screen-reader-text"><?php esc_html_e( 'Show next style', 'md' ); ?></span></button>
 					<button type="button" class="close dashicons dashicons-no"><span class="screen-reader-text"><?php esc_html_e( 'Close details dialog', 'md' ); ?></span></button>
 				</div>
 
@@ -155,6 +157,19 @@
 							<?php endif; ?>
 							<dt><?php esc_html_e( 'Your edits', 'md' ); ?></dt>
 							<dd><?php $card['edits'] ? esc_html_e( 'Saved', 'md' ) : esc_html_e( 'None', 'md' ); ?></dd>
+							<?php if ( $card['save_as'] ) : ?>
+							<dt><?php esc_html_e( 'Save as style', 'md' ); ?></dt>
+							<dd>
+								<form method="post" action="<?php echo esc_url( admin_url( 'admin-post.php' ) ); ?>" class="md-style-save">
+									<input type="hidden" name="action" value="md_style_save" />
+									<?php wp_nonce_field( 'md_style_save' ); ?>
+									<label class="screen-reader-text" for="md_style_name"><?php esc_html_e( 'Style name', 'md' ); ?></label>
+									<input type="text" id="md_style_name" name="md_style_name" placeholder="<?php esc_attr_e( 'Style name', 'md' ); ?>" required />
+									<button type="submit" class="button button-compact"><?php esc_html_e( 'Save as Style', 'md' ); ?></button>
+								</form>
+								<p class="description"><?php esc_html_e( 'Moves your design into a new style and makes it the default. Marketers Delight goes back to its own look.', 'md' ); ?></p>
+							</dd>
+							<?php endif; ?>
 						</dl>
 
 					</div>

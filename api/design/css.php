@@ -199,7 +199,12 @@ class md_design_css {
 
 		$intro_desktop = round( $body['font_size']['desktop'] * 1.2 );
 		$intro_mobile = round( $body['font_size']['mobile'] * 1.2 );
-		$sizes['intro'] = array( 'font_size' => $this->fluid( $intro_desktop, $intro_mobile ) );
+		$intro_line_desktop = round( $body['line_height']['desktop'] * 1.2 );
+		$intro_line_mobile = round( $body['line_height']['mobile'] * 1.2 );
+		$sizes['intro'] = array(
+			'font_size' => $this->fluid( $intro_desktop, $intro_mobile ),
+			'line_height' => $this->fluid( $intro_line_desktop, $intro_line_mobile )
+		);
 
 		return $sizes;
 	}

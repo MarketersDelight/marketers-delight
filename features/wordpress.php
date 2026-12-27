@@ -7,8 +7,8 @@
  */
 
 function md_wordpress_setup() {
-	// Disable Widgets Block Editor
-	if ( md_setting( array( 'settings', 'head', 'widgets' ) ) ) {
+	// Classic widgets unless the block widgets editor is restored
+	if ( ! md_setting( array( 'settings', 'head', 'block_widgets' ) ) ) {
 		add_filter( 'gutenberg_use_widgets_block_editor', '__return_false' );
 		add_filter( 'use_widgets_block_editor', '__return_false' );
 	}

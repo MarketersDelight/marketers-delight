@@ -113,8 +113,10 @@ class md_validate {
 
 				$save[$key] = $this->clone_groups( $items, isset( $field['fields'] ) ? $field['fields'] : array(), isset( $field['group_key_lowercase'] ), array_merge( $path, array( $key ) ) );
 
-				if ( $type === 'group' && ! empty( $field['max'] ) )
-					$save[$key] = array_slice( array_filter( $save[$key], array( $this, 'has_value' ) ), 0, (int) $field['max'], true );
+				if ( $type === 'group' && ! empty( $field['max'] ) ) {
+					$filled = array_filter( $save[$key], array( $this, 'has_value' ) );
+					$save[$key] = array_slice( $filled, 0, (int) $field['max'], true );
+				}
 			}
 			elseif ( $type !== null ) {
 				$validated = $this->validate_field( $field_input, $field );
@@ -125,8 +127,12 @@ class md_validate {
 				$given = is_array( $field_input ) ? array_filter( $field_input ) : $field_input;
 				$rejected = in_array( $validated, array( '', array() ), true ) && ! in_array( $given, array( '', false, 0, '0', array() ), true );
 
-				if ( $type === 'text' && ! empty( $field['options'] ) && is_string( $validated ) && $validated !== '' && ! in_array( $validated, md_sanitize::choices( $field['options'] ), true ) )
-					$this->warnings[] = sprintf( __( '`%1$s` isn\'t one of this site\'s options: %2$s.', 'md' ), $name, implode( ', ', md_sanitize::choices( $field['options'] ) ) );
+				if ( $type === 'text' && ! empty( $field['options'] ) ) {
+					$choices = md_sanitize::choices( $field['options'] );
+
+					if ( is_string( $validated ) && $validated !== '' && ! in_array( $validated, $choices, true ) )
+						$this->warnings[] = sprintf( __( '`%1$s` isn\'t one of this site\'s options: %2$s.', 'md' ), $name, implode( ', ', $choices ) );
+				}
 
 				if ( $rejected && $this->is_default( $field_input, $field ) )
 					$this->warnings[] = sprintf( __( '`%s` is already its default, so nothing was saved and it keeps inheriting.', 'md' ), $name );

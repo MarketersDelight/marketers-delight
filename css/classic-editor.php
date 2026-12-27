@@ -22,7 +22,7 @@ include md_css( 'helpers', true );
 	font-family: <?php echo $font_family; ?>;
 	font-size: var(--md-font-size);
 	line-height: var(--md-line-height);
-	<?php echo $typography['body']; ?>
+	<?php echo $text_styles['body']; ?>
 	margin-inline: auto;
 	max-width: <?php echo $post_width; ?>px;
 }

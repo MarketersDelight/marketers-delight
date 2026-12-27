@@ -42,6 +42,12 @@ img.alignwide, .alignwide img, img.alignfull, .alignfull img { width: 100%; }
 		float: right;
 		margin-inline-start: var(--md-half);
 	}
+	.format .wp-block-image > :is(.alignleft, .alignright) { margin-block-end: var(--md-single); }
+	figure:is(.alignleft, .alignright):has(> figcaption) { display: table; }
+	figure:is(.alignleft, .alignright) > figcaption {
+		caption-side: bottom;
+		display: table-caption;
+	}
 }
 
 @media (max-width: 700px) {

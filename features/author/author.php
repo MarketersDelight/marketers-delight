@@ -33,6 +33,8 @@ class md_author extends md_api {
 
 		if ( ! empty( $loop['order'] ) )
 			$query->set( 'order', strtoupper( sanitize_key( $loop['order'] ) ) === 'ASC' ? 'ASC' : 'DESC' );
+
+		$this->loop_skip_latest( $query );
 	}
 
 	/**

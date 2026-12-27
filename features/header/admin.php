@@ -35,6 +35,15 @@ class md_header extends md_api {
 				'ref' => 'nav_menu'
 			),
 			'button_text' => array( 'type' => 'text' ),
+			'show_as' => array(
+				'type' => 'select',
+				'options' => array( 'name' )
+			),
+			'label' => array( 'type' => 'text' ),
+			'palette_switch' => array(
+				'type' => 'select',
+				'options' => array( 'hide' )
+			)
 		), $links );
 		$builder['toggle']['options'] = array_merge( array( 'search' ), $builder['toggle']['options'] );
 
@@ -104,6 +113,12 @@ class md_header extends md_api {
 				'title' => __( 'Menu', 'md' ),
 				'icon' => 'menu',
 				'admin_callback' => array( $this->fields, 'builder_menu' )
+			),
+			'style_chooser' => array(
+				'title' => __( 'Style Chooser', 'md' ),
+				'color' => '#8a5cc7',
+				'icon' => 'admin-appearance',
+				'admin_callback' => array( $this->fields, 'builder_style_chooser' )
 			)
 		) );
 	}

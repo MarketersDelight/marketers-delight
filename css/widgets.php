@@ -28,7 +28,7 @@
 
 /* MENU */
 
-.widget_nav_menu .menu-item:not(:last-child) { border-block-end: var(--md-border-width) solid var(--md-border); }
+.widget_nav_menu:not(.footer *) .menu-item:not(:last-child) { border-block-end: var(--md-border-width) solid var(--md-border); }
 
 /* SEARCH */
 
@@ -43,17 +43,37 @@
 
 /* RSS */
 
-.rsswidget img {
-	margin-inline-end: 4px;
-	margin-block-start: 9px;
+.widget_rss .rss-widget-feed { display: none; }
+
+.widget_rss .widget-title a {
+	color: inherit;
+	text-decoration: none;
 }
+
+.widget_rss li {
+	align-items: baseline;
+	display: flex;
+	flex-wrap: wrap;
+	gap: 0 var(--md-small);
+	justify-content: space-between;
+	padding-block: var(--md-small);
+}
+
+.widget_rss li + li { border-block-start: var(--md-border-width) solid var(--md-border); }
+
+.widget_rss li > .rsswidget {
+	color: var(--md-headline-links);
+	text-decoration-color: color-mix(in srgb, currentColor 25%, transparent);
+	text-underline-offset: 0.18em;
+}
+
+.widget_rss li > .rsswidget:hover { text-decoration-color: currentColor; }
 
 .rss-date, .widget_rss cite {
-	display: block;
-	margin-block-start: 13px;
+	color: var(--md-text-muted);
+	font-size: var(--md-font-size-tiny);
+	white-space: nowrap;
 }
-
-.rss-date { margin-block-end: var(--md-half); }
 
 .widget_rss cite:before { content: "\2014\00a0"; }
 

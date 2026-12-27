@@ -35,6 +35,9 @@ class LayoutTest extends MD_InheritanceTestCase {
 		$this->assertTrue( md_in_inner() );
 
 		md_test_set_post_meta( array( 'layout' => array( 'content' => array( 'builder' => true ) ) ), get_the_ID() );
+		$this->assertTrue( md_in_inner(), 'a builder page listed first on an archive leaves the column alone' );
+
+		md_test_set_query( array( 'is_singular' => true, 'queried_object_id' => get_the_ID() ) );
 		$this->assertFalse( md_in_inner(), 'builder pages have no .inner on the column' );
 
 		md_test_set_post_meta( array(), get_the_ID() );

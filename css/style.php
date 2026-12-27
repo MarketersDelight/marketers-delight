@@ -25,5 +25,6 @@ body {
 	font-size: var(--md-font-size);
 	font-weight: <?php echo $font_weight; ?>;
 	line-height: var(--md-line-height);
-	<?php echo $typography['body']; ?>
+	overflow-x: clip;
+	<?php echo $text_styles['body']; ?>
 }

@@ -74,6 +74,8 @@ if ( is_array( $option ) )
 		<p class="description"><?php echo sanitize_text_field( $area_fields['description'] ); ?></p>
 		<?php endif; ?>
 
+		<?php if ( isset( $area_fields['admin_callback'] ) ) call_user_func( $area_fields['admin_callback'] ); ?>
+
 	</div>
 
 	<div class="md-builder<?php echo empty( $option ) ? ' empty' : ''; ?>" data-canvas="<?php echo esc_attr( $area_id ); ?>"<?php echo isset( $area_fields['tab'] ) ? ' data-builder-tab="' . esc_attr( $area_fields['tab'] ) . '"' : ''; ?>>

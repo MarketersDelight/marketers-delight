@@ -389,7 +389,7 @@ class md_fields extends md_fields_render {
 
 	protected function registered_args( $field, $clean_id ) {
 		$registered = $this->registered_field( $field, $clean_id );
-		$keys = array( 'type', 'label', 'min', 'max', 'step', 'upload_type', 'multiple', 'tokens' );
+		$keys = array( 'type', 'label', 'min', 'max', 'step', 'unit', 'upload_type', 'multiple', 'tokens' );
 		$args = array_intersect_key( $registered, array_flip( $keys ) );
 
 		if ( ! empty( $registered['options'] ) && md_sanitize::labels( $registered['options'] ) )
@@ -597,7 +597,8 @@ class md_fields extends md_fields_render {
 
 	/**
 	 * Draw a section's groups: a heading and description, then a row per setting.
-	 * A row is a field (field, args) or a typography area (typography, args).
+	 * A row is a field (field, args) or a typography area (typography, args); a group's
+	 * fields names another screen's md_fields to draw its rows with.
 	 *
 	 * @since 6.3
 	 */
@@ -606,6 +607,8 @@ class md_fields extends md_fields_render {
 		echo '<div class="md-setting-rows">';
 
 		foreach ( $section['groups'] ?? array() as $group ) {
+			$fields = $group['fields'] ?? $this;
+
 			echo '<div class="md-setting-section">';
 
 			if ( ! empty( $group['label'] ) )
@@ -613,14 +616,14 @@ class md_fields extends md_fields_render {
 
 			foreach ( $group['rows'] as $row ) {
 				if ( isset( $row['typography'] ) ) {
-					$this->typography( $row['typography'], $row['args'] ?? array() );
+					$fields->typography( $row['typography'], $row['args'] ?? array() );
 
 					continue;
 				}
 
 				echo '<div class="md-setting-row">';
 
-				$this->field( $row['field'], $row['args'] ?? array() );
+				$fields->field( $row['field'], $row['args'] ?? array() );
 
 				echo '</div>';
 			}
@@ -780,6 +783,8 @@ class md_fields extends md_fields_render {
 
 		if ( array_key_exists( 'position', $row ) )
 			$position['default'] = $row['position'];
+		elseif ( ! empty( $args['position'] ) )
+			$position['default'] = $args['position'];
 
 		$this->field( array( 'builder', $group, 'position' ), $position );
 
@@ -869,6 +874,10 @@ class md_fields extends md_fields_render {
 
 	protected function builder_link( $group ) {
 		$this->link_fields( array( 'group' => array( 'builder', $group ) ) );
+	}
+
+	protected function builder_style_chooser( $group ) {
+		include md_template( 'admin/fields/builder-style-chooser', true );
 	}
 
 	protected function builder_menu( $group ) {

@@ -62,6 +62,7 @@ $GLOBALS['__test_query'] = array(
 $GLOBALS['__test_active_sidebars'] = array();
 $GLOBALS['__test_rendered_byline_items'] = array();
 $GLOBALS['__test_real_templates'] = false;
+$GLOBALS['__test_lazy_threshold'] = PHP_INT_MAX;
 
 /**
  * Test helpers, not WP stubs.
@@ -121,6 +122,7 @@ function md_test_reset() {
 	$GLOBALS['__test_active_sidebars'] = array();
 	$GLOBALS['__test_rendered_byline_items'] = array();
 	$GLOBALS['__test_real_templates'] = false;
+	$GLOBALS['__test_lazy_threshold'] = PHP_INT_MAX;
 
 	md_flush_option_caches();
 	md_setting_defaults( true );
@@ -567,8 +569,22 @@ function get_query_var( $var ) {
 	return isset( $GLOBALS['__test_query']['query_var'][$var] ) ? $GLOBALS['__test_query']['query_var'][$var] : '';
 }
 
+function get_post( $post = null ) {
+	return $post ?? ( $GLOBALS['post'] ?? null );
+}
+
 function get_post_type( $post_id = null ) {
 	return $GLOBALS['__test_query']['post_type'];
+}
+
+// Featured Media's Post option
+
+function get_post_status( $post_id = null ) {
+	return $GLOBALS['__test_post_statuses'][$post_id] ?? false;
+}
+
+function is_post_type_viewable( $post_type ) {
+	return $post_type && ! in_array( $post_type, $GLOBALS['__test_hidden_post_types'] ?? array(), true );
 }
 
 function get_post_type_object( $post_type ) {
@@ -722,7 +738,7 @@ function esc_url( $url ) {
 }
 
 function esc_html( $text ) {
-	return (string) $text;
+	return htmlspecialchars( (string) $text, ENT_QUOTES, 'UTF-8', false );
 }
 
 function do_shortcode( $content ) {
@@ -733,12 +749,10 @@ function in_the_loop() {
 	return false;
 }
 
-function wp_increase_content_media_count( $amount = 1 ) {
-	return 0;
-}
+// md_featured_media() counts images for the whole process, so tests opt into lazy loading
 
 function wp_omit_loading_attr_threshold() {
-	return 3;
+	return $GLOBALS['__test_lazy_threshold'];
 }
 
 function has_excerpt() {
@@ -787,7 +801,8 @@ function wp_get_attachment_image( $id, $size = 'thumbnail', $icon = false, $attr
 	$attrs = '';
 
 	foreach ( (array) $attr as $name => $value )
-		$attrs .= " $name=\"$value\"";
+		if ( $name !== 'loading' || $value )
+			$attrs .= " $name=\"$value\"";
 
 	return '<img src="' . wp_get_attachment_image_url( $id, $size ) . '"' . $attrs . ' />';
 }

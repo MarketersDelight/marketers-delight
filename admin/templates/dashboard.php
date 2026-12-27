@@ -48,20 +48,24 @@
 
 			<div class="md-widget md-toggle md-dashboard-card">
 
-				<h3 class="md-widget-title"><?php echo md_dropin_icon_tile( 'dashicons-align-wide', '', 'small' ); ?><span><?php echo __( 'Site Layout', 'md' ); ?><span class="md-widget-description"><?php echo __( 'Widths for every page, in every style', 'md' ); ?></span></span></h3>
+				<h3 class="md-widget-title"><?php echo md_dropin_icon_tile( 'dashicons-align-pull-right', '', 'small' ); ?><span><?php echo __( 'Sidebars', 'md' ); ?><span class="md-widget-description"><?php echo __( 'Custom sidebar areas', 'md' ); ?></span></span></h3>
 
-				<?php foreach ( $placeholders as $key => $placeholder ) : ?>
+				<?php $this->fields->field( 'sidebars', array(
+					'description' => sprintf( __( 'Create new sidebar areas to use in the <a href="%s">Widgets</a> screen. You can assign custom sidebars to various pages from <strong>Edit</strong> and <strong>Settings</strong> screens.', 'md' ), admin_url( 'widgets.php' ) ),
+					'callback' => function( $group, $field ) {
+						$this->fields->field( array( $group, $field, 'name' ), array(
+							'placeholder' => __( 'Enter sidebar name...', 'md' ),
+							'classes' => 'md-focus'
+						) );
 
-				<div class="md-tools-row">
-					<?php $this->fields->field( array( 'width', $key ), array(
-						'placeholder' => $placeholder,
-						'min' => $placeholder - $line_height * 4,
-						'max' => $placeholder + $line_height * 8,
-						'description' => $descriptions[$key]
-					) ); ?>
-				</div>
-
-				<?php endforeach; ?>
+						$this->fields->field( array( $group, $field, 'sticky' ), array(
+							'options' => array(
+								'enable' => __( 'Use <strong>Sticky</strong> Sidebar', 'md' ),
+								'last' => __( 'Stick only the <strong>last widget</strong>', 'md' )
+							)
+						) );
+					}
+				) ); ?>
 
 			</div>
 
@@ -78,25 +82,6 @@
 		<div class="md-dashboard-side">
 
 			<h2 class="md-dashboard-title"><?php echo __( 'Widget Areas', 'md' ); ?></h2>
-
-			<div class="md-widget md-toggle md-dashboard-card">
-
-				<h3 class="md-widget-title"><?php echo md_dropin_icon_tile( 'dashicons-align-pull-right', '', 'small' ); ?><span><?php echo __( 'Sidebars', 'md' ); ?><span class="md-widget-description"><?php echo __( 'Custom sidebar areas', 'md' ); ?></span></span></h3>
-
-				<p class="md-dashboard-card-description"><?php printf( __( 'Create new sidebar areas to use in the <a href="%s">Widgets</a> screen. You can assign custom sidebars to various pages from <strong>Edit</strong> and <strong>Settings</strong> screens.', 'md' ), admin_url( 'widgets.php' ) ); ?></p>
-
-				<?php $this->fields->field( 'sidebars', array(
-					'style' => 'simple',
-					'add_label' => __( 'New sidebar name', 'md' ),
-					'callback' => function( $group, $field ) {
-						$this->fields->field( array( $group, $field, 'name' ), array(
-							'placeholder' => __( 'Enter sidebar name...', 'md' ),
-							'classes' => 'md-focus'
-						) );
-					}
-				) ); ?>
-
-			</div>
 
 			<div class="md-widget md-toggle md-dashboard-card">
 

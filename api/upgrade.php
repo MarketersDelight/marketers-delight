@@ -29,7 +29,8 @@ class md_upgrade {
 
 	public function steps() {
 		return array(
-			'6.2.2' => 'upgrade_622'
+			'6.2.2' => 'upgrade_622',
+			'6.3' => 'upgrade_63'
 		);
 	}
 
@@ -53,6 +54,65 @@ class md_upgrade {
 			delete_option( 'marketers_delight_storage_version' );
 
 		return $result;
+	}
+
+	/**
+	 * 6.3: Advanced block styling and classic widgets become the defaults. Saves the
+	 * data version with the change, so a second run can't read the cleared keys.
+	 *
+	 * @since 6.3
+	 */
+
+	public function upgrade_63() {
+		$settings = get_option( 'marketers_delight', array() );
+		$upgraded = $this->restore_wp_defaults( $settings );
+		$result = true;
+
+		if ( $upgraded !== $settings ) {
+			$upgraded['version'] = '6.3';
+
+			if ( ! update_option( 'marketers_delight', $upgraded ) && get_option( 'marketers_delight' ) !== $upgraded )
+				$result = new WP_Error( 'md_upgrade', __( 'The MD 6.3 data upgrade couldn\'t save its changes.', 'md' ) );
+		}
+
+		return $result;
+	}
+
+	/**
+	 * Tick Restore for each old opt-in a site never ticked, then remove the old
+	 * keys. A new install has nothing saved, so it gets the new defaults.
+	 *
+	 * @since 6.3
+	 */
+
+	public function restore_wp_defaults( $settings ) {
+		$restore = array(
+			'blocks' => 'core_blocks',
+			'widgets' => 'block_widgets'
+		);
+		$saved = is_array( $settings ) ? $settings : array();
+		unset( $saved['version'] );
+
+		if ( $saved ) {
+			$head = $settings['settings']['head'] ?? array();
+
+			foreach ( $restore as $old => $new ) {
+				if ( empty( $head[$old] ) && ! isset( $head[$new] ) )
+					$head[$new] = true;
+
+				unset( $head[$old] );
+			}
+
+			if ( $head )
+				$settings['settings']['head'] = $head;
+			else
+				unset( $settings['settings']['head'] );
+
+			if ( ( $settings['settings'] ?? null ) === array() )
+				unset( $settings['settings'] );
+		}
+
+		return $settings;
 	}
 
 	/**
