@@ -32,25 +32,20 @@
 /* SPACING */
 
 <?php if ( $advanced_blocks ) : ?>
-:root :where(.is-layout-flow) > *,
-<?php endif; ?>
-.md-builder .editor-styles-wrapper .wp-block-post-content .wp-block-heading:not(:first-child) { margin-block-start: 0; }
+html:not(.md-builder) .editor-styles-wrapper :is(.wp-block-post-content, .wp-block-post-content :not(.fl, .stack, .columns, [class*="columns-"])) > .wp-block-heading:not(:first-child, [class*="mt-"]) { margin-block-start: <?php echo $mid; ?>px; }
 
-.editor-styles-wrapper .wp-block-post-content > :is(ul, ol, p, hr, table, blockquote, pre, .wp-block-image, .wp-block-table):not([class*="mb-"]) { margin-block-end: <?php echo $single; ?>px; }
-
-.editor-styles-wrapper .block-editor-block-list__block.absolute { position: absolute; }
-
-<?php if ( $advanced_blocks ) : ?>
-.editor-styles-wrapper :is(.wp-block-post-content, .wp-block-post-content :not(.fl, .stack, .columns, [class*="columns-"])) > .wp-block-heading:not([class*="mb-"]):not(:last-child) { margin-block-end: <?php echo $half; ?>px; }
-
-html:not(.md-builder) .editor-styles-wrapper :is(.wp-block-post-content, .wp-block-post-content :not(.fl, .stack, .columns, [class*="columns-"])) > .wp-block-heading:not(:first-child) { margin-block-start: <?php echo $mid; ?>px; }
+:where(.wp-block-buttons) { gap: <?php echo $half; ?>px <?php echo $half + $third; ?>px; }
 <?php else : ?>
-.editor-styles-wrapper .is-root-container > * { margin-block-start: 0; }
+:root :where(.editor-styles-wrapper .is-root-container) > * { margin-block-start: 0; }
+
+.editor-styles-wrapper .wp-block-post-content > :is(ul, ol, p, hr, table, blockquote, pre, .wp-block-gallery, .wp-block-image, .wp-block-table):not([class*="mb-"]) { margin-block-end: <?php echo $single; ?>px; }
 
 .editor-styles-wrapper .wp-block-post-content > .wp-block-heading:not([class*="mb-"]):not(:last-child) { margin-block-end: <?php echo $half; ?>px; }
 
-html:not(.md-builder) .editor-styles-wrapper .wp-block-post-content > .wp-block-heading:not(:first-child) { margin-block-start: <?php echo $mid; ?>px; }
+:root :where(html:not(.md-builder) .editor-styles-wrapper .wp-block-post-content) > .wp-block-heading:not(:first-child, [class*="mt-"]) { margin-block-start: <?php echo $mid; ?>px; }
 <?php endif; ?>
+
+.editor-styles-wrapper .block-editor-block-list__block.absolute { position: absolute; }
 
 :where(.editor-styles-wrapper .wp-block-post-content) :is(ul, ol):where(.wp-block-list:not(.list, .list-check)) {
 	list-style-position: outside;
@@ -61,9 +56,9 @@ html:not(.md-builder) .editor-styles-wrapper .wp-block-post-content > .wp-block-
 
 .editor-styles-wrapper .list-check li > .rich-text { display: inline; }
 
-.editor-styles-wrapper .is-layout-flow > .alignleft { margin-inline-end: <?php echo $single; ?>px; }
+.editor-styles-wrapper .is-layout-flow > .alignleft { margin-inline-end: <?php echo $half; ?>px; }
 
-.editor-styles-wrapper .is-layout-flow > .alignright { margin-inline: <?php echo $single; ?>px 0; }
+.editor-styles-wrapper .is-layout-flow > .alignright { margin-inline: <?php echo $half; ?>px 0; }
 
 @media (min-width: 900px) {
 	.expanded .editor-styles-wrapper .wp-block-group .alignright {
@@ -100,6 +95,10 @@ html:not(.md-builder) .editor-styles-wrapper .wp-block-post-content > .wp-block-
 .editor-styles-wrapper .feature-title { margin-block: 0 <?php echo $small; ?>px; }
 
 .editor-styles-wrapper .feature-description { margin-block-start: 0; }
+
+/* HTML PREVIEWS */
+
+[data-resizable-iframe-connected] a { pointer-events: none; }
 
 /* WIDTHS */
 
@@ -150,7 +149,7 @@ html:not(.md-builder) .editor-styles-wrapper .wp-block-post-content > .wp-block-
 }
 
 @media (min-width: 782px) {
-	.editor-styles-wrapper .wp-block-details:not(.is-style-plain) { margin-inline: calc(-1 * var(--md-half)); }
+	html:not(.md-builder) .editor-styles-wrapper .wp-block-details:not(.is-style-plain) { margin-inline: calc(-1 * var(--md-half)); }
 
 	.editor-styles-wrapper .is-root-container > .wp-block-details:not(.is-style-plain) { max-width: calc(var(--wp--style--global--content-size) + 2 * var(--md-half)); }
 }

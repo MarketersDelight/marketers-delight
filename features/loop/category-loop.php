@@ -47,6 +47,21 @@ function md_category_loop_terms( $loop, $taxonomy ) {
 		return $per_page > 0 ? array_slice( $terms, $offset, $per_page ) : $terms;
 	}
 
+	// Picked order follows the included term IDs as written, and falls back to names without them
+
+	if ( $orderby === 'include' && ! empty( $term_args['include'] ) ) {
+		$query = new WP_Term_Query( $term_args );
+		$terms = md_category_loop_sort_by_include( $query->terms, $term_args['include'] );
+
+		if ( $order === 'DESC' )
+			$terms = array_reverse( $terms );
+
+		return $per_page > 0 ? array_slice( $terms, $offset, $per_page ) : $terms;
+	}
+
+	if ( $orderby === 'include' )
+		$orderby = '';
+
 	if ( $orderby )
 		$term_args['orderby'] = $orderby;
 
@@ -99,6 +114,29 @@ function md_category_loop_term_args( $loop, $taxonomy ) {
 	$term_args['include'] = array_values( array_diff( $term_args['include'], $term_args['exclude'] ?? array() ) );
 
 	return $term_args['include'] ? $term_args : false;
+}
+
+/**
+ * Sort terms into the order their IDs were picked in.
+ *
+ * @since 6.2.4
+ */
+
+function md_category_loop_sort_by_include( $terms, $ids ) {
+	$position = array_flip( array_values( array_map( 'intval', $ids ) ) );
+	$ranks = array();
+
+	foreach ( $terms as $index => $term )
+		$ranks[$index] = $position[(int) $term->term_id] ?? count( $position );
+
+	asort( $ranks );
+
+	$sorted = array();
+
+	foreach ( array_keys( $ranks ) as $index )
+		$sorted[] = $terms[$index];
+
+	return $sorted;
 }
 
 /**
@@ -177,14 +215,15 @@ function md_category_loop_stickies( $post_type, $taxonomy ) {
 
 /**
  * Query one term's posts for a "posts by category" Loop, with its sticky
- * posts pinned first.
+ * posts pinned first. A Loop that lists several post types mixes them.
  *
  * @since 6.0.3
  */
 
 function md_category_loop_posts( $category, $taxonomy, $loop, $stickies = array() ) {
+	$post_types = ! empty( $loop['post_types'] ) ? $loop['post_types'] : $loop['post_type'];
 	$query_args = array_merge( md_category_loop_query_args( $loop ), array(
-		'post_type' => $loop['post_type'],
+		'post_type' => $post_types,
 		'posts_per_page' => (int) ( ( $loop['posts_per_category'] ?? 0 ) ?: $loop['posts_per_page'] ),
 		'no_found_rows' => true
 	) );

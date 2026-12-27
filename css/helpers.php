@@ -20,8 +20,6 @@
 .text-right, .has-text-align-right { text-align: right; }
 .text-center, .has-text-align-center { text-align: center; }
 
-.lh1 { line-height: 1; }
-
 .caps { text-transform: uppercase; }
 
 .font-size {
@@ -67,6 +65,8 @@ cite, .tiny {
 	font-size: var(--md-h6);
 	line-height: var(--md-h6-line-height);
 }
+
+.lh1 { line-height: 1; }
 
 .highlight {
 	background-color: var(--md-color-highlight);
@@ -260,9 +260,10 @@ cite, .tiny {
 	min-width: 0;
 }
 
+.wp-block-column[style*="flex-basis"] { flex-grow: 0; }
+
 @media (max-width: 781px) {
-	.wp-block-columns:not(.is-not-stacked-on-mobile) { flex-wrap: wrap; }
-	.wp-block-columns:not(.is-not-stacked-on-mobile) > .wp-block-column { flex-basis: 100%; }
+	.wp-block-columns:not(.is-not-stacked-on-mobile) { display: grid; }
 }
 
 .columns, [class*="columns-"] {

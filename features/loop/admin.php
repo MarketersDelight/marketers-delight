@@ -72,20 +72,11 @@ class md_loop extends md_api {
 			),
 			'remove_byline' => array(
 				'type' => 'checkbox',
-				'options' => array(
-					'entry_top' => __( 'Entry Top', 'md' ),
-					'before_title' => __( 'Before Title', 'md' ),
-					'inside_title' => __( 'Inside Title', 'md' ),
-					'after_title' => __( 'After Title', 'md' ),
-					'before_content' => __( 'Before Content', 'md' ),
-					'after_content' => __( 'After Content', 'md' ),
-					'entry_footer' => __( 'Entry Footer', 'md' ),
-					'remove' => __( 'All', 'md' )
-				)
+				'options' => array_merge( $this->fields->data->byline_positions(), array( 'remove' => __( 'All', 'md' ) ) )
 			),
 			'inherit' => array(
 				'type' => 'checkbox',
-				'options' => array( 'position', 'page_cover' )
+				'options' => array( 'position', 'page_cover', 'post_type_loop' )
 			),
 			'excerpt_length' => array(
 				'type' => 'number',
@@ -129,10 +120,6 @@ class md_loop extends md_api {
 				'type' => 'checkbox',
 				'options' => array( 'hide_subcategory', 'show_subcategory', 'show_empty', 'hide_description' )
 			),
-			'mixed' => array(
-				'type' => 'checkbox',
-				'options' => array( 'own_look' )
-			),
 			'featured' => array(
 				'type' => 'number',
 				'label' => __( 'Featured Posts', 'md' )
@@ -170,7 +157,8 @@ class md_loop extends md_api {
 					'slug' => __( 'Slug', 'md' ),
 					'term_id' => __( 'Term ID', 'md' ),
 					'count' => __( 'Post Count', 'md' ),
-					'parent' => __( 'Parent', 'md' )
+					'parent' => __( 'Parent', 'md' ),
+					'include' => __( 'Included IDs order', 'md' )
 				)
 			),
 			'category_order' => array(

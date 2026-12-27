@@ -62,25 +62,6 @@ function md_byline_item( $type, $fields = array(), $data = array() ) {
 }
 
 /**
- * The items set to show under the author's name, by type and builder ID.
- * Only a byline with an author item stacks; otherwise items stay in the row.
- *
- * @since 6.2.4
- */
-
-function md_byline_stack( $items ) {
-	$stack = array();
-
-	if ( isset( $items['author'] ) )
-		foreach ( $items as $type => $groups )
-			foreach ( $groups as $group => $fields )
-				if ( $type !== 'author' && ! empty( $fields['stack']['author'] ) )
-					$stack[$type][$group] = $fields;
-
-	return $stack;
-}
-
-/**
  * Render the byline template with designated items.
  *
  * @since 4.0
@@ -113,15 +94,21 @@ function md_get_byline_html( $location = 'before_title', $args = array() ) {
 	$byline_html = '';
 
 	if ( $items ) {
-		$stack = md_byline_stack( $items );
+		$stack = array();
 
-		foreach ( $stack as $type => $groups )
-			$items[$type] = array_diff_key( $items[$type], $groups );
+		// Items set to show under the author's name leave the row, only when there's an author
 
-		$items = array_filter( $items );
+		if ( isset( $items['author'] ) )
+			foreach ( $items as $type => $groups )
+				foreach ( $groups as $group => $fields )
+					if ( $type !== 'author' && ! empty( $fields['stack']['author'] ) ) {
+						$stack[$type][$group] = $fields;
+						unset( $items[$type][$group] );
+					}
 
-		$post_type = $args['loop']['post_type'] ?? get_post_type();
 		$c = 1;
+		$items = array_filter( $items );
+		$post_type = $args['loop']['post_type'] ?? get_post_type();
 		$classes = array( 'byline' );
 		$classes[] = str_replace( '_', '-', $location );
 		$html = isset( $args['html'] ) ? $args['html'] : 'div';
@@ -179,9 +166,10 @@ function md_get_byline( $position, $args = array() ) {
 		foreach ( $items as $item => $item_fields )
 			$byline[$item][] = $item_fields;
 	else {
+
 		// A Query Loop lists posts, so it uses archive bylines even on a single
 
-		$context = ( is_home() || is_archive() || ! empty( $loop['query'] ) ? 'archives' : 'single' );
+		$context = ( is_home() || is_archive() || is_search() || ! empty( $loop['query'] ) ? 'archives' : 'single' );
 		$context = ! empty( $args['context'] ) ? $args['context'] : $context;
 
 		// Single inherits Archives builder entirely if empty
@@ -198,8 +186,6 @@ function md_get_byline( $position, $args = array() ) {
 			if ( ! $has_single )
 				$context = 'archives';
 		}
-
-		// Build bylines by area, unsaved positions using the item's own default
 
 		foreach ( $builder as $id => $fields ) {
 			$type = $fields['builder_type'];

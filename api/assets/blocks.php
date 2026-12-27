@@ -54,8 +54,8 @@ class md_blocks {
 	}
 
 	/**
-	 * Hide editor controls that need core's global styles: duotone filters
-	 * and the image lightbox.
+	 * Hide editor controls that need core's global styles: duotone filters and
+	 * the image lightbox. An empty block gap keeps core's spacing out of the editor.
 	 *
 	 * @since 6.2.3
 	 */
@@ -65,6 +65,7 @@ class md_blocks {
 			$json['settings']['color']['customDuotone'] = false;
 			$json['settings']['color']['duotone'] = array();
 			$json['settings']['blocks']['core/image']['lightbox']['allowEditing'] = false;
+			$json['styles']['spacing']['blockGap'] = '';
 		}
 
 		return $json;

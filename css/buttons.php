@@ -35,24 +35,6 @@ input[type="submit"], .link, .taglink, .button, .wp-element-button {
 
 .cta-email { width: 100%; }
 
-.cta-featured {
-	display: flex;
-	flex-direction: column;
-	gap: var(--md-third);
-	position: relative;
-}
-
-.cta-featured .title a {
-	color: inherit;
-	text-decoration: none;
-}
-
-.featured-link { color: var(--md-links); }
-
-.cta-featured:hover .featured-link { text-decoration: underline; }
-
-.cover .featured-link { color: inherit; }
-
 :where(.wp-block-buttons) { justify-content: center; }
 
 .wp-block-buttons .wp-block-button__link {

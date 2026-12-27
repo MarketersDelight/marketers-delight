@@ -10,9 +10,10 @@ if ( empty( $views[$view] ) )
 $tax_groups = $screen['taxonomy_groups'];
 $taxonomy_tabs = ! empty( $tax_groups[$screen['page']] ) ? array_keys( $tax_groups[$screen['page']] ) : array();
 $screen_type = strpos( $screen['page'], 'md_' ) === 0 ? substr( $screen['page'], 3 ) : '';
+$taxonomies = $screen_type ? md_taxonomy_meta() : array();
 $shared_tabs = array();
 
-foreach ( $screen_type ? md_taxonomy_meta() : array() as $tax_slug )
+foreach ( $taxonomies as $tax_slug )
 	if ( is_object_in_taxonomy( $screen_type, $tax_slug ) && md_is_shared_taxonomy( $tax_slug ) && md_taxonomy_post_type( $tax_slug ) !== $screen_type )
 		$shared_tabs[$tax_slug] = add_query_arg( 'md_tab', $tax_slug, menu_page_url( 'md_' . md_taxonomy_post_type( $tax_slug ), false ) );
 

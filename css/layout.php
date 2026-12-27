@@ -45,6 +45,11 @@
 
 /* SIDEBAR / PANEL */
 
+:is(.sidebar, .panel, .footer) :is(.small, .foot) {
+	font-size: var(--md-font-size-tiny);
+	line-height: var(--md-line-height-tiny);
+}
+
 .sidebar {
 	--md-text: var(--md-sidebar-text);
 	--md-links: var(--md-sidebar-links);

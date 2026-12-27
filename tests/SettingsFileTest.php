@@ -649,7 +649,7 @@ class SettingsFileTest extends MD_TestCase {
 		$result = $this->file->import( $file );
 
 		$this->assertArrayNotHasKey( 'settings', $this->settings() );
-		$this->assertContains( '`css` is code, which needs an administrator who can add unfiltered HTML. It was left as it is.', $result['skipped'] );
+		$this->assertContains( '`css` holds code or turns it on or off, which needs an administrator who can add unfiltered HTML. It was left as it is.', $result['skipped'] );
 	}
 
 	public function test_a_rejected_value_is_listed_in_the_result() {

@@ -41,14 +41,12 @@
 
 .full-cover .header {
 	background-color: transparent;
+	margin-block-start: var(--md-half);
 	position: absolute;
 		inset-inline-start: 0;
-		inset-block-start: var(--md-half);
 	width: 100%;
 	z-index: 10;
 }
-
-.admin-bar.full-cover .header { inset-block-start: var(--wp-admin--admin-bar--height); }
 
 .header .inner {
 	align-items: center;

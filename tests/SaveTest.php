@@ -635,7 +635,7 @@ class SaveTest extends MD_TestCase {
 				'book_rating' => '4.5',
 				'book_author' => ''
 			)
-		), array( 'bookshelf' ) );
+		), array( 'bookshelf' => $this->schema['bookshelf'] ) );
 
 		$this->assertSame( array( 'bookshelf' => array( 'review_title' => 'Great read' ) ), $save );
 		$this->assertSame( '4.5', $GLOBALS['__test_object_meta'][25]['book_rating'] );

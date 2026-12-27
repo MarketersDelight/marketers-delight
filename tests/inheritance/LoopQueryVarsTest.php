@@ -258,4 +258,39 @@ class LoopQueryVarsTest extends MD_InheritanceTestCase {
 		), $vars['tax_query'] );
 	}
 
+	// The Latest post in the page title is left out of the list, but not the feed.
+
+	private function skip_latest( $is_feed ) {
+		$GLOBALS['__test_filters']['md_filter_loop_skip_latest'] = 12;
+		$wp = new class {
+			public $is_feed = false;
+			public $vars = array( 'post__not_in' => array( 8 ) );
+
+			public function is_feed() {
+				return $this->is_feed;
+			}
+
+			public function get( $key ) {
+				return $this->vars[$key] ?? '';
+			}
+
+			public function set( $key, $value ) {
+				$this->vars[$key] = $value;
+			}
+		};
+		$wp->is_feed = $is_feed;
+
+		$this->call( $this->make_api( 'post', 'category' ), 'loop_skip_latest', array( $wp ) );
+
+		return $wp->vars['post__not_in'];
+	}
+
+	public function test_latest_post_in_title_is_left_out_of_the_list() {
+		$this->assertSame( array( 8, 12 ), $this->skip_latest( false ) );
+	}
+
+	public function test_latest_post_in_title_stays_in_the_feed() {
+		$this->assertSame( array( 8 ), $this->skip_latest( true ) );
+	}
+
 }

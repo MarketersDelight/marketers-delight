@@ -28,7 +28,7 @@
 	z-index: 5;
 }
 
-:is(.image-center, .image-full) .featured-media { text-align: center; }
+:is(.image-center, .image-full, .title-center) .featured-media { text-align: center; }
 
 .full .the-content > .featured-media,
 .full .the-content > :where(.wrap) > .featured-media,

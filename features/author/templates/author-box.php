@@ -13,12 +13,15 @@
 			<?php endif; ?>
 
 			<div class="author-heading">
+
 				<p class="author-label lede"><?php echo esc_html( $label ); ?></p>
+
 				<h3 class="author-title"><a href="<?php echo esc_url( $author_url ); ?>"><?php echo esc_html( $author_name ); ?></a></h3>
 
 				<?php if ( $subtitle ) : ?>
 				<p class="author-subtitle"><?php echo esc_html( $subtitle ); ?></p>
 				<?php endif; ?>
+
 			</div>
 
 		</div>

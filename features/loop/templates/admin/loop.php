@@ -47,10 +47,10 @@
 			<p class="description"><?php echo esc_html( $subcat_key === 'show_subcategory' ? __( 'Show links to child categories where available.', 'md' ) : __( 'Hide links to child categories.', 'md' ) ); ?></p>
 		</div>
 		<div class="md-checkbox-description">
-			<?php $this->fields->field( 'mixed', array(
-				'options' => array( 'own_look' => __( 'Use each post type\'s own look', 'md' ) )
+			<?php $this->fields->field( 'inherit', array(
+				'options' => array( 'post_type_loop' => __( 'Use each post type\'s loop settings', 'md' ) )
 			) ); ?>
-			<p class="description"><?php echo esc_html__( 'Only applies when this loop shows more than one post type, like a category shared by Posts and Stream.', 'md' ); ?></p>
+			<p class="description"><?php echo esc_html__( 'Only applies when this loop shows more than one post type, like a category shared by Posts and Stream. The list shows in one column.', 'md' ); ?></p>
 		</div>
 	</div>
 </div>
@@ -256,7 +256,8 @@
 				<?php $this->fields->field( "{$p}featured_image", array(
 					'description' => __( 'Featured image position.', 'md' ),
 					'empty_label' => __( 'Use default position', 'md' ),
-					'inherit' => true
+					'inherit' => true,
+					'groups' => $this->fields->data->featured_image_groups()
 				) ); ?>
 			</div>
 
@@ -338,6 +339,10 @@
 						'after_title' => array(
 							'on' => __( 'Remove After Title byline', 'md' ),
 							'off' => __( 'Show After Title byline', 'md' )
+						),
+						'byline_aside' => array(
+							'on' => __( 'Remove Title Aside byline', 'md' ),
+							'off' => __( 'Show Title Aside byline', 'md' )
 						),
 						'before_content' => array(
 							'on' => __( 'Remove Before Content byline', 'md' ),

@@ -53,6 +53,8 @@
 
 .loop-timeline .post-title.wide .byline { justify-content: flex-start; }
 
+.loop-timeline .post-title.wide :is(.subtitle, .description) { margin-inline: 0; }
+
 .loop-timeline .timeline-wrap {
 	margin-inline-start: var(--timeline-offset);
 	position: relative;

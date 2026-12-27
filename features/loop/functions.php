@@ -20,7 +20,7 @@ function md_loop( $args = array() ) {
 	$args = array_merge( $args, array( 'loop' => $loop ) );
 	$loop_template = $loop['loop'];
 	$loop_classes = $loop['loop_classes'];
-	$loop_columns_style = md_loop_columns_style( $loop );
+	$loop_columns_style = $loop['columns_style'];
 
 	if ( in_array( $args['html'] ?? '', array( 'article', 'div' ), true ) )
 		$html = $args['html'];
@@ -65,13 +65,22 @@ function md_loop( $args = array() ) {
 
 	// An empty archive says so with its post type's own "not found" label
 
-	elseif ( is_404() || is_search() )
+	elseif ( is_404() )
 		md_404();
 	else {
+		$empty = '';
 		$post_type_object = get_post_type_object( md_get_post_type() );
 
-		if ( $post_type_object )
-			echo '<p class="loop-empty has-muted-color">' . esc_html( $post_type_object->labels->not_found ) . '</p>';
+		if ( is_search() )
+			$empty = __( 'Nothing matched your search. Try different words.', 'md' );
+		elseif ( $post_type_object )
+			$empty = $post_type_object->labels->not_found;
+
+		if ( $empty )
+			echo '<p class="loop-empty has-muted-color">' . esc_html( $empty ) . '</p>';
+
+		if ( is_search() )
+			get_search_form();
 	}
 
 	md_hook_loop_after( $args );
@@ -79,7 +88,8 @@ function md_loop( $args = array() ) {
 
 /**
  * Return loop data with context awareness and user-set options blended with
- * post type settings. Manual queries may provide their own loop_defaults.
+ * post type settings. Manual queries may provide their own loop_defaults, and
+ * inherit_layout passes the page's columns and sidebar to a loop inside it.
  *
  * @since 6.0
  */
@@ -176,7 +186,7 @@ function md_get_loop( $args = array() ) {
 					'inherit_post_type' => false
 				) );
 		}
-		elseif ( $category_loop )
+		elseif ( $category_loop && ! is_date() && ! is_search() && ! is_tag() && ! is_author() )
 			$loop['by_category'] = true;
 
 		if ( md_has_builder() )
@@ -197,21 +207,39 @@ function md_get_loop( $args = array() ) {
 	$loop['post_type'] = $post_type;
 	$loop['loop_type'] = $loop['loop_type'] ?? '';
 
-	if ( isset( $loop['page_layout'] ) )
-		foreach ( $loop['page_layout'] as $key => $value )
-			if ( ! in_array( $key, $template['own_settings'] ?? array(), true ) )
-				$loop[$key] = $value;
+	$layout = $loop['inherit_layout'] ?? array();
+	$inherit_columns = $template['inherit_columns'] ?? true;
+
+	if ( ! $inherit_columns )
+		unset( $layout['columns'], $layout['columns_mobile'] );
+
+	$loop = array_merge( $loop, $layout );
 
 	// Month view groups posts by date, except on single pages
 
 	if ( $loop['loop_type'] === 'month' && empty( $loop['by_category'] ) && ( ! is_singular() || ! empty( $args['query'] ) ) )
 		$loop['by_date'] = true;
 
-	if ( ( $loop['loop_type'] === 'post_type' || ! empty( $loop['mixed']['own_look'] ) ) && count( md_loop_post_types( $loop ) ) > 1 ) {
+	// Listed post types: a manual query's own, a term page's from md_post::pre_get_posts(), else the loop's
+
+	$query_vars = $loop['query'] ?? array();
+	$query_vars = $query_vars instanceof WP_Query ? $query_vars->query : (array) $query_vars;
+	$loop['post_types'] = array();
+
+	if ( ! empty( $query_vars['post_type'] ) )
+		$loop['post_types'] = (array) $query_vars['post_type'];
+	elseif ( ! $query_vars && ( is_category() || is_tag() || is_tax() ) && get_query_var( 'post_type' ) )
+		$loop['post_types'] = (array) get_query_var( 'post_type' );
+	elseif ( $post_type )
+		$loop['post_types'][] = $post_type;
+
+	if ( ( $loop['loop_type'] === 'post_type' || ! empty( $loop['inherit']['post_type_loop'] ) ) && count( $loop['post_types'] ) > 1 ) {
 		if ( $loop['loop_type'] === 'post_type' )
 			$loop['by_type'] = true;
-		else
-			$loop['own_look'] = true;
+		else {
+			$loop['post_type_loop'] = true;
+			$loop['columns'] = $loop['columns_mobile'] = 1;
+		}
 	}
 
 	$loop['columns'] = ( $loop['columns'] ?? 0 ) ?: 1;
@@ -248,6 +276,13 @@ function md_get_loop( $args = array() ) {
 	$loop['loop_classes'] = $classes['loop'];
 	$loop['categories_classes'] = $classes['categories'];
 	$loop['category_classes'] = $classes['category'];
+	$loop['scroll'] = $classes['scroll'];
+	$loop['columns_style'] = '';
+
+	if ( $loop['columns'] > 1 || ( $loop['columns_mobile'] ?? 1 ) > 1 ) {
+		$columns_mobile = ! empty( $loop['columns_mobile'] ) ? '; --md-loop-columns-mobile: ' . absint( $loop['columns_mobile'] ) : '';
+		$loop['columns_style'] = ' style="--md-loop-columns: ' . absint( $loop['columns'] ) . $columns_mobile . '"';
+	}
 
 	// A manual query might want to inherit some settings
 
@@ -350,7 +385,7 @@ function md_loop_style( $args = array() ) {
 	$style = md_value( array( 'effects', 'box_style', 'remove' ) ) ? 'plain' : 'box';
 	$key = array( 'layout', 'content', 'box_style' );
 	$body = isset( $args['body'] );
-	$removed = $old = $own = null;
+	$removed = $old = $saved = null;
 
 	if ( ! $body && empty( $args['post_id'] ) && is_singular() )
 		$args['post_id'] = get_queried_object_id();
@@ -361,7 +396,7 @@ function md_loop_style( $args = array() ) {
 
 		if ( empty( $args['exclude_single'] ) ) {
 			$old = md_post_meta( array( 'layout', 'content_style' ), $args['post_id'] );
-			$own = md_post_meta( $key, $args['post_id'] );
+			$saved = md_post_meta( $key, $args['post_id'] );
 		}
 	}
 	elseif ( ! $body ) {
@@ -374,7 +409,7 @@ function md_loop_style( $args = array() ) {
 
 		if ( is_category() || is_tag() || is_tax() ) {
 			$old = md_term_meta( array( 'layout', 'content_style' ), $id );
-			$own = md_term_meta( $key, $id );
+			$saved = md_term_meta( $key, $id );
 		}
 		else
 			$old = md_value( array(
@@ -387,8 +422,8 @@ function md_loop_style( $args = array() ) {
 	if ( ! empty( $old ) )
 		$removed = $old !== 'box';
 
-	if ( $own !== null && $own !== '' )
-		$removed = $own;
+	if ( $saved !== null && $saved !== '' )
+		$removed = $saved;
 
 	if ( $removed !== null && $removed !== '' )
 		$style = $removed ? 'plain' : 'box';
@@ -445,10 +480,19 @@ function md_loop_classes( $loop = array() ) {
 	$category_columns = (int) ( $loop['category_columns'] ?? 1 );
 	$categories_classes = array( 'categories', $category_type, 'category-' . $loop['loop'], "{$style}-style" );
 
-	if ( $category_columns > 1 )
-		array_push( $categories_classes, 'columns', 'columns-' . $category_columns, ( $category_columns >= 3 || ! empty( $loop['has_sidebar'] ) ) ? 'slim' : 'full' );
+	$width = 'full';
+
+	if ( $category_columns > 1 ) {
+		$categories_classes[] = 'columns';
+		$categories_classes[] = 'columns-' . $category_columns;
+
+		if ( $category_columns >= 3 || ! empty( $loop['has_sidebar'] ) )
+			$width = 'slim';
+	}
 	else
-		array_push( $categories_classes, 'row', 'full' );
+		$categories_classes[] = 'row';
+
+	$categories_classes[] = $width;
 
 	$categories_classes = array_unique( apply_filters( 'md_filter_category_loop_classes', $categories_classes ) );
 
@@ -464,7 +508,8 @@ function md_loop_classes( $loop = array() ) {
 	return array(
 		'loop' => join( ' ', $classes ),
 		'categories' => join( ' ', $categories_classes ),
-		'category' => join( ' ', $category_classes )
+		'category' => join( ' ', $category_classes ),
+		'scroll' => in_array( 'scroll', $classes, true )
 	);
 }
 
@@ -492,7 +537,7 @@ function md_loop_item( $loop = array(), $c = 1 ) {
 
 	// Use the post's own media position when the loop doesn't set one
 
-	if ( md_has_media() && ! isset( $loop['featured_image'] ) ) {
+	if ( md_has_media( 'post', array( 'loop' => $loop ) ) && ! isset( $loop['featured_image'] ) ) {
 		$media = md_get_media();
 		$loop['featured_image'] = $media['position'];
 
@@ -512,32 +557,9 @@ function md_loop_item( $loop = array(), $c = 1 ) {
 }
 
 /**
- * The post types a loop lists: a manual query's own, those a shared taxonomy's
- * term page queries (all, or the one a link asks for), else the loop's post type.
- *
- * @since 6.2.4
- */
-
-function md_loop_post_types( $loop ) {
-	$query = $loop['query'] ?? array();
-	$query = $query instanceof WP_Query ? $query->query : (array) $query;
-	$taxonomy = is_category() || is_tag() || is_tax() ? ( get_queried_object()->taxonomy ?? '' ) : '';
-	$requested = get_query_var( 'post_type' );
-	$post_types = array();
-
-	if ( ! empty( $query['post_type'] ) )
-		$post_types = (array) $query['post_type'];
-	elseif ( ! $query && md_is_shared_taxonomy( $taxonomy ) )
-		$post_types = $requested ? (array) $requested : md_taxonomy_post_types( $taxonomy );
-	elseif ( ! empty( $loop['post_type'] ) )
-		$post_types[] = $loop['post_type'];
-
-	return $post_types;
-}
-
-/**
  * One query per post type for a loop grouped by post type: the loop's own
- * query, else the term being viewed, each showing the loop's Posts per page.
+ * query, else the term being viewed. The query's own post count wins over the
+ * loop's Posts per page.
  *
  * @since 6.2.4
  */
@@ -554,12 +576,13 @@ function md_loop_type_queries( $loop ) {
 			'terms' => $term->term_id
 		) );
 
-	$query['posts_per_page'] = $loop['posts_per_page'] ?? get_option( 'posts_per_page' );
+	if ( empty( $query['posts_per_page'] ) )
+		$query['posts_per_page'] = $loop['posts_per_page'] ?? get_option( 'posts_per_page' );
+
 	$query['paged'] = 1;
-	$query['no_found_rows'] = true;
 	$query['ignore_sticky_posts'] = 1;
 
-	foreach ( md_loop_post_types( $loop ) as $post_type ) {
+	foreach ( $loop['post_types'] as $post_type ) {
 		$query['post_type'] = $post_type;
 		$posts = new WP_Query( $query );
 
@@ -571,31 +594,14 @@ function md_loop_type_queries( $loop ) {
 }
 
 /**
- * Column counts for a loop wrapper's style attribute.
+ * The loop settings a post uses when a loop mixes post types: the page's for its
+ * own post type, else that post type's loop in one column, unless its template
+ * sets inherit_columns to false.
  *
  * @since 6.2.4
  */
 
-function md_loop_columns_style( $loop ) {
-	$style = '';
-
-	if ( $loop['columns'] > 1 || ( $loop['columns_mobile'] ?? 1 ) > 1 ) {
-		$columns_mobile = ! empty( $loop['columns_mobile'] ) ? '; --md-loop-columns-mobile: ' . absint( $loop['columns_mobile'] ) : '';
-		$style = ' style="--md-loop-columns: ' . absint( $loop['columns'] ) . $columns_mobile . '"';
-	}
-
-	return $style;
-}
-
-/**
- * The loop settings a post uses when the loop shows each post type's own look:
- * the page's for its own post type, else that post type's full loop in one
- * column, since the page owns layout (except its template's own_settings).
- *
- * @since 6.2.4
- */
-
-function md_loop_own_look( $loop ) {
+function md_post_type_loop( $loop ) {
 	$post_type = md_get_post_type( get_the_ID() );
 	$post_type = md_post_type_settings_parent( $post_type ) ?: $post_type;
 
@@ -604,14 +610,14 @@ function md_loop_own_look( $loop ) {
 			'post_type' => $post_type,
 			'query' => array( 'post_type' => $post_type ),
 			'loop_type' => 'post_listing',
-			'page_layout' => array(
+			'inherit_layout' => array(
 				'columns' => 1,
 				'columns_mobile' => 1,
 				'has_sidebar' => ! empty( $loop['has_sidebar'] )
 			),
 			'heading_offset' => $loop['heading_offset'] ?? 0,
 			'nested' => true,
-			'own_wrap' => true
+			'item_wrap' => true
 		) );
 
 	return $loop;

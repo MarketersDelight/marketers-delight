@@ -28,7 +28,7 @@
 
 /* MENU */
 
-.widget_nav_menu .menu-item:not(:last-child) { border-block-end: var(--md-border-width) solid var(--md-border); }
+.widget_nav_menu:not(.footer *) .menu-item:not(:last-child) { border-block-end: var(--md-border-width) solid var(--md-border); }
 
 /* SEARCH */
 

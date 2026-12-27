@@ -171,7 +171,6 @@ final class marketers_delight {
 		require_once MD_DIR . 'features/page-title/document-title.php';
 		require_once MD_DIR . 'features/wordpress.php';
 		require_once MD_DIR . 'features/page-cta/functions.php';
-		require_once MD_DIR . 'features/page-cta/featured.php';
 		require_once MD_DIR . 'features/byline/functions.php';
 		require_once MD_DIR . 'features/header/functions.php';
 		require_once MD_DIR . 'features/loop/functions.php';
@@ -263,7 +262,7 @@ final class marketers_delight {
 
 		add_action( 'after_setup_theme', array( $this, 'setup' ) );
 		add_action( 'body_class', array( $this, 'body_class' ) );
-		add_filter( 'user_contactmethods', array( $this, 'profile_fields' ) );
+		add_filter( 'user_contactmethods', array( $this, 'profile_fields' ), 5 );
 		add_action( 'widgets_init', array( $this, 'widgets' ) );
 		add_filter( 'block_categories_all', array( $this, 'block_categories' ) );
 	}
@@ -356,23 +355,6 @@ final class marketers_delight {
 			}
 		}
 
-		// A term narrowed to one post type (?post_type=) keeps its term classes
-
-		$term = get_queried_object();
-
-		if ( $term instanceof WP_Term && is_post_type_archive() ) {
-			$slug = sanitize_html_class( $term->slug, $term->term_id );
-
-			if ( $term->taxonomy === 'category' )
-				$term_classes = array( 'category', "category-$slug", "category-$term->term_id" );
-			elseif ( $term->taxonomy === 'post_tag' )
-				$term_classes = array( 'tag', "tag-$slug", "tag-$term->term_id" );
-			else
-				$term_classes = array( 'tax-' . sanitize_html_class( $term->taxonomy ), "term-$slug", "term-$term->term_id" );
-
-			$classes = array_unique( array_merge( $classes, $term_classes ) );
-		}
-
 		// Remove excess WP classes
 		$classes = array_diff( $classes, array(
 			'single-format-standard',
@@ -383,15 +365,13 @@ final class marketers_delight {
 	}
 
 	/**
-	 * Register an X profile field until Author Extras, which keeps X with
-	 * the author's other social profiles, is active. Moving out of MD.
+	 * Register an X profile field, before other plugins add their own.
 	 *
 	 * @since 4.1
 	 */
 
 	public function profile_fields( $fields ) {
-		if ( ! md_has( 'author' ) )
-			$fields['twitter'] = __( 'X username or URL', 'md' );
+		$fields['twitter'] = __( 'X username or URL', 'md' );
 
 		return $fields;
 	}

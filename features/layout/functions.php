@@ -17,7 +17,7 @@ function md_filter_template() {
  */
 
 function md_has_builder() {
-	return (bool) md_meta( array( 'layout', 'content', 'builder' ) );
+	return ( is_singular() || is_404() ) && (bool) md_post_meta( array( 'layout', 'content', 'builder' ), true );
 }
 
 /**

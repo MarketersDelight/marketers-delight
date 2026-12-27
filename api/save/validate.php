@@ -113,8 +113,10 @@ class md_validate {
 
 				$save[$key] = $this->clone_groups( $items, isset( $field['fields'] ) ? $field['fields'] : array(), isset( $field['group_key_lowercase'] ), array_merge( $path, array( $key ) ) );
 
-				if ( $type === 'group' && ! empty( $field['max'] ) )
-					$save[$key] = array_slice( array_filter( $save[$key], array( $this, 'has_value' ) ), 0, (int) $field['max'], true );
+				if ( $type === 'group' && ! empty( $field['max'] ) ) {
+					$filled = array_filter( $save[$key], array( $this, 'has_value' ) );
+					$save[$key] = array_slice( $filled, 0, (int) $field['max'], true );
+				}
 			}
 			elseif ( $type !== null ) {
 				$validated = $this->validate_field( $field_input, $field );

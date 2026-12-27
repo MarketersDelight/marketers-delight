@@ -109,13 +109,15 @@ function md_title_data( $context = 'post', $args = array() ) {
 		return array();
 
 	$is_page = $context === 'page';
+	$loop = ! empty( $args['loop'] ) ? $args['loop'] : md_get_loop();
+	$is_queried_post = ! $is_page && empty( $loop['query'] ) && md_is_queried_post();
 
 	// Don't show title under conditions
 
 	if ( $is_page && md_value( array( 'key' => array( 'layout', 'content', 'headline' ), 'page' => true ) ) )
 		return array();
 
-	if ( ! $is_page && md_is_queried_post() && md_meta( array( 'layout', 'content', 'headline' ) ) )
+	if ( $is_queried_post && md_meta( array( 'layout', 'content', 'headline' ) ) )
 		return array();
 
 	$title = md_get_title( $context );
@@ -124,14 +126,24 @@ function md_title_data( $context = 'post', $args = array() ) {
 		return array();
 
 	$cover = md_cover( $context );
-	$has_header_cover = md_has_header_cover( $context, $cover );
+	$has_header_cover = $is_page || $is_queried_post ? md_has_header_cover( $context, $cover ) : false;
 
-	if ( $has_header_cover && in_the_loop() && md_is_queried_post() )
+	if ( $has_header_cover && in_the_loop() )
 		return array();
 
-	// Ok, show title. Posts in a loop use that loop's settings, like a Query Loop's
+	// With no content to read or click, an untitled post shows its first words, else its type's name
 
-	$loop = ! empty( $args['loop'] ) ? $args['loop'] : md_get_loop();
+	if ( ! $title && ! $is_page && ! $is_queried_post && ( $loop['content'] ?? '' ) === 'hide' ) {
+		$post_type = get_post_type_object( get_post_type() );
+		$title = md_first_words( get_post(), 14 );
+
+		if ( ! $title && $post_type )
+			$title = $post_type->labels->singular_name;
+
+		$title = esc_html( $title );
+	}
+
+	// Ok, show title. Posts in a loop use that loop's settings, like a Query Loop's
 
 	$media = apply_filters( 'md_title_media', md_has_media( $context, array( 'loop' => $loop ) ), $context );
 
@@ -176,9 +188,6 @@ function md_the_title( $context = 'post', $args = array() ) {
 		if ( $h !== "h$level" )
 			$h_class = " h$level" . $h_class;
 
-		if ( empty( $title ) && ( $args['loop']['loop'] ?? '' ) === 'list' && ( $args['loop']['content'] ?? '' ) === 'hide' )
-			$title = md_first_words( get_post(), 14 );
-
 		if ( ! empty( $title ) )
 			$title = '<a href="' . get_permalink() . '">' . $title . '</a>';
 	}
@@ -189,30 +198,6 @@ function md_the_title( $context = 'post', $args = array() ) {
 	$has_category_icon = ! empty( $args['category_icon'] );
 
 	include md_template( 'features', 'page-title/the-title', true );
-}
-
-/**
- * Another post's linked title between its own Before and After Title
- * bylines, for one-post cards like the Latest item and Featured Post.
- *
- * @since 6.3
- */
-
-function md_get_post_title_html( $post ) {
-	$url = get_permalink( $post );
-	$title = get_the_title( $post );
-	$byline_args = array( 'post' => $post );
-	$before = md_get_byline_html( 'before_title', $byline_args );
-	$after = md_get_byline_html( 'after_title', $byline_args );
-
-	if ( $title === '' )
-		$title = md_first_words( $post, 14 );
-
-	$html = $before;
-	$html .= '<p class="title h4"><a class="clickable" href="' . esc_url( $url ) . '">' . esc_html( $title ) . '</a></p>';
-	$html .= $after;
-
-	return $html;
 }
 
 /**
@@ -280,21 +265,26 @@ function md_get_title_cta_position( $args = array() ) {
 
 /**
  * Print everything placed at one title position: its meta, then the CTA
- * and foot text when the CTA is placed there.
+ * and foot text. After an archive's title, the meta comes last instead.
  *
  * @since 6.1
  */
 
 function md_title_position( $position, $context, $args = array() ) {
-	md_title_meta( $position, $context, $args );
+	$meta_last = $context != 'post' && $position === 'after_title';
 
-	if ( md_get_title_cta_position( $args ) !== $position )
-		return;
+	if ( ! $meta_last )
+		md_title_meta( $position, $context, $args );
 
-	md_cta( $context, $args['data']['cta'] ?? array() );
+	if ( md_get_title_cta_position( $args ) === $position ) {
+		md_cta( $context, $args['data']['cta'] ?? array() );
 
-	if ( ! empty( $args['data']['foot'] ) )
-		echo '<p class="foot">' . $args['data']['foot'] . '</p>';
+		if ( ! empty( $args['data']['foot'] ) )
+			echo '<p class="foot">' . $args['data']['foot'] . '</p>';
+	}
+
+	if ( $meta_last )
+		md_title_meta( $position, $context, $args );
 }
 
 /**
@@ -344,11 +334,9 @@ function md_title_template( $context, $data, $args = array() ) {
 	$args['loop'] = ! empty( $args['loop'] ) ? $args['loop'] : array();
 	$media_position = $context == 'post' && empty( $media['author'] ) && ! empty( $loop['featured_image'] ) ? md_loop_media_position( $loop ) : ( $media['position'] ?? '' );
 
-	// An untitled post keeps its title area only to hold an image beside the title, or in a List without content, its first words
+	// An untitled post keeps its title area only to hold an image beside the title
 
-	$is_title_list = ( $loop['loop'] ?? '' ) === 'list' && ( $loop['content'] ?? '' ) === 'hide';
-
-	if ( $context === 'post' && ! $data['title'] && ! $is_title_list && ! ( $media && in_array( $media_position, $title_images, true ) ) )
+	if ( $context === 'post' && ! $data['title'] && ! ( $media && in_array( $media_position, $title_images, true ) ) )
 		return;
 
 	// A CTA that prints nothing takes no room, so its HTML is built once here
@@ -432,7 +420,7 @@ function md_title_template( $context, $data, $args = array() ) {
 	if ( ! empty( $args['classes'] ) )
 		$classes[] = $args['classes'];
 
-	if ( ! empty( $args['style'] ) )
+	if ( ! empty( $args['style'] ) && is_array( $args['style'] ) )
 		$style = array_merge( $style, $args['style'] );
 
 	$id = ! empty( $args['id'] ) ? ' id="' . esc_attr( $args['id'] ) . '"' : '';
@@ -527,4 +515,34 @@ function md_category_identity( $term = null ) {
 		'color' => $color,
 		'text' => md_contrast_text( $color )
 	);
+}
+
+/**
+ * A category's icon tile in its colors, when it has an icon. Pass a size class
+ * to change it, ex: micro or mid.
+ *
+ * @since 6.2.4
+ */
+
+function md_category_icon( $term, $size = '' ) {
+	$identity = md_category_identity( $term );
+	$classes = 'category-title-icon square-icon';
+	$icon = '';
+	$style = '';
+
+	if ( $size )
+		$classes .= " $size";
+
+	if ( $identity['color'] )
+		$style = md_style( array(
+			'vars' => array(
+				'md-category-color' => $identity['color'],
+				'md-category-text' => $identity['text']
+			)
+		) );
+
+	if ( $identity['icon'] )
+		$icon = '<span class="' . esc_attr( $classes ) . '" aria-hidden="true"' . $style . '>' . md_icon( $identity['icon'] ) . '</span>';
+
+	return $icon;
 }

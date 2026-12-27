@@ -97,6 +97,16 @@ class CssTest extends MD_TestCase {
 		$this->assertStringEndsWith( '/css/block-editor.php', $block['block-editor'] );
 	}
 
+	public function test_advanced_block_styling_keeps_core_spacing_out_of_the_editor() {
+		$block = $this->source( 'css/block-editor.php' );
+		$blocks = $this->source( 'api/assets/blocks.php' );
+
+		$this->assertStringContainsString( ':root :where(.editor-styles-wrapper .is-root-container) > * { margin-block-start: 0; }', $block );
+		$this->assertStringContainsString( 'html:not(.md-builder) .editor-styles-wrapper .wp-block-details:not(.is-style-plain) { margin-inline', $block );
+		$this->assertStringNotContainsString( '.md-builder .editor-styles-wrapper .wp-block-post-content .wp-block-heading', $block );
+		$this->assertStringContainsString( "\$json['styles']['spacing']['blockGap'] = '';", $blocks );
+	}
+
 	public function test_editor_stylesheets_compile_minified() {
 		$css = $this->source( 'api/assets/css.php' );
 
@@ -666,6 +676,16 @@ class CssTest extends MD_TestCase {
 		$this->assertStringContainsString( 'font-size: var(--md-font-size);', $block );
 		$this->assertStringContainsString( 'line-height: var(--md-line-height);', $block );
 		$this->assertStringNotContainsString( '--md-h2:', $block );
+	}
+
+	/**
+	 * The stretched "All" link must stay inside its own row, or it covers every link in the category.
+	 *
+	 * @since 6.2.4
+	 */
+
+	public function test_category_more_link_stays_inside_its_row() {
+		$this->assertStringContainsString( '.category-more { position: relative; }', $this->source( 'css/loop.php' ) );
 	}
 
 }

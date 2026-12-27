@@ -1,11 +1,11 @@
 <?php
 
-$item_loop = ! empty( $loop_base['own_look'] ) ? md_loop_own_look( $loop_base ) : $loop_base;
+$item_loop = ! empty( $loop_base['post_type_loop'] ) ? md_post_type_loop( $loop_base ) : $loop_base;
 $item_c = $c;
 $item_template = $loop_template ?? '';
-$own_wrap = ! empty( $item_loop['own_wrap'] );
+$item_wrap = ! empty( $item_loop['item_wrap'] );
 
-if ( $own_wrap ) {
+if ( $item_wrap ) {
 	$item_c = 1;
 	$item_template = $item_loop['loop'];
 	$item_args = array(
@@ -15,7 +15,7 @@ if ( $own_wrap ) {
 
 	md_hook_loop_before( $item_args );
 
-	echo '<div class="' . esc_attr( $item_loop['loop_classes'] ) . '"' . md_loop_columns_style( $item_loop ) . '>';
+	echo '<div class="' . esc_attr( $item_loop['loop_classes'] ) . '"' . $item_loop['columns_style'] . '>';
 }
 
 $loop = $args['loop'] = md_loop_item( $item_loop, $item_c );
@@ -26,11 +26,13 @@ if ( $item_template && ! empty( $loops[$item_template]['template'] ) )
 else
 	include md_template( 'features', 'loop/loop', true );
 
-if ( $own_wrap ) {
+if ( $item_wrap ) {
 	echo '</div>';
 
 	md_hook_loop_after( $item_args );
 }
+
+$loop = $args['loop'] = $loop_base;
 
 if ( $loop['loop_type'] !== 'category_posts' )
 	md_hook_x_loop( $loop, $c );

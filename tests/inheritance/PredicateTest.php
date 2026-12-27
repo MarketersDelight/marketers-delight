@@ -18,7 +18,13 @@ class PredicateTest extends MD_InheritanceTestCase {
 			)
 		) );
 
+		$this->assertSame( false, md_has_builder(), 'archives never read the first listed post' );
+
+		md_test_set_query( array( 'is_singular' => true, 'queried_object_id' => 1 ) );
 		$this->assertSame( true, md_has_builder() );
+
+		md_test_set_query( array( 'is_singular' => true, 'queried_object_id' => 2 ) );
+		$this->assertSame( false, md_has_builder(), 'a post listed on another page does not make that page a builder page' );
 	}
 
 	public function test_author_box_returns_boolean() {

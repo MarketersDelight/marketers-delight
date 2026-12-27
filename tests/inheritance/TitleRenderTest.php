@@ -108,7 +108,7 @@ class TitleRenderTest extends MD_InheritanceTestCase {
 			)
 		) ) );
 
-		$order = array( 'Before', '<h1 class="title">Section title</h1>', 'Inside', 'Section description', 'After', 'Join' );
+		$order = array( 'Before', '<h1 class="title">Section title</h1>', 'Inside', 'Section description', 'Join', 'After' );
 		$last = -1;
 
 		foreach ( $order as $needle ) {
@@ -121,6 +121,25 @@ class TitleRenderTest extends MD_InheritanceTestCase {
 		}
 
 		$this->assertStringContainsString( '<div class="title-inline">', $html );
+	}
+
+	public function test_a_post_keeps_its_byline_before_the_cta() {
+		md_test_set_query( array( 'is_home' => false, 'is_singular' => true, 'post_type' => 'post' ) );
+		md_test_set_filter( 'md_byline', array( 'note' => array( 'template' => function() { echo '<span>By line</span>'; } ) ) );
+		md_test_set_option( 'marketers_delight', array( 'post' => array( 'byline' => array( 'builder' => array(
+			'note' => array( 'builder_area' => 'single', 'builder_type' => 'note', 'position' => 'after_title' )
+		) ) ) ) );
+
+		ob_start();
+		md_title_position( 'after_title', 'post', array(
+			'byline' => true,
+			'data' => array( 'cta' => array( 'page_cta' => 'custom', 'custom_html' => 'Join' ) )
+		) );
+		$html = ob_get_clean();
+
+		$this->assertStringContainsString( 'By line', $html );
+		$this->assertStringContainsString( 'Join', $html );
+		$this->assertLessThan( strpos( $html, 'Join' ), strpos( $html, 'By line' ) );
 	}
 
 	public function test_title_aside_meta_splits_the_title_into_regions() {
@@ -206,6 +225,17 @@ class TitleRenderTest extends MD_InheritanceTestCase {
 		$this->assertStringContainsString( '<p>Section description</p>', $html );
 		$this->assertStringContainsString( 'Section CTA', $html );
 		$this->assertStringNotContainsString( 'Page', $html );
+	}
+
+
+	public function test_featured_media_outside_the_loop_lazy_loads_past_the_threshold() {
+		$data = $this->data( array( 'media' => array( 'media_type' => 'image', 'position' => 'left', 'image' => array( 'id' => 34 ) ) ) );
+
+		$this->assertStringNotContainsString( 'loading="lazy"', $this->render( $data ), 'Images under the threshold keep core\'s loading' );
+
+		$GLOBALS['__test_lazy_threshold'] = 0;
+
+		$this->assertStringContainsString( 'loading="lazy"', $this->render( $data ) );
 	}
 
 }

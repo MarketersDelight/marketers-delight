@@ -5,6 +5,7 @@
 \*------------------------------*/
 
 .clear:after,
+.entry.image-inline .the-content:after,
 .entry.image-inline .the-content .wrap:after {
 	clear: both;
 	content: '';
@@ -152,10 +153,13 @@
 
 .compact .plain-style.loop-article.row > .entry,
 .plain-style.row > .entry > .post-title:not(:last-child),
+.error404 .content > .entry > .post-title:not(:last-child),
 .plain-style.row > .entry > :not(.loop) > .post-title:not(:last-child),
+.plain-style.row > .entry > .timeline-wrap > .featured-media:not(:last-child),
 .plain-style.loop-article.row > .entry > .item:not(:last-child, :empty) { margin-block-end: var(--md-single); }
 
-.plain-style.columns > .entry > *:not(:last-child) { margin-block-end: var(--md-half); }
+.plain-style.columns > .entry > *:not(:last-child),
+.plain-style.columns > .entry > .timeline-wrap > *:not(:last-child) { margin-block-end: var(--md-half); }
 
 .plain-style.loop-article.image-above.has-cover > .featured-media,
 .plain-style.loop-article.image-below.has-cover > .post-title { margin-block-end: 0; }
@@ -245,28 +249,40 @@
 	margin-block-end: var(--md-single);
 }
 
+.loop-date-title:has(+ .plain-style) {
+	border-block-end: var(--md-border-width) solid var(--md-border);
+	padding-block-end: var(--md-third);
+}
+
 .loop-dates:not(:last-child) { margin-block-end: var(--md-mid); }
 
 /* CATEGORY VIEWS */
 
 .category-title .entry-title { row-gap: var(--md-small); }
 
-.categories.row > .entry:not(:last-child) { margin-block-end: var(--md-single); }
+.categories.row > :not(:last-child) { margin-block-end: var(--md-single); }
 
 .category-title .title {
 	font-size: var(--md-h3);
 	line-height: var(--md-h3-line-height);
 }
 
+.category-title-wrap { flex-wrap: wrap; }
+
 .category-title-wrap > .category-more {
 	align-self: baseline;
+	flex-basis: 100%;
 	flex-shrink: 0;
 	margin-inline-start: auto;
 }
 
 .category-title-wrap > .category-more a { color: var(--md-links); }
 
+.category-more { position: relative; }
+
 .loop.scroll { display: grid; }
+
+.loop:is(.scroll, .scroll-mobile) { align-items: stretch; }
 
 .scroll > .category-more {
 	align-items: center;
@@ -277,7 +293,6 @@
 	justify-content: center;
 	margin: 0;
 	padding: var(--md-single);
-	position: relative;
 	text-align: center;
 }
 
@@ -320,6 +335,7 @@
 
 @media (min-width: <?php echo $post_width; ?>px) {
 	.box-entry.full { --md-loop-item-padding: var(--md-mid); }
+	.category-title-wrap > .category-more { flex-basis: auto; }
 	:is(.loop, .categories).slim .title {
 		font-size: var(--md-h5);
 		line-height: var(--md-h5-line-height);

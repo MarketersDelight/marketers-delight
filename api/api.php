@@ -67,8 +67,6 @@ class md_api {
 		if ( method_exists( $this, 'actions' ) )
 			$this->actions();
 
-		// Methods named after a hook's purpose attach to that hook
-
 		$hooks = array(
 			'css' => 'md_dropins_css_templates',
 			'css_data' => 'md_filter_css_values',
@@ -91,12 +89,10 @@ class md_api {
 		if ( method_exists( $this, 'enqueue' ) )
 			add_action( 'wp_enqueue_scripts', array( $this, 'enqueue' ), 20 );
 
-		// Post Type + Taxonomy, which a site can swap for a shared taxonomy or turn off
-
-		$own_taxonomy = $this->taxonomy;
+		$default_taxonomy = $this->taxonomy;
 
 		if ( $this->post_type && $this->taxonomy )
-			$this->taxonomy = apply_filters( 'md_post_type_taxonomy', $own_taxonomy, $this->post_type );
+			$this->taxonomy = apply_filters( 'md_post_type_taxonomy', $default_taxonomy, $this->post_type );
 
 		if ( $this->post_type ) {
 			if ( ! is_admin() )
@@ -108,7 +104,7 @@ class md_api {
 			add_filter( 'md_post_type_meta', array( $this, 'post_meta' ) );
 		}
 
-		if ( $this->taxonomy && $this->taxonomy === $own_taxonomy ) {
+		if ( $this->taxonomy && $this->taxonomy === $default_taxonomy ) {
 			add_filter( 'md_edit_term_meta', array( $this, 'term_meta' ) );
 			add_filter( 'md_taxonomy_meta', array( $this, 'taxonomy_meta' ) );
 		}
@@ -129,7 +125,7 @@ class md_api {
 		else
 			add_action( 'init', array( $this, '_init' ) );
 
-		if ( $this->taxonomy && $this->taxonomy === $own_taxonomy && method_exists( $this, 'taxonomy' ) )
+		if ( $this->taxonomy && $this->taxonomy === $default_taxonomy && method_exists( $this, 'taxonomy' ) )
 			add_action( 'init', array( $this, 'taxonomy' ), 0 );
 
 		if ( $this->post_type && method_exists( $this, 'post_type' ) )
@@ -187,7 +183,7 @@ class md_api {
 
 		// Taxonomy settings belong to post type settings, wherever they're saved from
 
-		if ( isset( $this->register['taxonomy'] ) && md_taxonomy_post_type( $this->taxonomy ) === $this->post_type )
+		if ( isset( $this->register['taxonomy'] ) )
 			add_filter( 'md_taxonomy_groups', array( $this, '_taxonomy_groups' ) );
 
 		if ( md_loads_settings() )
@@ -373,10 +369,12 @@ class md_api {
 		$post = get_queried_object();
 
 		if ( is_singular( $this->post_type ) && ! trim( (string) $post->post_title ) ) {
-			$document_title = md_sanitize_document_title( $this->document_title( ! empty( $parts['title'] ) ? $parts['title'] : '', $post ) );
+			$title = ! empty( $parts['title'] ) ? $parts['title'] : '';
+			$title = $this->document_title( $title, $post );
+			$title = md_sanitize_document_title( $title );
 
-			if ( $document_title )
-				$parts['title'] = $document_title;
+			if ( $title )
+				$parts['title'] = $title;
 		}
 
 		return $parts;
@@ -476,9 +474,36 @@ class md_api {
 
 		$this->loop_query_vars( $wp, $taxonomy, $term_id );
 
-		$this->loop_sticky( $wp, $post_type, $taxonomy, $term_id );
+		$this->loop_sticky( $wp, $taxonomy, $term_id );
+
+		$this->loop_skip_latest( $wp );
 
 		return $wp;
+	}
+
+	/**
+	 * A page title showing its Latest item keeps that post out of the Loop
+	 * below it, on every page of the archive. Feeds still list it.
+	 *
+	 * @since 6.2.4
+	 */
+
+	protected function loop_skip_latest( $wp ) {
+		$media = md_has_media( 'page' );
+		$latest = 0;
+
+		if ( $media && $media['media_type'] === 'latest' )
+			$latest = (int) $media['latest'];
+
+		$latest = (int) apply_filters( 'md_filter_loop_skip_latest', $latest, $wp );
+
+		if ( ! $latest || $wp->is_feed() )
+			return;
+
+		$exclude = $wp->get( 'post__not_in' ) ?: array();
+		$exclude[] = $latest;
+
+		$wp->set( 'post__not_in', $exclude );
 	}
 
 	/**
@@ -488,14 +513,18 @@ class md_api {
 	 * @since 6.2.4
 	 */
 
-	protected function loop_sticky( $wp, $post_type, $taxonomy = '', $term_id = 0 ) {
+	protected function loop_sticky( $wp, $taxonomy = '', $term_id = 0 ) {
 		$exclude = $wp->get( 'post__not_in' ) ?: array();
 		$sticky = array();
 
-		if ( empty( $wp->query_vars['ignore_sticky_posts'] ) )
-			foreach ( array_diff( md_get_sticky( $post_type ), $exclude ) as $id )
+		if ( empty( $wp->query_vars['ignore_sticky_posts'] ) ) {
+			$ids = md_get_sticky( $this->post_type );
+			$ids = array_diff( $ids, $exclude );
+
+			foreach ( $ids as $id )
 				if ( ! ( $term_id && $taxonomy ) || has_term( $term_id, $taxonomy, $id ) )
 					$sticky[] = $id;
+		}
 
 		if ( $sticky ) {
 			$wp->set( 'post__not_in', array_merge( $exclude, $sticky ) );

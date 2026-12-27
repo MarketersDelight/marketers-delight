@@ -53,9 +53,10 @@ class md_settings_file {
 
 	public function export( $sections = null ) {
 		$sections = $sections === null ? array_keys( $this->sections() ) : (array) $sections;
+		$entries = array_merge( $this->site_entries(), $this->post_type_entries() );
 		$refs = $out = array();
 
-		foreach ( array_merge( $this->site_entries(), $this->post_type_entries() ) as $entry )
+		foreach ( $entries as $entry )
 			if ( in_array( $entry['section'], $sections, true ) )
 				$out[$entry['section']][] = $this->export_entry( $entry, $refs );
 
@@ -138,7 +139,12 @@ class md_settings_file {
 	public function check( $file ) {
 		$missing = $inactive = $skipped = array();
 
-		foreach ( array_diff( array_keys( $file['sections'] ), array_keys( $this->sections() ), array( 'options' ) ) as $section )
+		$known = array_keys( $this->sections() );
+		$known[] = 'options';
+		$given = array_keys( $file['sections'] );
+		$unknown = array_diff( $given, $known );
+
+		foreach ( $unknown as $section )
 			$skipped[] = sprintf( __( 'The `%s` section isn\'t used by this version of MD.', 'md' ), $section );
 
 		foreach ( $this->file_sources( $file ) as $source ) {
@@ -224,9 +230,10 @@ class md_settings_file {
 	 */
 
 	private function allowed_entries() {
+		$entries = array_merge( $this->site_entries(), $this->post_type_entries() );
 		$allowed = array();
 
-		foreach ( array_merge( $this->site_entries(), $this->post_type_entries() ) as $entry )
+		foreach ( $entries as $entry )
 			$allowed["{$entry['section']}|{$entry['scope']}|{$entry['group']}"] = true;
 
 		return $allowed;
@@ -322,7 +329,7 @@ class md_settings_file {
 	}
 
 	/**
-	 * Post type and taxonomy settings: each host's whole branch, child
+	 * Post type and taxonomy settings: each post type's whole branch, child
 	 * groups included, and each taxonomy branch, so a replace also clears
 	 * what the file's site doesn't set.
 	 *
@@ -333,22 +340,23 @@ class md_settings_file {
 		$taxonomies = apply_filters( 'md_taxonomy_groups', array() );
 		$entries = array();
 
-		foreach ( md_register( 'admin_pages' ) as $host => $page ) {
+		foreach ( md_register( 'admin_pages' ) as $post_type => $page ) {
 			if ( empty( $page['has_groups'] ) || empty( $page['fields'] ) )
 				continue;
 
 			$source = isset( $page['_source'] ) ? $page['_source'] : 'theme';
+			$post_type_taxonomies = $taxonomies["md_$post_type"] ?? array();
 			$entries[] = array(
-				'scope' => "post_type:$host",
-				'group' => $host,
+				'scope' => "post_type:$post_type",
+				'group' => $post_type,
 				'source' => $source,
 				'section' => 'post_types'
 			);
 
-			foreach ( array_keys( isset( $taxonomies["md_$host"] ) ? $taxonomies["md_$host"] : array() ) as $taxonomy )
+			foreach ( array_keys( $post_type_taxonomies ) as $taxonomy )
 				$entries[] = array(
-					'scope' => "taxonomy:$host/$taxonomy",
-					'group' => $host,
+					'scope' => "taxonomy:$post_type/$taxonomy",
+					'group' => $post_type,
 					'source' => $source,
 					'section' => 'post_types'
 				);
@@ -428,9 +436,10 @@ class md_settings_file {
 	 */
 
 	private function limit( $values, $fields ) {
+		$values = is_array( $values ) ? $values : array();
 		$limited = array();
 
-		foreach ( is_array( $values ) ? $values : array() as $key => $value ) {
+		foreach ( $values as $key => $value ) {
 			if ( ! isset( $fields[$key] ) || ! is_array( $fields[$key] ) )
 				continue;
 
@@ -659,8 +668,9 @@ class md_settings_file {
 		$fields = $this->section_fields( $entry['section'], $entry['group'], $target['fields'] );
 		$stored = $scope->read( $entry['group'] );
 		$values = $this->limit( $entry['values'], $fields );
+		$unused = array_diff_key( $entry['values'], $values );
 
-		foreach ( array_keys( array_diff_key( $entry['values'], $values ) ) as $key )
+		foreach ( array_keys( $unused ) as $key )
 			$skipped[] = sprintf( __( '`%1$s.%2$s` isn\'t used on this site.', 'md' ), $entry['group'], $key );
 
 		$input = isset( $entry['mode'] ) && $entry['mode'] === 'merge' ?
@@ -719,10 +729,14 @@ class md_settings_file {
 	private function file_sources( $file ) {
 		$sources = array();
 
-		foreach ( array( 'settings', 'design', 'post_types', 'dropins', 'options' ) as $section )
-			foreach ( isset( $file['sections'][$section] ) && is_array( $file['sections'][$section] ) ? $file['sections'][$section] : array() as $raw )
+		foreach ( array( 'settings', 'design', 'post_types', 'dropins', 'options' ) as $section ) {
+			$entries = $file['sections'][$section] ?? array();
+			$entries = is_array( $entries ) ? $entries : array();
+
+			foreach ( $entries as $raw )
 				if ( is_array( $raw ) && ! empty( $raw['source'] ) && is_string( $raw['source'] ) && $raw['source'] !== 'theme' )
 					$sources[] = sanitize_key( $raw['source'] );
+		}
 
 		return array_values( array_unique( $sources ) );
 	}

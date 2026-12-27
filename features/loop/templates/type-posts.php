@@ -17,7 +17,7 @@ echo '<div class="' . esc_attr( $loop['categories_classes'] ) . '">';
 foreach ( $type_queries as $type => $posts ) :
 	$type_object = get_post_type_object( $type );
 	$type_link = $term_link && ! is_wp_error( $term_link ) ? add_query_arg( 'post_type', $type, $term_link ) : get_post_type_archive_link( $type );
-	$has_more = $type_link && $posts->post_count >= $posts->query_vars['posts_per_page'];
+	$has_more = $type_link && $posts->found_posts > $posts->post_count;
 	$type_title = $type_link ? '<a href="' . esc_url( $type_link ) . '">' . esc_html( $type_object->labels->name ) . '</a>' : esc_html( $type_object->labels->name );
 ?>
 
@@ -40,7 +40,7 @@ foreach ( $type_queries as $type => $posts ) :
 		'skip_subcategory' => true,
 		'no_pagination' => true,
 		'nested' => true,
-		'page_layout' => array(
+		'inherit_layout' => array(
 			'columns' => $loop['columns'],
 			'columns_mobile' => $loop['columns_mobile'] ?? 1,
 			'has_sidebar' => ! empty( $loop['has_sidebar'] )

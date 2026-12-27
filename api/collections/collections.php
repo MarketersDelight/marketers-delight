@@ -108,12 +108,12 @@ class md_collection {
 
 		// Status and date go last unless the Collection placed them itself
 
-		$remaining = array_diff( array( 'status', 'date' ), array_keys( $fields->rendered ) );
+		$missing_fields = array_diff( array( 'status', 'date' ), array_keys( $fields->rendered ) );
 
-		if ( $remaining ) {
+		if ( $missing_fields ) {
 			echo '<div class="md-collection-field-columns mt-half">';
 
-			foreach ( $remaining as $field )
+			foreach ( $missing_fields as $field )
 				$fields->field( $field, array() );
 
 			echo '</div>';
@@ -239,9 +239,15 @@ class md_collection {
 		if ( $post->post_type !== $this->post_type )
 			return;
 
-		$parents = array_unique( array( (int) $post->post_parent, $post_before ? (int) $post_before->post_parent : 0 ) );
+		$parents = array( (int) $post->post_parent );
 
-		foreach ( array_filter( $parents ) as $parent_id )
+		if ( $post_before )
+			$parents[] = (int) $post_before->post_parent;
+
+		$parents = array_filter( $parents );
+		$parents = array_unique( $parents );
+
+		foreach ( $parents as $parent_id )
 			$this->refresh_count( $parent_id );
 	}
 

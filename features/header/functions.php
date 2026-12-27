@@ -151,7 +151,8 @@ function md_has_menu() {
 }
 
 /**
- * Mark post type archive links as current on singular posts.
+ * Mark one place as current on singular posts: the post type's archive link,
+ * or the post's term links when the menu has no archive link.
  *
  * @since 6.0
  */
@@ -162,21 +163,36 @@ function md_nav_menu_archive_context( $items ) {
 
 	$post_type = apply_filters( 'md_nav_menu_current', get_post_type() );
 	$archive_urls = array_filter( array( get_post_type_archive_link( $post_type ) ) );
+	$has_archive = false;
 
-	foreach ( get_object_taxonomies( get_post_type(), 'objects' ) as $taxonomy ) {
-		if ( ! $taxonomy->public )
-			continue;
+	foreach ( $items as $item )
+		if ( $archive_urls && untrailingslashit( $item->url ) === untrailingslashit( $archive_urls[0] ) )
+			$has_archive = true;
 
-		$terms = get_the_terms( get_queried_object_id(), $taxonomy->name );
+	$term_classes = array( 'current-menu-ancestor', 'current-menu-parent', 'current-post-ancestor', 'current-post-parent' );
 
-		if ( empty( $terms ) || is_wp_error( $terms ) )
-			continue;
+	if ( $has_archive )
+		foreach ( $items as $item )
+			$item->classes = array_diff( (array) $item->classes, $term_classes );
+	else {
+		$current_type = get_post_type();
+		$taxonomies = get_object_taxonomies( $current_type, 'objects' );
 
-		foreach ( $terms as $term ) {
-			$term_url = get_term_link( $term );
+		foreach ( $taxonomies as $taxonomy ) {
+			if ( ! $taxonomy->public )
+				continue;
 
-			if ( ! is_wp_error( $term_url ) )
-				$archive_urls[] = $term_url;
+			$terms = get_the_terms( get_queried_object_id(), $taxonomy->name );
+
+			if ( empty( $terms ) || is_wp_error( $terms ) )
+				continue;
+
+			foreach ( $terms as $term ) {
+				$term_url = get_term_link( $term );
+
+				if ( ! is_wp_error( $term_url ) )
+					$archive_urls[] = $term_url;
+			}
 		}
 	}
 
@@ -187,11 +203,13 @@ function md_nav_menu_archive_context( $items ) {
 	$current_ids = array();
 
 	foreach ( $items as $item ) {
-		if ( ! in_array( untrailingslashit( $item->url ), $archive_urls, true ) )
-			continue;
+		$is_match = in_array( untrailingslashit( $item->url ), $archive_urls, true );
 
-		$item->classes[] = 'current-menu-item';
-		$current_ids[] = $item->ID;
+		if ( $is_match )
+			$item->classes[] = 'current-menu-item';
+
+		if ( $is_match || ! empty( $item->current ) )
+			$current_ids[] = $item->ID;
 	}
 
 	if ( ! $current_ids )
@@ -214,13 +232,33 @@ function md_nav_menu_archive_context( $items ) {
 	}
 
 	foreach ( $items as $item )
-		if ( isset( $ancestors[$item->ID] ) )
+		if ( isset( $ancestors[$item->ID] ) && ! in_array( 'current-menu-ancestor', $item->classes, true ) )
 			$item->classes[] = 'current-menu-ancestor';
 
 	return $items;
 }
 
 add_filter( 'wp_nav_menu_objects', 'md_nav_menu_archive_context' );
+
+/**
+ * A term page filtered to one post type (?post_type=video) is still the
+ * term's page, so post type archive links aren't current there.
+ *
+ * @since 6.2.4
+ */
+
+function md_nav_menu_term_context( $items ) {
+	if ( is_category() || is_tag() || is_tax() )
+		foreach ( $items as $item )
+			if ( $item->type === 'post_type_archive' ) {
+				$item->classes = array_diff( (array) $item->classes, array( 'current-menu-item' ) );
+				$item->current = false;
+			}
+
+	return $items;
+}
+
+add_filter( 'wp_nav_menu_objects', 'md_nav_menu_term_context' );
 
 /**
  * Markup for a WP nav menu that accepts customized parameters.

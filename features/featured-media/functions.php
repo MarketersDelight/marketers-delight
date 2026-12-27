@@ -9,6 +9,8 @@
  */
 
 function md_featured_media( $context = 'post', $args = array() ) {
+	static $image_count = 0;
+
 	$loop = ! empty( $args['loop'] ) ? $args['loop'] : md_get_loop();
 	$args['loop'] = $loop;
 	$classes = array( 'featured-media' );
@@ -62,8 +64,14 @@ function md_featured_media( $context = 'post', $args = array() ) {
 	if ( $permalink && $type === 'image' && ! get_post_meta( $media['image']['id'], '_wp_attachment_image_alt', true ) )
 		$attr['alt'] = get_the_title();
 
-	if ( $type === 'image' && ! in_the_loop() && wp_increase_content_media_count( 0 ) >= wp_omit_loading_attr_threshold() )
-		$attr['loading'] = 'lazy';
+	// Core never lazy-loads images printed before the main loop, like Sections lists
+
+	if ( $type === 'image' && ! in_the_loop() ) {
+		$image_count++;
+
+		if ( $image_count > wp_omit_loading_attr_threshold() )
+			$attr['loading'] = 'lazy';
+	}
 
 	// Set classes
 
@@ -87,39 +95,49 @@ function md_featured_media( $context = 'post', $args = array() ) {
 }
 
 /**
- * Return class names for any given image position.
+ * The media to show here, or nothing when it's empty, removed or doesn't
+ * belong in this position.
  *
  * @since 6.0
  */
 
-function md_get_image_position_classes( $position, $args = array() ) {
-	$classes = array();
-	$mobile = $args['mobile'] ?? '';
-	$inline_images = array( 'left', 'right' );
-	$full_images = array( 'center', 'above_headline', 'below_headline' );
-	$title_images = array( 'title_left', 'title_right', 'title_center' );
+function md_has_media( $context = 'post', $args = array() ) {
+	$media = array_merge( md_get_media( $context ), $args );
+	$type = $media['media_type'];
+	$position = $media['position'];
 
-	if ( in_array( $position, $title_images, true ) ) {
-		$classes[] = 'image-title';
-		$classes[] = str_replace( '_', '-', $position );
-	}
-	elseif ( in_array( $position, $inline_images, true ) ) {
-		$classes[] = 'image-inline';
-		$classes[] = "image-{$position}";
-	}
-	elseif ( in_array( $position, $full_images, true ) ) {
-		$classes[] = 'image-full';
-		$classes[] = 'image-' . str_replace( '_headline', '', $position );
-	}
+	if ( $context == 'post' && isset( $args['loop']['featured_image'] ) )
+		$position = md_loop_media_position( $args['loop'] );
 
-	if ( $mobile === 'hide' || ( $mobile === 'beside' && in_array( $position, array( 'left', 'right', 'title_left', 'title_right' ), true ) ) )
-		$classes[] = "mobile-{$mobile}";
+	$media['position'] = $position;
 
-	return $classes;
+	if ( $position == 'remove' )
+		return;
+
+	if ( $type === 'latest' )
+		$media['latest'] = md_latest_media_id( $media );
+
+	if ( $context == 'post' && ! empty( $args['loop']['content'] ) && $args['loop']['content'] === 'hide' && in_array( $position, array( 'left', 'right', 'center' ), true ) )
+		return;
+
+	if (
+		( $type === 'image' && empty( $media['image']['id'] ) ) ||
+		( $type !== 'image' && empty( $media[$type] ) )
+	)
+		return;
+
+	if ( isset( $media['show_image'] ) && ! in_array( $position, $media['show_image'], true ) )
+		return;
+
+	if ( isset( $media['hide_image'] ) && in_array( $position, $media['hide_image'], true ) )
+		return;
+
+	return $media;
 }
 
 /**
- * Get Featured Image data based on current page.
+ * Saved Featured Media settings: a post's own, or the current archive's when
+ * $context is page.
  *
  * @since 6.0
  */
@@ -158,70 +176,15 @@ function md_get_media( $context = 'post' ) {
 
 	$media = wp_parse_args( $option, $defaults );
 
-	if ( ! md_is_queried_post() && $media['media_type'] == 'custom_html' )
+	if ( $context !== 'page' && ! md_is_queried_post() && $media['media_type'] == 'custom_html' )
 		$media['media_type'] = 'image';
 
 	return apply_filters( 'md_media', $media, $context );
 }
 
 /**
- * Check if have Post/Page Image based on criteria.
- *
- * @since 6.0
- */
-
-function md_has_media( $context = 'post', $args = array() ) {
-	$media = array_merge( md_get_media( $context ), $args );
-	$type = $media['media_type'];
-	$position = $media['position'];
-
-	if ( $context == 'post' && isset( $args['loop']['featured_image'] ) )
-		$position = md_loop_media_position( $args['loop'] );
-
-	$media['position'] = $position;
-
-	if ( $position == 'remove' )
-		return;
-
-	if ( $type === 'latest' )
-		$media['latest'] = md_latest_media_id();
-
-	if ( $context == 'post' && ! empty( $args['loop']['content'] ) && $args['loop']['content'] === 'hide' && in_array( $position, array( 'left', 'right', 'center' ), true ) )
-		return;
-
-	if (
-		( $type === 'image' && empty( $media['image']['id'] ) ) ||
-		( $type !== 'image' && empty( $media[$type] ) )
-	)
-		return;
-
-	if ( isset( $media['show_image'] ) && ! in_array( $position, $media['show_image'], true ) )
-		return;
-
-	if ( isset( $media['hide_image'] ) && in_array( $position, $media['hide_image'], true ) )
-		return;
-
-	return $media;
-}
-
-/**
- * Featured image position for the current post in a loop. When the loop is set to
- * inherit the position, a post's own Featured Media position wins over the loop's.
- *
- * @since 6.0
- */
-
-function md_loop_media_position( $loop ) {
-	$position = $loop['featured_image'] ?? '';
-
-	if ( ! empty( $loop['inherit']['position'] ) && ( $own = md_post_meta( array( 'featured_media', 'position' ), null, '' ) ) )
-		$position = $own;
-
-	return $position;
-}
-
-/**
- * Returns position value for Post/Page Image.
+ * Where the media sits: the archive's setting, the post type's single or loop
+ * setting, then the post's own.
  *
  * @since 4.1
  * @renamed md_featured_image_position 6.0
@@ -283,6 +246,119 @@ function md_media_position( $context = 'post' ) {
 }
 
 /**
+ * Featured image position for the current post in a loop. When the loop is set to
+ * inherit the position, a post's own Featured Media position wins over the loop's.
+ *
+ * @since 6.0
+ */
+
+function md_loop_media_position( $loop ) {
+	$position = $loop['featured_image'] ?? '';
+
+	if ( ! empty( $loop['inherit']['position'] ) )
+		$position = md_post_meta( array( 'featured_media', 'position' ), null, '' ) ?: $position;
+
+	return $position;
+}
+
+/**
+ * The post a Post Featured Media shows: the latest or last updated in the
+ * current term, author or post type archive, or a chosen post. Pages use posts.
+ *
+ * @since 6.2.4
+ */
+
+function md_latest_media_id( $media = array() ) {
+	$source = $media['latest_source'] ?? '';
+	$chosen = (int) ( $media['latest_post'] ?? 0 );
+	$id = 0;
+
+	if ( $source === 'post' ) {
+		$chosen_type = get_post_type( $chosen );
+
+		if ( $chosen && get_post_status( $chosen ) === 'publish' && is_post_type_viewable( $chosen_type ) )
+			$id = $chosen;
+	}
+	else {
+		$object = get_queried_object();
+		$post_type = md_get_post_type();
+
+		if ( ! $post_type || $post_type === 'page' )
+			$post_type = 'post';
+
+		$args = array(
+			'post_type' => $post_type,
+			'posts_per_page' => 1,
+			'ignore_sticky_posts' => true,
+			'no_found_rows' => true,
+			'fields' => 'ids'
+		);
+
+		if ( $source === 'updated' )
+			$args['orderby'] = 'modified';
+
+		if ( $object instanceof WP_Term ) {
+			$args['tax_query'] = array(
+				array(
+					'taxonomy' => $object->taxonomy,
+					'terms' => $object->term_id
+				)
+			);
+
+			if ( md_is_shared_taxonomy( $object->taxonomy ) )
+				$args['post_type'] = get_query_var( 'post_type' ) ?: md_taxonomy_post_types( $object->taxonomy );
+		}
+		elseif ( is_author() )
+			$args['author'] = get_queried_object_id();
+
+		$args = apply_filters( 'md_latest_media_query', $args );
+		$post_types = (array) $args['post_type'];
+		$args['post_type'] = array_filter( $post_types, 'is_post_type_viewable' );
+
+		if ( $args['post_type'] ) {
+			$query = new WP_Query( $args );
+
+			if ( $query->posts )
+				$id = $query->posts[0];
+		}
+	}
+
+	return $id;
+}
+
+/**
+ * Return class names for any given image position.
+ *
+ * @since 6.0
+ */
+
+function md_get_image_position_classes( $position, $args = array() ) {
+	$classes = array();
+	$mobile = $args['mobile'] ?? '';
+	$inline_images = array( 'left', 'right' );
+	$full_images = array( 'center', 'above_headline', 'below_headline' );
+	$title_images = array( 'title_left', 'title_right', 'title_center' );
+
+	if ( in_array( $position, $title_images, true ) ) {
+		$classes[] = 'image-title';
+		$classes[] = str_replace( '_', '-', $position );
+	}
+	elseif ( in_array( $position, $inline_images, true ) ) {
+		$classes[] = 'image-inline';
+		$classes[] = "image-{$position}";
+	}
+	elseif ( in_array( $position, $full_images, true ) ) {
+		$classes[] = 'image-full';
+		$classes[] = 'image-' . str_replace( '_headline', '', $position );
+	}
+
+	if ( $mobile === 'hide' || ( $mobile === 'beside' && in_array( $position, array( 'left', 'right', 'title_left', 'title_right' ), true ) ) )
+		$classes[] = "mobile-{$mobile}";
+
+	return $classes;
+}
+
+/**
  * Get caption from image attachment or default to featured image.
  *
  * @since 4.0
@@ -301,64 +377,6 @@ function md_get_caption( $id = null ) {
 		$caption = '<p class="wp-caption-text">' . $caption . '</p>';
 
 	return $caption;
-}
-
-/**
- * The newest item for a Latest item Featured Media: the newest post in the
- * current term, author or post type archive. Pages show the newest post.
- *
- * @since 6.2.4
- */
-
-function md_latest_media_id() {
-	$args = md_archive_scope_args();
-	$args = apply_filters( 'md_latest_media_query', $args );
-	$query = new WP_Query( $args );
-	$id = 0;
-
-	if ( $query->posts )
-		$id = $query->posts[0];
-
-	return $id;
-}
-
-/**
- * Query args for one post ID from the current context: the term (with a
- * shared taxonomy's post types), author or post type. Pages use posts.
- *
- * @since 6.2.4
- */
-
-function md_archive_scope_args() {
-	$object = get_queried_object();
-	$post_type = md_get_post_type();
-
-	if ( ! $post_type || $post_type === 'page' )
-		$post_type = 'post';
-
-	$args = array(
-		'post_type' => $post_type,
-		'posts_per_page' => 1,
-		'ignore_sticky_posts' => true,
-		'no_found_rows' => true,
-		'fields' => 'ids'
-	);
-
-	if ( $object instanceof WP_Term ) {
-		$args['tax_query'] = array(
-			array(
-				'taxonomy' => $object->taxonomy,
-				'terms' => $object->term_id
-			)
-		);
-
-		if ( md_is_shared_taxonomy( $object->taxonomy ) )
-			$args['post_type'] = get_query_var( 'post_type' ) ?: md_taxonomy_post_types( $object->taxonomy );
-	}
-	elseif ( is_author() )
-		$args['author'] = get_queried_object_id();
-
-	return $args;
 }
 
 /**
@@ -408,6 +426,18 @@ function md_featured_media_fields() {
 		'custom_html' => array(
 			'type' => 'code',
 			'label' => __( 'Custom HTML', 'md' )
+		),
+		'latest_source' => array(
+			'type' => 'select',
+			'label' => __( 'Which post', 'md' ),
+			'options' => array(
+				'updated' => __( 'Recently updated on this page', 'md' ),
+				'post' => __( 'Pick by ID', 'md' )
+			)
+		),
+		'latest_post' => array(
+			'type' => 'number',
+			'label' => __( 'Post ID', 'md' )
 		)
 	);
 }
@@ -428,41 +458,23 @@ function md_featured_media_admin( $fields, $prefix, $args = array() ) {
 	) );
 
 	$media_type = $fields->module( 'media_type' );
+	$latest_source = $fields->module( 'latest_source' );
 	$position = $fields->module( 'position' ) ?: '';
-	$can_edit_code = current_user_can( 'manage_options' ) && current_user_can( 'unfiltered_html' );
+	$can_edit_code = md_can_edit_code();
 	$side_positions = array( '', 'title_left', 'title_right', 'left', 'right' );
 	$type_options = array( 'video' => __( 'Video Embed', 'md' ) );
+
+	if ( ! $args['is_post'] )
+		$type_options['latest'] = __( 'Post', 'md' );
 
 	if ( $can_edit_code )
 		$type_options['custom_html'] = __( 'Custom HTML', 'md' );
 
-	if ( ! $args['is_post'] )
-		$type_options['latest'] = __( 'Latest item', 'md' );
+	$positions = $fields->data->values['featured_image'];
+	$position_groups = $fields->data->featured_image_groups();
 
-	$positions = array(
-		'title_left' => __( 'Left', 'md' ),
-		'title_right' => __( 'Right', 'md' ),
-		'title_center' => __( 'Center', 'md' ),
-		'left' => __( 'Left', 'md' ),
-		'right' => __( 'Right', 'md' ),
-		'above_headline' => __( 'Above the title', 'md' ),
-		'below_headline' => __( 'Below the title', 'md' ),
-		'center' => __( 'At the bottom', 'md' )
-	);
-
-	$position_groups = array(
-		__( 'Beside title', 'md' ) => array( 'title_left', 'title_right', 'title_center' ),
-		__( 'Beside title and text', 'md' ) => array( 'left', 'right' ),
-		__( 'Full width', 'md' ) => array( 'above_headline', 'below_headline', 'center' )
-	);
-
-	if ( $args['remove'] )
-		$positions['remove'] = __( 'Don\'t show', 'md' );
-
-	$width = array(
-		'type' => 'range',
-		'unit' => 'px'
-	);
+	if ( ! $args['remove'] )
+		unset( $positions['remove'] );
 
 	include md_template( 'features', 'featured-media/admin/featured-media', true );
 }

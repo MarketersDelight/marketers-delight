@@ -39,6 +39,17 @@ tabs: function() {
 	document.querySelectorAll( '.tabbed' ).forEach( function( group ) {
 		const tabs = group.querySelectorAll( '.tab' ),
 			  panels = Array.from( group.querySelectorAll( '.tab-panel' ) );
+		const reveal = function( tab ) {
+			const bar = tab.parentElement,
+				  observer = new ResizeObserver( function() {
+					observer.disconnect();
+					const t = tab.getBoundingClientRect(),
+						  b = bar.getBoundingClientRect();
+					if ( t.left < b.left || t.right > b.right )
+						bar.scrollLeft += t.left - b.left;
+				  } );
+			observer.observe( bar );
+		};
 		const activate = function( index ) {
 			tabs.forEach( function( tab, i ) {
 				tab.classList.toggle( 'active', i === index );
@@ -48,11 +59,8 @@ tabs: function() {
 			panels.forEach( function( panel, i ) {
 				panel.classList.toggle( 'active', i === index );
 			} );
-			const bar = tabs[ index ] && tabs[ index ].parentElement,
-				  t = bar && tabs[ index ].getBoundingClientRect(),
-				  b = bar && bar.getBoundingClientRect();
-			if ( bar && ( t.left < b.left || t.right > b.right ) )
-				bar.scrollLeft += t.left - b.left;
+			if ( tabs[ index ] )
+				reveal( tabs[ index ] );
 		};
 		const open = function( hash ) {
 			const target = hash ? document.getElementById( hash.slice( 1 ) ) : null;
@@ -238,51 +246,44 @@ closeOverlay: function( name, parent ) {
 	} );
 },
 scrollerNav: function() {
-	const wraps = document.getElementsByClassName( 'scroller-nav' );
-	for ( let i = 0; i < wraps.length; i++ ) {
-		let wrap = wraps[i],
-			list = wrap.querySelector( '.scroller-list' ),
+	document.querySelectorAll( '.scroller-nav' ).forEach( function( wrap ) {
+		const list = wrap.querySelector( '.scroller-list' ),
 			prev = wrap.querySelector( '.scroller-arrow-prev' ),
 			next = wrap.querySelector( '.scroller-arrow-next' );
 
-		if ( ! list || wrap.mdScroller )
-			continue;
+		if ( ! list || ! prev || ! next || wrap.mdScroller )
+			return;
 
 		wrap.mdScroller = true;
+		let current = list.querySelector( '.current-menu-item, .current-menu-ancestor' );
 
-		function updateArrows() {
-			const overflow = list.scrollWidth > wrap.clientWidth,
-				start = list.scrollLeft <= 0,
-				end = list.scrollLeft >= list.scrollWidth - list.clientWidth - 1;
+		const update = function() {
+			const left = list.scrollLeft,
+				fits = list.scrollWidth <= wrap.clientWidth,
+				end = left >= list.scrollWidth - list.clientWidth - 1,
+				jump = current ? current.getBoundingClientRect().left - list.getBoundingClientRect().left : 0;
 
-			list.classList.toggle( 'scroller-overflow', overflow );
+			current = null;
 
-			if ( prev )
-				prev.classList.toggle( 'arrow-hidden', ! overflow || start );
+			requestAnimationFrame( function() {
+				list.classList.toggle( 'scroller-overflow', ! fits );
+				prev.classList.toggle( 'arrow-hidden', fits || left <= 0 );
+				next.classList.toggle( 'arrow-hidden', fits || end );
 
-			if ( next )
-				next.classList.toggle( 'arrow-hidden', ! overflow || end );
-		}
-
-		if ( prev )
-			prev.addEventListener( 'click', function() {
-				list.scrollBy( { left: -160, behavior: 'smooth' } );
+				if ( jump )
+					list.scrollBy( { left: jump, behavior: 'instant' } );
 			} );
+		};
 
-		if ( next )
-			next.addEventListener( 'click', function() {
-				list.scrollBy( { left: 160, behavior: 'smooth' } );
-			} );
-
-		list.addEventListener( 'scroll', updateArrows, { passive: true } );
-		window.addEventListener( 'resize', updateArrows );
-		updateArrows();
-
-		const current = list.querySelector( '.current-menu-item, .current-menu-ancestor' );
-
-		if ( current )
-			list.scrollTo( { left: current.getBoundingClientRect().left - list.getBoundingClientRect().left + list.scrollLeft, behavior: 'instant' } );
-	}
+		prev.addEventListener( 'click', function() {
+			list.scrollBy( { left: -160, behavior: 'smooth' } );
+		} );
+		next.addEventListener( 'click', function() {
+			list.scrollBy( { left: 160, behavior: 'smooth' } );
+		} );
+		list.addEventListener( 'scroll', update, { passive: true } );
+		new ResizeObserver( update ).observe( list );
+	} );
 },
 <?php if ( has_action( 'md_hook_js_onscroll' ) ) : ?>
 onScroll: function() {

@@ -317,7 +317,9 @@ function md_update_license( $license ) {
 }
 
 /**
- * Read installed Drop-in data from its current storage branch.
+ * Read installed Drop-in data from its current storage branch. Drop-ins
+ * that load from the front-end active list count as enabled, so a write
+ * built from this data never turns one off by accident.
  *
  * @since 6.0
  */
@@ -325,6 +327,9 @@ function md_update_license( $license ) {
 function md_dropins_setting( $keys = null, $default = null ) {
 	$option = get_option( 'marketers_delight_dropins', array() );
 	$dropins = isset( $option['dropins'] ) && is_array( $option['dropins'] ) ? $option['dropins'] : array();
+
+	foreach ( md_get_dropins( 'active' ) as $slug )
+		$dropins['installed'][$slug]['status']['enable'] = true;
 
 	if ( ! isset( $keys ) )
 		return $dropins;

@@ -237,12 +237,16 @@
 				$( document ).on( 'click', '.md-tab', function( e ) {
 					e.preventDefault();
 					var tab = $( this ).data( 'md-tab' ),
-						parent = $( this ).closest( '.md-tabs' );
+						parent = $( this ).closest( '.md-tabs' ),
+						nav = $( this ).closest( '.nav-tab-wrapper' )[0],
+						content = parent.children( '.' + tab )[0];
 					parent.children( '.nav-tab-wrapper' ).find( '.md-tab' ).removeClass( 'nav-tab-active' );
 					$( this ).addClass( 'nav-tab-active' );
 					parent.children( '.md-tab-content' ).removeClass( 'active' );
 					parent.children( '.' + tab ).addClass( 'active' );
 					MD.sortable.filterPalette( $( this ) );
+					if ( nav && content && content.getBoundingClientRect().top < nav.getBoundingClientRect().bottom - 2 )
+						parent[0].scrollIntoView();
 				});
 			},
 			reset: function( tabs ) {

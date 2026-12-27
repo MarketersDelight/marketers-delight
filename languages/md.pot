@@ -9,7 +9,7 @@ msgstr ""
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
-"POT-Creation-Date: 2026-11-23T19:17:44+00:00\n"
+"POT-Creation-Date: 2026-12-23T22:42:48+00:00\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "X-Generator: WP-CLI 2.12.0\n"
 "X-Domain: md\n"
@@ -95,46 +95,36 @@ msgstr ""
 msgid "Keep at the top of %s"
 msgstr ""
 
-#: admin/admin.php:521
-#: admin/dropins/actions.php:208
-#: api/dropins/upgrader-skin.php:68
-msgid "Go to Drop-ins"
-msgstr ""
-
-#: admin/admin.php:523
-msgid "Your X profile and other social profiles are moving to the Author Extras Drop-in, which adds YouTube, Instagram and more to the author box."
-msgstr ""
-
-#: admin/admin.php:551
+#: admin/admin.php:531
 msgid "Updating MD will lose any customizations you\\'ve made to the core files. Be sure to backup any changes to a Child Theme before updating. 'Cancel' to stop, 'OK' to update."
 msgstr ""
 
-#: admin/admin.php:574
+#: admin/admin.php:554
 #, php-format
 msgid "Ready to update %s %2s?"
 msgstr ""
 
-#: admin/admin.php:575
+#: admin/admin.php:555
 msgid "Here are some resources to help you:"
 msgstr ""
 
-#: admin/admin.php:576
+#: admin/admin.php:556
 msgid "Read the changelog"
 msgstr ""
 
-#: admin/admin.php:577
+#: admin/admin.php:557
 msgid "See what's new in MD"
 msgstr ""
 
-#: admin/admin.php:578
+#: admin/admin.php:558
 msgid "Get help at support"
 msgstr ""
 
-#: admin/admin.php:579
+#: admin/admin.php:559
 msgid "When in doubt, make a backup your website before proceeding."
 msgstr ""
 
-#: admin/admin.php:580
+#: admin/admin.php:560
 msgid "Close"
 msgstr ""
 
@@ -148,17 +138,17 @@ msgid "Edit Theme"
 msgstr ""
 
 #: admin/dashboard.php:30
-#: api/fields/data.php:189
+#: api/fields/data.php:222
 msgid "Theme"
 msgstr ""
 
 #: admin/dashboard.php:31
 #: admin/dropins/list-table.php:396
-#: admin/templates/fields/admin-header.php:21
+#: admin/templates/fields/admin-header.php:22
 #: features/blog.php:22
-#: features/byline/admin.php:350
-#: features/byline/admin.php:369
-#: features/byline/admin.php:393
+#: features/byline/admin.php:351
+#: features/byline/admin.php:370
+#: features/byline/admin.php:394
 #: features/header/templates/admin/header.php:11
 #: features/layout/templates/admin/layout-toggle.php:34
 #: features/loop/templates/admin/loop.php:202
@@ -332,7 +322,7 @@ msgstr ""
 
 #: admin/design.php:114
 #: admin/templates/fields/page.php:17
-#: features/layout/templates/admin/layout.php:157
+#: features/layout/templates/admin/layout.php:158
 #: features/loop/templates/admin/loop.php:242
 msgid "Content"
 msgstr ""
@@ -417,8 +407,8 @@ msgid "Hover Background"
 msgstr ""
 
 #: admin/design.php:223
-#: features/page-cta/functions.php:104
-#: features/page-cta/functions.php:211
+#: features/page-cta/functions.php:103
+#: features/page-cta/functions.php:207
 msgid "Links"
 msgstr ""
 
@@ -450,14 +440,14 @@ msgstr ""
 #: admin/design.php:230
 #: admin/templates/fields/link.php:84
 #: api/design/colors.php:306
-#: features/page-cta/functions.php:162
+#: features/page-cta/functions.php:158
 #: features/page-title/text.php:19
 #: functions/design-functions.php:60
 msgid "Text"
 msgstr ""
 
 #: admin/design.php:231
-#: api/fields/fields.php:686
+#: api/fields/fields.php:682
 #: features/loop/templates/admin/loop.php:75
 msgid "Title"
 msgstr ""
@@ -502,6 +492,11 @@ msgstr ""
 #: admin/dropins/actions.php:205
 #, php-format
 msgid "Activate %s"
+msgstr ""
+
+#: admin/dropins/actions.php:208
+#: api/dropins/upgrader-skin.php:68
+msgid "Go to Drop-ins"
 msgstr ""
 
 #: admin/dropins/actions.php:223
@@ -746,7 +741,7 @@ msgid "Description"
 msgstr ""
 
 #: admin/dropins/list-table.php:214
-#: features/loop/admin.php:83
+#: features/loop/admin.php:75
 msgid "All"
 msgstr ""
 
@@ -1114,7 +1109,7 @@ msgstr ""
 
 #: admin/templates/design.php:99
 #: api/design/colors.php:302
-#: features/header/functions.php:246
+#: features/header/functions.php:284
 #: functions/design-functions.php:43
 msgid "Secondary"
 msgstr ""
@@ -1333,8 +1328,8 @@ msgid "Boxes"
 msgstr ""
 
 #: admin/templates/effects.php:28
-#: features/layout/templates/admin/layout.php:237
-#: features/layout/templates/admin/layout.php:241
+#: features/layout/templates/admin/layout.php:238
+#: features/layout/templates/admin/layout.php:242
 msgid "Remove <b>Box Style</b>"
 msgstr ""
 
@@ -1454,7 +1449,7 @@ msgstr ""
 
 #: admin/templates/fields/builder-search.php:9
 #: admin/templates/fields/link.php:127
-#: features/byline/admin.php:373
+#: features/byline/admin.php:374
 msgid "Hide label"
 msgstr ""
 
@@ -1726,7 +1721,7 @@ msgid "Button"
 msgstr ""
 
 #: admin/templates/fields/link.php:21
-#: features/loop/admin.php:205
+#: features/loop/admin.php:193
 msgid "Type"
 msgstr ""
 
@@ -2347,7 +2342,7 @@ msgid "%1$s doesn't have a taxonomy named %2$s."
 msgstr ""
 
 #: api/abilities/content.php:508
-#: api/collections/collections.php:711
+#: api/collections/collections.php:717
 msgid "You cannot assign these terms."
 msgstr ""
 
@@ -2699,124 +2694,124 @@ msgstr ""
 msgid "Widget %s wasn't saved: its type is missing or it refused these settings."
 msgstr ""
 
-#: api/api.php:337
+#: api/api.php:333
 #, php-format
 msgid "Add New %s"
 msgstr ""
 
-#: api/api.php:338
+#: api/api.php:334
 #, php-format
 msgid "Edit %s"
 msgstr ""
 
-#: api/api.php:339
+#: api/api.php:335
 #, php-format
 msgid "New %s"
 msgstr ""
 
-#: api/api.php:340
-#: api/api.php:341
-#: api/api.php:628
-#: api/api.php:630
+#: api/api.php:336
+#: api/api.php:337
+#: api/api.php:660
+#: api/api.php:662
 #, php-format
 msgid "View %s"
 msgstr ""
 
-#: api/api.php:342
+#: api/api.php:338
 #, php-format
 msgid "Search %s"
 msgstr ""
 
-#: api/api.php:343
+#: api/api.php:339
 #, php-format
 msgid "No %s found"
 msgstr ""
 
-#: api/api.php:344
+#: api/api.php:340
 #, php-format
 msgid "No %s found in trash"
 msgstr ""
 
-#: api/api.php:345
+#: api/api.php:341
 #, php-format
 msgid "All %s"
 msgstr ""
 
-#: api/api.php:346
+#: api/api.php:342
 #, php-format
 msgid "%s published."
 msgstr ""
 
-#: api/api.php:347
+#: api/api.php:343
 #, php-format
 msgid "%s published privately."
 msgstr ""
 
-#: api/api.php:348
+#: api/api.php:344
 #, php-format
 msgid "%s reverted to draft."
 msgstr ""
 
-#: api/api.php:349
+#: api/api.php:345
 #, php-format
 msgid "%s scheduled."
 msgstr ""
 
-#: api/api.php:350
+#: api/api.php:346
 #, php-format
 msgid "%s updated."
 msgstr ""
 
-#: api/api.php:396
-#: api/api.php:406
+#: api/api.php:394
+#: api/api.php:404
 #, php-format
 msgid "%s Categories"
 msgstr ""
 
-#: api/api.php:397
+#: api/api.php:395
 #, php-format
 msgid "%s Category"
 msgstr ""
 
-#: api/api.php:398
+#: api/api.php:396
 #, php-format
 msgid "Search %s Categories"
 msgstr ""
 
-#: api/api.php:399
+#: api/api.php:397
 #, php-format
 msgid "All %s Categories"
 msgstr ""
 
-#: api/api.php:400
+#: api/api.php:398
 msgid "Parent Category"
 msgstr ""
 
-#: api/api.php:401
+#: api/api.php:399
 msgid "Parent Category:"
 msgstr ""
 
-#: api/api.php:402
+#: api/api.php:400
 #, php-format
 msgid "Edit %s Category"
 msgstr ""
 
-#: api/api.php:403
+#: api/api.php:401
 #, php-format
 msgid "Update %s Category"
 msgstr ""
 
-#: api/api.php:404
+#: api/api.php:402
 #, php-format
 msgid "Add New %s Category"
 msgstr ""
 
-#: api/api.php:405
+#: api/api.php:403
 #, php-format
 msgid "New %s Category"
 msgstr ""
 
-#: api/api.php:636
+#: api/api.php:668
 #, php-format
 msgid "Edit %s Settings"
 msgstr ""
@@ -2874,76 +2869,76 @@ msgstr ""
 msgid "Update Date"
 msgstr ""
 
-#: api/collections/collections.php:378
+#: api/collections/collections.php:384
 #, php-format
 msgid "%s must be a valid date."
 msgstr ""
 
-#: api/collections/collections.php:381
+#: api/collections/collections.php:387
 msgid "Select a valid publication status."
 msgstr ""
 
-#: api/collections/collections.php:384
+#: api/collections/collections.php:390
 #, php-format
 msgid "%s isn't one of its options."
 msgstr ""
 
-#: api/collections/collections.php:387
+#: api/collections/collections.php:393
 msgid "You cannot assign this item to another user."
 msgstr ""
 
-#: api/collections/collections.php:404
+#: api/collections/collections.php:410
 #, php-format
 msgid "%s is required."
 msgstr ""
 
-#: api/collections/collections.php:418
-#: api/collections/collections.php:519
+#: api/collections/collections.php:424
+#: api/collections/collections.php:525
 msgid "Collection item not found."
 msgstr ""
 
-#: api/collections/collections.php:512
+#: api/collections/collections.php:518
 msgid "Collection parent not found."
 msgstr ""
 
-#: api/collections/collections.php:515
+#: api/collections/collections.php:521
 msgid "You cannot edit this Collection."
 msgstr ""
 
-#: api/collections/collections.php:522
-#: api/collections/collections.php:679
+#: api/collections/collections.php:528
+#: api/collections/collections.php:685
 msgid "You cannot modify this Collection item."
 msgstr ""
 
-#: api/collections/collections.php:534
+#: api/collections/collections.php:540
 msgid "You cannot create Collection items."
 msgstr ""
 
-#: api/collections/collections.php:543
+#: api/collections/collections.php:549
 msgid "You cannot publish Collection items."
 msgstr ""
 
-#: api/collections/collections.php:559
+#: api/collections/collections.php:565
 msgid "Publish the parent before adding Collection items."
 msgstr ""
 
-#: api/collections/collections.php:607
+#: api/collections/collections.php:613
 msgid "This site has the Trash turned off (EMPTY_TRASH_DAYS), so this would delete the item permanently."
 msgstr ""
 
-#: api/collections/collections.php:610
+#: api/collections/collections.php:616
 msgid "The Collection item could not be moved to Trash."
 msgstr ""
 
-#: api/collections/collections.php:624
+#: api/collections/collections.php:630
 msgid "The Collection item could not be restored."
 msgstr ""
 
-#: api/collections/collections.php:715
+#: api/collections/collections.php:721
 msgid "You cannot create new terms."
 msgstr ""
 
-#: api/collections/collections.php:743
+#: api/collections/collections.php:749
 msgid "Collection Item"
 msgstr ""
 
@@ -3036,7 +3031,7 @@ msgid "Ink"
 msgstr ""
 
 #: api/design/theme-json.php:219
-#: features/page-cta/functions.php:158
+#: features/page-cta/functions.php:154
 msgid "Heading"
 msgstr ""
 
@@ -3235,40 +3230,39 @@ msgid "Could not inspect the Drop-in package."
 msgstr ""
 
 #: api/fields/data.php:31
-msgid "Right, title wrap"
+msgid "Left of title"
 msgstr ""
 
 #: api/fields/data.php:32
-msgid "Left, title wrap"
+msgid "Right of title"
 msgstr ""
 
 #: api/fields/data.php:33
-msgid "Center, title wrap"
+msgid "Centered with title"
 msgstr ""
 
 #: api/fields/data.php:34
-msgid "Right, content wrap"
+msgid "Left of title and text"
 msgstr ""
 
 #: api/fields/data.php:35
-msgid "Left, content wrap"
+msgid "Right of title and text"
 msgstr ""
 
 #: api/fields/data.php:36
-msgid "Center, no content wrap"
+msgid "Full width above title"
 msgstr ""
 
 #: api/fields/data.php:37
-msgid "Before headline"
+msgid "Full width below title"
 msgstr ""
 
 #: api/fields/data.php:38
-msgid "After headline"
+msgid "Full width at bottom"
 msgstr ""
 
 #: api/fields/data.php:39
-#: features/featured-media/functions.php:447
-#: features/page-cta/functions.php:198
+#: features/page-cta/functions.php:194
 msgid "Don't show"
 msgstr ""
 
@@ -3284,55 +3278,83 @@ msgstr ""
 msgid "Letter Spacing"
 msgstr ""
 
-#: api/fields/data.php:126
+#: api/fields/data.php:102
+msgid "Beside title"
+msgstr ""
+
+#: api/fields/data.php:103
+msgid "Beside title and text"
+msgstr ""
+
+#: api/fields/data.php:104
+msgid "Full width"
+msgstr ""
+
+#: api/fields/data.php:116
+msgid "Entry Top"
+msgstr ""
+
+#: api/fields/data.php:118
+msgid "Before Content"
+msgstr ""
+
+#: api/fields/data.php:119
+msgid "After Content"
+msgstr ""
+
+#: api/fields/data.php:120
+msgid "Entry Footer"
+msgstr ""
+
+#: api/fields/data.php:159
 msgid "System UI"
 msgstr ""
 
-#: api/fields/data.php:130
+#: api/fields/data.php:163
 msgid "Neo-Grotesque"
 msgstr ""
 
-#: api/fields/data.php:134
+#: api/fields/data.php:167
 msgid "Humanist"
 msgstr ""
 
-#: api/fields/data.php:138
+#: api/fields/data.php:171
 msgid "Geometric Humanist"
 msgstr ""
 
-#: api/fields/data.php:142
+#: api/fields/data.php:175
 msgid "Classical Humanist"
 msgstr ""
 
-#: api/fields/data.php:146
+#: api/fields/data.php:179
 msgid "Rounded Sans"
 msgstr ""
 
-#: api/fields/data.php:150
+#: api/fields/data.php:183
 msgid "Industrial"
 msgstr ""
 
-#: api/fields/data.php:154
+#: api/fields/data.php:187
 msgid "Transitional"
 msgstr ""
 
-#: api/fields/data.php:158
+#: api/fields/data.php:191
 msgid "Old Style"
 msgstr ""
 
-#: api/fields/data.php:162
+#: api/fields/data.php:195
 msgid "Antique"
 msgstr ""
 
-#: api/fields/data.php:166
+#: api/fields/data.php:199
 msgid "Slab Serif"
 msgstr ""
 
-#: api/fields/data.php:170
+#: api/fields/data.php:203
 msgid "Didone"
 msgstr ""
 
-#: api/fields/data.php:188
+#: api/fields/data.php:221
 msgid "Font Library"
 msgstr ""
 
@@ -3349,53 +3371,33 @@ msgstr ""
 msgid "Edit link name..."
 msgstr ""
 
-#: api/fields/fields.php:673
-#: features/loop/admin.php:76
-msgid "Entry Top"
-msgstr ""
-
-#: api/fields/fields.php:674
-#: features/loop/admin.php:80
-msgid "Before Content"
-msgstr ""
-
-#: api/fields/fields.php:675
-#: features/loop/admin.php:81
-msgid "After Content"
-msgstr ""
-
-#: api/fields/fields.php:676
-#: features/loop/admin.php:82
-msgid "Entry Footer"
-msgstr ""
-
-#: api/fields/fields.php:682
-#: features/featured-media/functions.php:370
+#: api/fields/fields.php:678
+#: features/featured-media/functions.php:401
 #: features/page-cover/functions.php:195
-#: features/page-cta/functions.php:146
+#: features/page-cta/functions.php:142
 msgid "Position"
 msgstr ""
 
-#: api/fields/fields.php:687
+#: api/fields/fields.php:683
 msgid "Entry"
 msgstr ""
 
-#: api/fields/fields.php:710
+#: api/fields/fields.php:708
 #, php-format
 msgid "%s Settings"
 msgstr ""
 
-#: api/fields/fields.php:711
+#: api/fields/fields.php:709
 #, php-format
 msgid "Adjust the global settings for the %s post type. Most settings apply to the archive page, and categories inherit these defaults. Override these settings from any Edit Category or Post screen."
 msgstr ""
 
-#: api/fields/fields.php:716
+#: api/fields/fields.php:714
 #, php-format
 msgid "%s Category Settings"
 msgstr ""
 
-#: api/fields/fields.php:717
+#: api/fields/fields.php:715
 #, php-format
 msgid "Set the defaults for every category page in the %s post type. Settings will be inherited from the post type settings, and you can override further from any Edit Category screen."
 msgstr ""
@@ -3566,8 +3568,8 @@ msgid "Home"
 msgstr ""
 
 #: api/icons.php:172
-#: features/featured-media/functions.php:376
-#: features/featured-media/templates/admin/featured-media.php:14
+#: features/featured-media/functions.php:407
+#: features/featured-media/templates/admin/featured-media.php:15
 msgid "Image"
 msgstr ""
 
@@ -3774,14 +3776,14 @@ msgstr ""
 msgid "These settings groups are saved to different options."
 msgstr ""
 
-#: api/save/save.php:174
+#: api/save/save.php:181
 #, php-format
 msgid "You are not allowed to change the `%s` settings, so they were left as they are."
 msgstr ""
 
-#: api/save/save.php:288
+#: api/save/save.php:246
 #, php-format
-msgid "`%s` is code, which needs an administrator who can add unfiltered HTML. It was left as it is."
+msgid "`%s` holds code or turns it on or off, which needs an administrator who can add unfiltered HTML. It was left as it is."
 msgstr ""
 
 #: api/save/scope.php:59
@@ -3789,17 +3791,17 @@ msgstr ""
 msgid "Unknown settings scope: `%s`"
 msgstr ""
 
-#: api/save/scope.php:253
+#: api/save/scope.php:228
 #, php-format
 msgid "No settings are registered for `%s`."
 msgstr ""
 
-#: api/save/scope.php:256
+#: api/save/scope.php:231
 #, php-format
 msgid "No settings are registered for the `%1$s` taxonomy of `%2$s`."
 msgstr ""
 
-#: api/save/scope.php:308
+#: api/save/scope.php:283
 #, php-format
 msgid "Unknown settings group: `%s`"
 msgstr ""
@@ -3820,63 +3822,63 @@ msgstr ""
 msgid "Widgets"
 msgstr ""
 
-#: api/save/settings-file.php:111
+#: api/save/settings-file.php:112
 msgid "This file is too large to be an MD settings file."
 msgstr ""
 
-#: api/save/settings-file.php:116
+#: api/save/settings-file.php:117
 msgid "This file can't be read. Upload a .json file exported from Settings → Import & Export."
 msgstr ""
 
-#: api/save/settings-file.php:119
+#: api/save/settings-file.php:120
 msgid "This isn't an MD settings file."
 msgstr ""
 
-#: api/save/settings-file.php:122
+#: api/save/settings-file.php:123
 msgid "This file was made by a newer version of MD. Update MD, then upload it again."
 msgstr ""
 
-#: api/save/settings-file.php:142
+#: api/save/settings-file.php:148
 #, php-format
 msgid "The `%s` section isn't used by this version of MD."
 msgstr ""
 
-#: api/save/settings-file.php:519
+#: api/save/settings-file.php:528
 #, php-format
 msgid "The image for `%s` isn't in this site's Media Library, so it was left as it is."
 msgstr ""
 
-#: api/save/settings-file.php:532
+#: api/save/settings-file.php:541
 #, php-format
 msgid "The image for `%s` isn't in this site's Media Library, so it was left out."
 msgstr ""
 
-#: api/save/settings-file.php:533
+#: api/save/settings-file.php:542
 #, php-format
 msgid "The menu for `%s` wasn't found on this site, so it was left as it is."
 msgstr ""
 
-#: api/save/settings-file.php:618
+#: api/save/settings-file.php:627
 #, php-format
 msgid "An entry in `%s` can't be read."
 msgstr ""
 
-#: api/save/settings-file.php:625
+#: api/save/settings-file.php:634
 #, php-format
 msgid "Settings for `%s` can't be imported."
 msgstr ""
 
-#: api/save/settings-file.php:639
+#: api/save/settings-file.php:648
 #, php-format
 msgid "`%1$s` settings for `%2$s` aren't part of %3$s, so they weren't imported."
 msgstr ""
 
-#: api/save/settings-file.php:664
+#: api/save/settings-file.php:674
 #, php-format
 msgid "`%1$s.%2$s` isn't used on this site."
 msgstr ""
 
-#: api/save/settings-file.php:779
+#: api/save/settings-file.php:793
 #, php-format
 msgid "The `%s` settings can't be imported on this site."
 msgstr ""
@@ -3886,22 +3888,22 @@ msgstr ""
 msgid "`%s` isn't a setting on this site."
 msgstr ""
 
-#: api/save/validate.php:129
+#: api/save/validate.php:134
 #, php-format
 msgid "`%1$s` isn't one of this site's options: %2$s."
 msgstr ""
 
-#: api/save/validate.php:132
+#: api/save/validate.php:138
 #, php-format
 msgid "`%s` is already its default, so nothing was saved and it keeps inheriting."
 msgstr ""
 
-#: api/save/validate.php:134
+#: api/save/validate.php:140
 #, php-format
 msgid "`%s` has a value this site can't use."
 msgstr ""
 
-#: api/save/validate.php:137
+#: api/save/validate.php:143
 #, php-format
 msgid "`%s` needs a set of values."
 msgstr ""
@@ -3950,29 +3952,29 @@ msgid "Go to previous or next page in this post"
 msgstr ""
 
 #: comments.php:33
-#: features/loop/admin.php:210
-#: features/loop/templates/admin/loop.php:444
+#: features/loop/admin.php:198
+#: features/loop/templates/admin/loop.php:449
 #: features/loop/templates/pagination.php:4
 msgid "Previous"
 msgstr ""
 
 #: comments.php:34
-#: features/loop/admin.php:214
-#: features/loop/templates/admin/loop.php:451
+#: features/loop/admin.php:202
+#: features/loop/templates/admin/loop.php:456
 #: features/loop/templates/pagination.php:6
 msgid "Next"
 msgstr ""
 
-#: features/author/author.php:45
+#: features/author/author.php:47
 #: features/layout/admin.php:300
 msgid "Author Pages"
 msgstr ""
 
-#: features/author/author.php:69
+#: features/author/author.php:71
 msgid "Author Pages Settings"
 msgstr ""
 
-#: features/author/author.php:70
+#: features/author/author.php:72
 msgid "Set sitewide defaults for author archive pages."
 msgstr ""
 
@@ -3985,6 +3987,7 @@ msgid "Blog"
 msgstr ""
 
 #: features/blog.php:43
+#: features/featured-media/functions.php:468
 #: features/loop/content.php:22
 #: features/page-title/document-title.php:54
 msgid "Post"
@@ -4022,7 +4025,7 @@ msgstr ""
 
 #: features/byline/admin.php:99
 #: features/byline/admin.php:271
-#: features/loop/templates/admin/loop.php:320
+#: features/loop/templates/admin/loop.php:321
 msgid "Byline"
 msgstr ""
 
@@ -4091,113 +4094,113 @@ msgstr ""
 msgid "Edit Byline"
 msgstr ""
 
-#: features/byline/admin.php:323
+#: features/byline/admin.php:324
 msgid "Show under author name"
 msgstr ""
 
-#: features/byline/admin.php:337
+#: features/byline/admin.php:338
 msgid "days"
 msgstr ""
 
-#: features/byline/admin.php:353
-#: features/byline/admin.php:396
+#: features/byline/admin.php:354
+#: features/byline/admin.php:397
 msgid "Show label"
 msgstr ""
 
-#: features/byline/admin.php:354
+#: features/byline/admin.php:355
 msgid "Show relative date"
 msgstr ""
 
-#: features/byline/admin.php:355
+#: features/byline/admin.php:356
 msgid "Show as <strong>Last Updated</strong> date"
 msgstr ""
 
-#: features/byline/admin.php:356
+#: features/byline/admin.php:357
 msgid "Hide <strong>Last Updated</strong> if date is unchanged"
 msgstr ""
 
-#: features/byline/admin.php:370
+#: features/byline/admin.php:371
 msgid "In a Timeline, an avatar at Entry Top takes the place of the entry&rsquo;s dot."
 msgstr ""
 
-#: features/byline/admin.php:374
+#: features/byline/admin.php:375
 msgid "Show avatar"
 msgstr ""
 
-#: features/byline/admin.php:375
+#: features/byline/admin.php:376
 msgid "Show author first name"
 msgstr ""
 
-#: features/byline/admin.php:397
+#: features/byline/admin.php:398
 msgid "Hide if zero comments"
 msgstr ""
 
-#: features/byline/admin.php:402
+#: features/byline/admin.php:403
 msgid "Zero comments label"
 msgstr ""
 
-#: features/byline/admin.php:433
+#: features/byline/admin.php:434
 msgid "Show all"
 msgstr ""
 
-#: features/byline/admin.php:437
+#: features/byline/admin.php:438
 msgid "Use default category"
 msgstr ""
 
-#: features/byline/admin.php:443
+#: features/byline/admin.php:444
 msgid "Defaults to 3. Enter 0 to show all tags on archives."
 msgstr ""
 
-#: features/byline/admin.php:449
+#: features/byline/admin.php:450
 msgid "Only show"
 msgstr ""
 
-#: features/byline/admin.php:452
+#: features/byline/admin.php:453
 msgid "Only show first category"
 msgstr ""
 
-#: features/byline/admin.php:459
+#: features/byline/admin.php:460
 msgid "Show links"
 msgstr ""
 
-#: features/byline/admin.php:461
+#: features/byline/admin.php:462
 msgid "Show with icon"
 msgstr ""
 
-#: features/byline/admin.php:462
+#: features/byline/admin.php:463
 msgid "Show as tags"
 msgstr ""
 
-#: features/byline/templates/author.php:24
+#: features/byline/templates/author.php:10
 msgid "by"
 msgstr ""
 
-#: features/byline/templates/badge.php:4
+#: features/byline/templates/badge.php:6
 msgid "New!"
 msgstr ""
 
-#: features/byline/templates/category.php:83
+#: features/byline/templates/category.php:94
 #, php-format
 msgid "+%s more"
 msgstr ""
 
-#: features/byline/templates/comments.php:9
+#: features/byline/templates/comments.php:16
 msgctxt "Number of comments"
 msgid "comment"
 msgid_plural "comments"
 msgstr[0] ""
 msgstr[1] ""
 
-#: features/byline/templates/date.php:13
+#: features/byline/templates/date.php:16
 msgid "Last updated:"
 msgstr ""
 
-#: features/byline/templates/date.php:21
+#: features/byline/templates/date.php:22
 msgid "Published on:"
 msgstr ""
 
 #: features/byline/templates/date.php:37
-#: features/featured-media/templates/latest.php:6
+#: features/byline/templates/date.php:41
 #, php-format
 msgid "%s ago"
 msgstr ""
@@ -4206,101 +4209,83 @@ msgstr ""
 msgid "Media"
 msgstr ""
 
-#: features/featured-media/functions.php:364
+#: features/featured-media/functions.php:395
 msgid "Media Type"
 msgstr ""
 
-#: features/featured-media/functions.php:381
+#: features/featured-media/functions.php:412
 msgid "Max width"
 msgstr ""
 
-#: features/featured-media/functions.php:385
+#: features/featured-media/functions.php:416
 msgid "Position on mobile"
 msgstr ""
 
-#: features/featured-media/functions.php:387
+#: features/featured-media/functions.php:418
 #: features/loop/admin.php:60
 msgid "Keep beside"
 msgstr ""
 
-#: features/featured-media/functions.php:388
+#: features/featured-media/functions.php:419
 #: features/loop/admin.php:61
 msgid "Hide"
 msgstr ""
 
-#: features/featured-media/functions.php:393
+#: features/featured-media/functions.php:424
 msgid "Video URL"
 msgstr ""
 
-#: features/featured-media/functions.php:397
-#: features/featured-media/functions.php:424
-#: features/page-cta/functions.php:116
-#: features/page-cta/functions.php:120
+#: features/featured-media/functions.php:428
+#: features/featured-media/functions.php:471
+#: features/page-cta/functions.php:113
+#: features/page-cta/functions.php:117
 msgid "Custom HTML"
 msgstr ""
 
-#: features/featured-media/functions.php:413
+#: features/featured-media/functions.php:432
+msgid "Which post"
+msgstr ""
+
+#: features/featured-media/functions.php:434
+msgid "Recently updated on this page"
+msgstr ""
+
+#: features/featured-media/functions.php:435
+msgid "Pick by ID"
+msgstr ""
+
+#: features/featured-media/functions.php:440
+msgid "Post ID"
+msgstr ""
+
+#: features/featured-media/functions.php:456
 #: features/layout/templates/admin/layout.php:140
 #: features/loop/templates/admin/loop.php:258
 msgid "Use default position"
 msgstr ""
 
-#: features/featured-media/functions.php:421
+#: features/featured-media/functions.php:465
 msgid "Video Embed"
-msgstr ""
-
-#: features/featured-media/functions.php:427
-msgid "Latest item"
-msgstr ""
-
-#: features/featured-media/functions.php:430
-#: features/featured-media/functions.php:433
-msgid "Left"
-msgstr ""
-
-#: features/featured-media/functions.php:431
-#: features/featured-media/functions.php:434
-msgid "Right"
-msgstr ""
-
-#: features/featured-media/functions.php:432
-msgid "Center"
-msgstr ""
-
-#: features/featured-media/functions.php:435
-msgid "Above the title"
-msgstr ""
-
-#: features/featured-media/functions.php:436
-msgid "Below the title"
-msgstr ""
-
-#: features/featured-media/functions.php:437
-msgid "At the bottom"
-msgstr ""
-
-#: features/featured-media/functions.php:441
-msgid "Beside title"
-msgstr ""
-
-#: features/featured-media/functions.php:442
-msgid "Beside title and text"
-msgstr ""
-
-#: features/featured-media/functions.php:443
-msgid "Full width"
 msgstr ""
 
 #: features/featured-media/templates/admin/featured-media.php:10
 msgid "Custom HTML is managed by an administrator."
 msgstr ""
 
-#: features/featured-media/templates/admin/featured-media.php:14
+#: features/featured-media/templates/admin/featured-media.php:15
 msgid "Featured Image"
 msgstr ""
 
-#: features/featured-media/templates/admin/featured-media.php:49
+#: features/featured-media/templates/admin/featured-media.php:58
 msgid "Stack (default)"
+msgstr ""
+
+#: features/featured-media/templates/admin/media-source.php:22
+msgid "Latest post on this page"
+msgstr ""
+
+#: features/featured-media/templates/admin/media-source.php:28
+msgid "The number after post= in the post’s edit link."
 msgstr ""
 
 #: features/header/admin.php:59
@@ -4347,7 +4332,7 @@ msgstr ""
 msgid "A secondary content area for the header area."
 msgstr ""
 
-#: features/header/functions.php:246
+#: features/header/functions.php:284
 msgid "Main"
 msgstr ""
 
@@ -4619,7 +4604,7 @@ msgid "Header, sidebar, footer and content options"
 msgstr ""
 
 #: features/layout/admin.php:400
-#: features/layout/templates/admin/layout.php:231
+#: features/layout/templates/admin/layout.php:232
 msgid "Remove <b>Post Nav</b>"
 msgstr ""
 
@@ -4732,61 +4717,61 @@ msgstr ""
 msgid "Show <b>Columns</b>"
 msgstr ""
 
-#: features/layout/templates/admin/layout.php:160
-#: features/layout/templates/admin/layout.php:164
+#: features/layout/templates/admin/layout.php:161
+#: features/layout/templates/admin/layout.php:165
 msgid "Remove <b>Content Area</b>"
 msgstr ""
 
-#: features/layout/templates/admin/layout.php:165
+#: features/layout/templates/admin/layout.php:166
 msgid "Show <b>Content Area</b>"
 msgstr ""
 
-#: features/layout/templates/admin/layout.php:170
-#: features/layout/templates/admin/layout.php:172
+#: features/layout/templates/admin/layout.php:171
+#: features/layout/templates/admin/layout.php:173
 msgid "Remove <b>Post Content</b>"
 msgstr ""
 
-#: features/layout/templates/admin/layout.php:173
+#: features/layout/templates/admin/layout.php:174
 msgid "Show <b>Post Content</b>"
 msgstr ""
 
-#: features/layout/templates/admin/layout.php:175
-#: features/layout/templates/admin/layout.php:178
+#: features/layout/templates/admin/layout.php:176
+#: features/layout/templates/admin/layout.php:179
 msgid "Enable <b>Builder</b>"
 msgstr ""
 
-#: features/layout/templates/admin/layout.php:176
-#: features/layout/templates/admin/layout.php:182
+#: features/layout/templates/admin/layout.php:177
+#: features/layout/templates/admin/layout.php:183
 msgid "Disable <strong>WP format</strong>"
 msgstr ""
 
-#: features/layout/templates/admin/layout.php:179
+#: features/layout/templates/admin/layout.php:180
 msgid "Disable <b>Builder</b>"
 msgstr ""
 
-#: features/layout/templates/admin/layout.php:183
+#: features/layout/templates/admin/layout.php:184
 msgid "Enable <strong>WP format</strong>"
 msgstr ""
 
-#: features/layout/templates/admin/layout.php:198
-#: features/layout/templates/admin/layout.php:202
+#: features/layout/templates/admin/layout.php:199
+#: features/layout/templates/admin/layout.php:203
 msgid "Remove <b>Page Title</b>"
 msgstr ""
 
-#: features/layout/templates/admin/layout.php:203
+#: features/layout/templates/admin/layout.php:204
 msgid "Show <b>Page Title</b>"
 msgstr ""
 
-#: features/layout/templates/admin/layout.php:212
+#: features/layout/templates/admin/layout.php:213
 msgid "Remove <b>Author Box</b>"
 msgstr ""
 
-#: features/layout/templates/admin/layout.php:218
-#: features/layout/templates/admin/layout.php:230
+#: features/layout/templates/admin/layout.php:219
+#: features/layout/templates/admin/layout.php:231
 msgid "Add <b>Author Box</b>"
 msgstr ""
 
-#: features/layout/templates/admin/layout.php:242
+#: features/layout/templates/admin/layout.php:243
 msgid "Show <b>Box Style</b>"
 msgstr ""
 
@@ -4826,170 +4811,157 @@ msgstr ""
 msgid "Hide content"
 msgstr ""
 
-#: features/loop/admin.php:77
-#: features/page-cta/functions.php:148
-#: features/page-title/functions.php:203
-msgid "Before Title"
-msgstr ""
-
-#: features/loop/admin.php:78
-#: features/page-title/functions.php:204
-msgid "Inside Title"
-msgstr ""
-
-#: features/loop/admin.php:79
-#: features/page-cta/templates/admin/page-cta.php:16
-#: features/page-title/functions.php:205
-msgid "After Title"
-msgstr ""
-
-#: features/loop/admin.php:92
+#: features/loop/admin.php:83
 msgid "Excerpt Length"
 msgstr ""
 
-#: features/loop/admin.php:96
+#: features/loop/admin.php:87
 msgid "Excerpt More"
 msgstr ""
 
-#: features/loop/admin.php:100
+#: features/loop/admin.php:91
 msgid "Read More Text"
 msgstr ""
 
-#: features/loop/admin.php:114
+#: features/loop/admin.php:105
 msgid "Template"
 msgstr ""
 
-#: features/loop/admin.php:119
+#: features/loop/admin.php:110
 msgid "Loop type"
 msgstr ""
 
-#: features/loop/admin.php:121
+#: features/loop/admin.php:112
 msgid "Post listing (default)"
 msgstr ""
 
-#: features/loop/admin.php:122
+#: features/loop/admin.php:113
 msgid "Posts grouped by month"
 msgstr ""
 
-#: features/loop/admin.php:123
+#: features/loop/admin.php:114
 msgid "Category overview"
 msgstr ""
 
-#: features/loop/admin.php:124
+#: features/loop/admin.php:115
 msgid "List posts by category"
 msgstr ""
 
-#: features/loop/admin.php:125
+#: features/loop/admin.php:116
 msgid "List posts by post type"
 msgstr ""
 
-#: features/loop/admin.php:138
+#: features/loop/admin.php:125
 #: features/loop/templates/admin/loop.php:230
 msgid "Featured Posts"
 msgstr ""
 
-#: features/loop/admin.php:142
+#: features/loop/admin.php:129
 msgid "Post Columns"
 msgstr ""
 
-#: features/loop/admin.php:146
+#: features/loop/admin.php:133
 msgid "Mobile Columns"
 msgstr ""
 
-#: features/loop/admin.php:152
+#: features/loop/admin.php:139
 msgid "Posts Per Page"
 msgstr ""
 
-#: features/loop/admin.php:156
+#: features/loop/admin.php:143
 msgid "Posts Per Category"
 msgstr ""
 
-#: features/loop/admin.php:160
+#: features/loop/admin.php:147
 msgid "Categories Per Page"
 msgstr ""
 
-#: features/loop/admin.php:164
+#: features/loop/admin.php:151
 msgid "Category Columns"
 msgstr ""
 
-#: features/loop/admin.php:168
+#: features/loop/admin.php:155
 msgid "Orderby"
 msgstr ""
 
-#: features/loop/admin.php:170
+#: features/loop/admin.php:157
 msgid "Slug"
 msgstr ""
 
-#: features/loop/admin.php:171
+#: features/loop/admin.php:158
 msgid "Term ID"
 msgstr ""
 
-#: features/loop/admin.php:172
+#: features/loop/admin.php:159
 msgid "Post Count"
 msgstr ""
 
-#: features/loop/admin.php:173
+#: features/loop/admin.php:160
 msgid "Parent"
 msgstr ""
 
-#: features/loop/admin.php:178
-#: features/loop/admin.php:198
+#: features/loop/admin.php:161
+msgid "Included IDs order"
+msgstr ""
+
+#: features/loop/admin.php:166
+#: features/loop/admin.php:186
 msgid "Order"
 msgstr ""
 
-#: features/loop/admin.php:180
+#: features/loop/admin.php:168
 #: features/loop/templates/admin/loop.php:94
 msgid "Descending"
 msgstr ""
 
-#: features/loop/admin.php:185
+#: features/loop/admin.php:173
 msgid "Include Categories"
 msgstr ""
 
-#: features/loop/admin.php:189
+#: features/loop/admin.php:177
 msgid "Exclude Categories"
 msgstr ""
 
-#: features/loop/admin.php:193
+#: features/loop/admin.php:181
 msgid "Order by"
 msgstr ""
 
-#: features/loop/admin.php:200
+#: features/loop/admin.php:188
 #: features/loop/templates/admin/loop.php:181
 msgid "Ascending"
 msgstr ""
 
-#: features/loop/admin.php:218
+#: features/loop/admin.php:206
 msgid "Show CTA after"
 msgstr ""
 
-#: features/loop/admin.php:222
-#: features/loop/templates/admin/loop.php:461
+#: features/loop/admin.php:210
+#: features/loop/templates/admin/loop.php:466
 #: features/page-cta/admin.php:18
 msgid "Call to Action"
 msgstr ""
 
-#: features/loop/admin.php:227
+#: features/loop/admin.php:215
 msgid "Exclude Posts"
 msgstr ""
 
-#: features/loop/admin.php:231
+#: features/loop/admin.php:219
 msgid "Exclude Terms"
 msgstr ""
 
-#: features/loop/admin.php:235
+#: features/loop/admin.php:223
 msgid "CSS Classes"
 msgstr ""
 
-#: features/loop/admin.php:253
+#: features/loop/admin.php:241
 msgid "Show child categories"
 msgstr ""
 
-#: features/loop/admin.php:253
+#: features/loop/admin.php:241
 msgid "Hide child categories"
 msgstr ""
 
-#: features/loop/admin.php:257
+#: features/loop/admin.php:245
 msgid "Which posts show and how they look"
 msgstr ""
 
@@ -4997,44 +4969,48 @@ msgstr ""
 msgid "Leave a Comment"
 msgstr ""
 
-#: features/loop/functions.php:277
+#: features/loop/functions.php:75
+msgid "Nothing matched your search. Try different words."
+msgstr ""
+
+#: features/loop/functions.php:312
 msgid "Article view (default)"
 msgstr ""
 
-#: features/loop/functions.php:278
+#: features/loop/functions.php:313
 msgid "A traditional blog with a flexible layout and styles."
 msgstr ""
 
-#: features/loop/functions.php:281
+#: features/loop/functions.php:316
 msgid "List view"
 msgstr ""
 
-#: features/loop/functions.php:282
+#: features/loop/functions.php:317
 msgid "A simple list with a condensed post listing."
 msgstr ""
 
-#: features/loop/functions.php:287
+#: features/loop/functions.php:322
 msgid "Timeline"
 msgstr ""
 
-#: features/loop/functions.php:288
+#: features/loop/functions.php:323
 msgid "A chronological timeline layout perfect for status updates and activity streams."
 msgstr ""
 
-#: features/loop/functions.php:330
+#: features/loop/functions.php:365
 msgid "Box style"
 msgstr ""
 
-#: features/loop/functions.php:331
+#: features/loop/functions.php:366
 msgid "Border style"
 msgstr ""
 
-#: features/loop/functions.php:332
+#: features/loop/functions.php:367
 msgid "No style"
 msgstr ""
 
-#: features/loop/functions.php:484
-#: features/loop/templates/admin/loop.php:371
+#: features/loop/functions.php:529
+#: features/loop/templates/admin/loop.php:376
 msgid "Continue reading &rarr;"
 msgstr ""
 
@@ -5089,11 +5065,11 @@ msgid "Hide links to child categories."
 msgstr ""
 
 #: features/loop/templates/admin/loop.php:51
-msgid "Use each post type's own look"
+msgid "Use each post type's loop settings"
 msgstr ""
 
 #: features/loop/templates/admin/loop.php:53
-msgid "Only applies when this loop shows more than one post type, like a category shared by Posts and Stream."
+msgid "Only applies when this loop shows more than one post type, like a category shared by Posts and Stream. The list shows in one column."
 msgstr ""
 
 #: features/loop/templates/admin/loop.php:62
@@ -5215,226 +5191,223 @@ msgstr ""
 msgid "Featured image position."
 msgstr ""
 
-#: features/loop/templates/admin/loop.php:266
+#: features/loop/templates/admin/loop.php:267
 msgid "Featured image size."
 msgstr ""
 
-#: features/loop/templates/admin/loop.php:267
+#: features/loop/templates/admin/loop.php:268
 msgid "Show full size image"
 msgstr ""
 
-#: features/loop/templates/admin/loop.php:275
+#: features/loop/templates/admin/loop.php:276
 msgid "Crop images to one shape."
 msgstr ""
 
-#: features/loop/templates/admin/loop.php:276
+#: features/loop/templates/admin/loop.php:277
 msgid "Original"
 msgstr ""
 
-#: features/loop/templates/admin/loop.php:282
+#: features/loop/templates/admin/loop.php:283
 msgid "Square"
 msgstr ""
 
-#: features/loop/templates/admin/loop.php:293
+#: features/loop/templates/admin/loop.php:294
 msgid "Featured image on small screens."
 msgstr ""
 
-#: features/loop/templates/admin/loop.php:294
+#: features/loop/templates/admin/loop.php:295
 msgid "Stack above or below"
 msgstr ""
 
-#: features/loop/templates/admin/loop.php:303
+#: features/loop/templates/admin/loop.php:304
 msgid "Inherit Media Position"
 msgstr ""
 
-#: features/loop/templates/admin/loop.php:305
+#: features/loop/templates/admin/loop.php:306
 msgid "Use each post’s own media position."
 msgstr ""
 
-#: features/loop/templates/admin/loop.php:309
+#: features/loop/templates/admin/loop.php:310
 msgid "Inherit Page Cover"
 msgstr ""
 
-#: features/loop/templates/admin/loop.php:311
+#: features/loop/templates/admin/loop.php:312
 msgid "Show each post’s own Page Cover in this loop."
 msgstr ""
 
-#: features/loop/templates/admin/loop.php:321
+#: features/loop/templates/admin/loop.php:322
 msgid "Hide elements of the post byline."
 msgstr ""
 
-#: features/loop/templates/admin/loop.php:327
+#: features/loop/templates/admin/loop.php:328
 msgid "Remove Entry Top byline"
 msgstr ""
 
-#: features/loop/templates/admin/loop.php:328
+#: features/loop/templates/admin/loop.php:329
 msgid "Show Entry Top byline"
 msgstr ""
 
-#: features/loop/templates/admin/loop.php:331
+#: features/loop/templates/admin/loop.php:332
 msgid "Remove Before Title byline"
 msgstr ""
 
-#: features/loop/templates/admin/loop.php:332
+#: features/loop/templates/admin/loop.php:333
 msgid "Show Before Title byline"
 msgstr ""
 
-#: features/loop/templates/admin/loop.php:335
+#: features/loop/templates/admin/loop.php:336
 msgid "Remove Inside Title byline"
 msgstr ""
 
-#: features/loop/templates/admin/loop.php:336
+#: features/loop/templates/admin/loop.php:337
 msgid "Show Inside Title byline"
 msgstr ""
 
-#: features/loop/templates/admin/loop.php:339
+#: features/loop/templates/admin/loop.php:340
 msgid "Remove After Title byline"
 msgstr ""
 
-#: features/loop/templates/admin/loop.php:340
+#: features/loop/templates/admin/loop.php:341
 msgid "Show After Title byline"
 msgstr ""
 
-#: features/loop/templates/admin/loop.php:343
-msgid "Remove Before Content byline"
-msgstr ""
-
 #: features/loop/templates/admin/loop.php:344
-msgid "Show Before Content byline"
+msgid "Remove Title Aside byline"
 msgstr ""
 
-#: features/loop/templates/admin/loop.php:347
-msgid "Remove After Content byline"
+#: features/loop/templates/admin/loop.php:345
+msgid "Show Title Aside byline"
 msgstr ""
 
 #: features/loop/templates/admin/loop.php:348
-msgid "Show After Content byline"
+msgid "Remove Before Content byline"
 msgstr ""
 
-#: features/loop/templates/admin/loop.php:351
-msgid "Remove Entry Footer byline"
+#: features/loop/templates/admin/loop.php:349
+msgid "Show Before Content byline"
 msgstr ""
 
 #: features/loop/templates/admin/loop.php:352
-msgid "Show Entry Footer byline"
+msgid "Remove After Content byline"
 msgstr ""
 
-#: features/loop/templates/admin/loop.php:355
-msgid "Remove all bylines"
+#: features/loop/templates/admin/loop.php:353
+msgid "Show After Content byline"
 msgstr ""
 
 #: features/loop/templates/admin/loop.php:356
+msgid "Remove Entry Footer byline"
+msgstr ""
+
+#: features/loop/templates/admin/loop.php:357
+msgid "Show Entry Footer byline"
+msgstr ""
+
+#: features/loop/templates/admin/loop.php:360
+msgid "Remove all bylines"
+msgstr ""
+
+#: features/loop/templates/admin/loop.php:361
 msgid "Show bylines"
 msgstr ""
 
-#: features/loop/templates/admin/loop.php:364
+#: features/loop/templates/admin/loop.php:369
 msgid "Excerpt and links"
 msgstr ""
 
-#: features/loop/templates/admin/loop.php:365
+#: features/loop/templates/admin/loop.php:370
 msgid "Control the excerpt and read more text."
 msgstr ""
 
-#: features/loop/templates/admin/loop.php:370
+#: features/loop/templates/admin/loop.php:375
 msgid "Read More link text."
 msgstr ""
 
-#: features/loop/templates/admin/loop.php:377
+#: features/loop/templates/admin/loop.php:382
 msgid "Excerpt ending text."
 msgstr ""
 
-#: features/loop/templates/admin/loop.php:384
+#: features/loop/templates/admin/loop.php:389
 msgid "Length in words."
 msgstr ""
 
-#: features/loop/templates/admin/loop.php:386
+#: features/loop/templates/admin/loop.php:391
 msgid "words"
 msgstr ""
 
-#: features/loop/templates/admin/loop.php:395
+#: features/loop/templates/admin/loop.php:400
 msgid "Do not show Read More"
 msgstr ""
 
-#: features/loop/templates/admin/loop.php:398
+#: features/loop/templates/admin/loop.php:403
 msgid "Hide Read More link"
 msgstr ""
 
-#: features/loop/templates/admin/loop.php:399
+#: features/loop/templates/admin/loop.php:404
 msgid "Show Read More link"
 msgstr ""
 
-#: features/loop/templates/admin/loop.php:404
+#: features/loop/templates/admin/loop.php:409
 msgid "Do not show Excerpt More"
 msgstr ""
 
-#: features/loop/templates/admin/loop.php:407
+#: features/loop/templates/admin/loop.php:412
 msgid "Hide excerpt more"
 msgstr ""
 
-#: features/loop/templates/admin/loop.php:408
+#: features/loop/templates/admin/loop.php:413
 msgid "Show excerpt more"
 msgstr ""
 
-#: features/loop/templates/admin/loop.php:422
-#: features/loop/templates/pagination.php:14
+#: features/loop/templates/admin/loop.php:427
+#: features/loop/templates/pagination.php:11
 msgid "Pagination"
 msgstr ""
 
-#: features/loop/templates/admin/loop.php:423
+#: features/loop/templates/admin/loop.php:428
 msgid "Choose how visitors navigate between pages of results."
 msgstr ""
 
-#: features/loop/templates/admin/loop.php:429
+#: features/loop/templates/admin/loop.php:434
 msgid "Previous/Next Links"
 msgstr ""
 
-#: features/loop/templates/admin/loop.php:433
+#: features/loop/templates/admin/loop.php:438
 msgid "The pagination style to use."
 msgstr ""
 
-#: features/loop/templates/admin/loop.php:434
+#: features/loop/templates/admin/loop.php:439
 msgid "Page Numbers"
 msgstr ""
 
-#: features/loop/templates/admin/loop.php:443
+#: features/loop/templates/admin/loop.php:448
 msgid "Label for the previous page link."
 msgstr ""
 
-#: features/loop/templates/admin/loop.php:450
+#: features/loop/templates/admin/loop.php:455
 msgid "Label for the next page link."
 msgstr ""
 
-#: features/loop/templates/admin/loop.php:462
+#: features/loop/templates/admin/loop.php:467
 msgid "Display a call to action within the loop."
 msgstr ""
 
-#: features/loop/templates/admin/loop.php:468
+#: features/loop/templates/admin/loop.php:473
 #, php-format
 msgid "Choose a pre-made <a href=\"%s\">call to action</a>."
 msgstr ""
 
-#: features/loop/templates/admin/loop.php:469
+#: features/loop/templates/admin/loop.php:474
 msgid "Select call to action..."
 msgstr ""
 
-#: features/loop/templates/admin/loop.php:477
+#: features/loop/templates/admin/loop.php:482
 msgid "Show after this many posts."
 msgstr ""
 
-#: features/loop/templates/category-post.php:19
-msgid "post"
-msgid_plural "posts"
-msgstr[0] ""
-msgstr[1] ""
-
-#: features/loop/templates/category-post.php:21
+#: features/loop/templates/category-post.php:34
 #, php-format
-msgid "See %1$s more %2$s"
-msgstr ""
-
-#: features/loop/templates/category-post.php:21
-#, php-format
-msgid "See more in %s"
+msgid "All %1$s in %2$s"
 msgstr ""
 
 #: features/loop/templates/comment.php:3
@@ -5552,46 +5525,47 @@ msgstr ""
 msgid "Single posts"
 msgstr ""
 
-#: features/page-cta/functions.php:111
-#: features/page-cta/functions.php:212
-msgid "Buttons or text links."
-msgstr ""
-
-#: features/page-cta/functions.php:123
-msgid "Your own HTML, like a form embed code."
-msgstr ""
-
-#: features/page-cta/functions.php:141
+#: features/page-cta/functions.php:137
 msgid "CTA Type"
 msgstr ""
 
-#: features/page-cta/functions.php:149
-#: features/page-title/functions.php:206
+#: features/page-cta/functions.php:144
+#: features/page-title/functions.php:212
+msgid "Before Title"
+msgstr ""
+
+#: features/page-cta/functions.php:145
+#: features/page-title/functions.php:215
 msgid "Title Aside"
 msgstr ""
 
-#: features/page-cta/functions.php:154
+#: features/page-cta/functions.php:150
 msgid "Lede"
 msgstr ""
 
-#: features/page-cta/functions.php:166
+#: features/page-cta/functions.php:162
 msgid "Note below"
 msgstr ""
 
-#: features/page-cta/templates/admin/page-cta.php:49
-msgid "Message"
+#: features/page-cta/functions.php:219
+msgid "Your own HTML, like a form embed code."
 msgstr ""
 
-#: features/page-cta/templates/admin/page-cta.php:51
-msgid "Optional words shown with your form or buttons."
+#: features/page-cta/templates/admin/page-cta.php:16
+#: features/page-title/functions.php:214
+msgid "After Title"
 msgstr ""
 
-#: features/page-cta/templates/admin/page-cta.php:70
+#: features/page-cta/templates/admin/page-cta.php:41
+msgid "CTA Text"
+msgstr ""
+
+#: features/page-cta/templates/admin/page-cta.php:43
+msgid "Optional. The lede, heading and text show above your call to action, the note shows below it."
+msgstr ""
+
+#: features/page-cta/templates/admin/page-cta.php:65
 msgid "No spam. Unsubscribe anytime."
-msgstr ""
-
-#: features/page-cta/templates/admin/page-cta.php:71
-msgid "Shows at the very bottom."
 msgstr ""
 
 #: features/page-title/admin.php:37
@@ -5623,9 +5597,13 @@ msgstr ""
 msgid "Page not found"
 msgstr ""
 
-#: features/page-title/functions.php:49
+#: features/page-title/functions.php:36
 #, php-format
 msgid "Search Results For: %s"
+msgstr ""
+
+#: features/page-title/functions.php:213
+msgid "Inside Title"
 msgstr ""
 
 #: features/page-title/text.php:47
@@ -5733,19 +5711,19 @@ msgstr ""
 msgid "Total posts"
 msgstr ""
 
-#: functions/template-functions.php:275
+#: functions/template-functions.php:276
 msgid "Logged in users only"
 msgstr ""
 
-#: functions/template-functions.php:279
+#: functions/template-functions.php:280
 msgid "Logged out users only"
 msgstr ""
 
-#: functions/template-functions.php:283
+#: functions/template-functions.php:284
 msgid "Show on desktop only"
 msgstr ""
 
-#: functions/template-functions.php:287
+#: functions/template-functions.php:288
 msgid "Show on mobile only"
 msgstr ""
 
@@ -5765,45 +5743,45 @@ msgstr ""
 msgid "Main Menu"
 msgstr ""
 
-#: marketers-delight.php:393
+#: marketers-delight.php:374
 msgid "X username or URL"
 msgstr ""
 
-#: marketers-delight.php:407
+#: marketers-delight.php:388
 msgid "Sidebar: Default"
 msgstr ""
 
-#: marketers-delight.php:408
+#: marketers-delight.php:389
 msgid "The default sidebar used around your site."
 msgstr ""
 
-#: marketers-delight.php:419
+#: marketers-delight.php:400
 #, php-format
 msgid "Sidebar: %s"
 msgstr ""
 
-#: marketers-delight.php:429
+#: marketers-delight.php:410
 msgid "Panel: Default"
 msgstr ""
 
-#: marketers-delight.php:430
+#: marketers-delight.php:411
 msgid "The default panel used around your site."
 msgstr ""
 
-#: marketers-delight.php:441
+#: marketers-delight.php:422
 #, php-format
 msgid "Panel: %s"
 msgstr ""
 
-#: marketers-delight.php:453
+#: marketers-delight.php:434
 #, php-format
 msgid "You can create up to 3 columns of content in your site's footer. This is column %s."
 msgstr ""
 
-#: marketers-delight.php:464
+#: marketers-delight.php:445
 msgid "Footer Copy"
 msgstr ""
 
-#: marketers-delight.php:465
+#: marketers-delight.php:446
 msgid "Add text and site links to the bottom of the site footer."
 msgstr ""

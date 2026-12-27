@@ -66,8 +66,9 @@ class md_post extends md_api {
 	}
 
 	/**
-	 * A shared taxonomy's term pages list every post type that uses it, unless
-	 * the link asks for one (?post_type=, "See all" in post type groups).
+	 * Term pages of any taxonomy several post types share list all of them,
+	 * unless the link asks for one (?post_type=, "See all" in post type groups).
+	 * md_post always loads, so this runs once for every taxonomy.
 	 *
 	 * @since 6.2.4
 	 */
@@ -127,7 +128,9 @@ class md_post extends md_api {
 
 		$this->loop_query_vars( $wp, $taxonomy, $term_id );
 
-		$this->loop_sticky( $wp, 'post', $taxonomy, $term_id );
+		$this->loop_sticky( $wp, $taxonomy, $term_id );
+
+		$this->loop_skip_latest( $wp );
 
 		return $wp;
 	}

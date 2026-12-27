@@ -668,6 +668,10 @@ function md_meta_group_capability( $type, $group ) {
 	return 'manage_options';
 }
 
+function md_can_edit_code() {
+	return current_user_can( 'manage_options' ) && current_user_can( 'unfiltered_html' );
+}
+
 if ( ! function_exists( '__' ) ) {
 	function __( $text, $domain = 'default' ) {
 		return $text;

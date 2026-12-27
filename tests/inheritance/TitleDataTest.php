@@ -175,6 +175,29 @@ class TitleDataTest extends MD_InheritanceTestCase {
 		$this->assertSame( array(), $data['archive_meta'] );
 	}
 
+	public function test_an_untitled_post_shows_its_first_words_only_when_a_loop_hides_content() {
+		md_test_set_query( array( 'is_home' => true, 'post_type' => 'post', 'the_id' => 7 ) );
+		md_test_set_option( 'marketers_delight', array( 'post' => array() ) );
+		md_test_set_post_type_object( 'post', 'Posts' );
+		$GLOBALS['__test_titles'][0] = '';
+		$GLOBALS['post'] = (object) array( 'ID' => 7, 'post_password' => '', 'post_content' => '<p>Use &lt;img src=x onerror=alert(1)&gt; here</p>' );
+		$query = array( 'post_type' => 'post' );
+
+		foreach ( array( 'list', 'article', 'any-dropin-loop' ) as $loop ) {
+			$hidden = array( 'loop' => $loop, 'content' => 'hide', 'query' => $query );
+			$shown = array( 'loop' => $loop, 'content' => 'excerpt', 'query' => $query );
+
+			$this->assertSame( 'Use &lt;img src=x onerror=alert(1)&gt; here', md_title_data( 'post', array( 'loop' => $hidden ) )['title'], $loop );
+			$this->assertSame( '', md_title_data( 'post', array( 'loop' => $shown ) )['title'], $loop );
+		}
+
+		$GLOBALS['post']->post_content = '<figure><img src="a.jpg"></figure>';
+
+		$this->assertNotSame( '', md_title_data( 'post', array( 'loop' => $hidden ) )['title'], 'A post with no words keeps its row' );
+
+		unset( $GLOBALS['post'], $GLOBALS['__test_titles'][0] );
+	}
+
 	public function test_single_page_title_changes_only_the_queried_post() {
 		md_test_set_query( array( 'is_singular' => true, 'post_type' => 'post', 'queried_object_id' => 1, 'the_id' => 1 ) );
 		md_test_set_option( 'marketers_delight', array( 'post' => array() ) );

@@ -53,7 +53,7 @@ class md_save {
 
 		// Validate each group's values against its fields
 
-		$saves = $warnings = array();
+		$saves = $warnings = $this->skipped = array();
 
 		foreach ( $groups as $key ) {
 			$values = is_array( $group ) ? ( isset( $input[$key] ) ? $input[$key] : array() ) : $input;
@@ -65,21 +65,20 @@ class md_save {
 			$warnings = array_merge( $warnings, $this->validate->warnings() );
 		}
 
-		if ( $where->has_standalone() )
-			$saves = $this->meta_values( $where, $saves, $warnings );
+		$saves = $this->meta_values( $where, $saves );
 
 		// Merge each group over what's stored
 
 		$option = $this->option( $targets );
 		$stored = $where->stored( $option );
 		$new = $stored;
-		$changed = $this->skipped = array();
+		$changed = array();
 
 		foreach ( $saves as $key => $save ) {
 			$path = isset( $targets[$key] ) ? $targets[$key]['path'] : array( $key );
 			$old = $this->get_path( $stored, $path );
 
-			if ( $where->has_standalone() && isset( $targets[$key] ) )
+			if ( $where->is_meta() && isset( $targets[$key] ) )
 				$old = $where->standalone_meta( $targets[$key]['fields'], $old );
 
 			// Values a md_post_meta_save filter adds without registered fields are stored as given
@@ -107,7 +106,8 @@ class md_save {
 		if ( $args['dry_run'] )
 			return $result;
 
-		$this->write( $where, $option, $new, array_keys( $saves ) );
+		$saved = array_intersect_key( $targets, $saves );
+		$this->write( $where, $option, $new, $saved );
 
 		if ( $args['compile'] && in_array( $where->type, array( 'site', 'post_type', 'taxonomy' ), true ) )
 			$this->after_save();
@@ -162,17 +162,26 @@ class md_save {
 	 * @since 6.2.4
 	 */
 
-	private function meta_values( $scope, $values, &$warnings ) {
-		$registered = md_register( $scope->type === 'user' ? 'user_meta' : 'meta_boxes' );
+	private function meta_values( $scope, $values ) {
+		if ( in_array( $scope->type, array( 'post', 'user' ), true ) ) {
+			$group_type = $scope->type === 'user' ? 'user_meta' : 'meta_boxes';
+			$registered = md_register( $group_type );
 
-		if ( $scope->type === 'post' )
-			$values = (array) apply_filters( 'md_post_meta_save', $values, get_post( $scope->id ) );
+			if ( $scope->type === 'post' )
+				$values = (array) apply_filters( 'md_post_meta_save', $values, get_post( $scope->id ) );
 
-		foreach ( array_keys( $values ) as $group )
-			if ( isset( $registered[$group] ) && ! current_user_can( md_meta_group_capability( $scope->type, $registered[$group] ), $scope->id ) ) {
-				unset( $values[$group] );
-				$warnings[] = sprintf( __( 'You are not allowed to change the `%s` settings, so they were left as they are.', 'md' ), $group );
+			foreach ( array_keys( $values ) as $group ) {
+				if ( ! isset( $registered[$group] ) )
+					continue;
+
+				$capability = md_meta_group_capability( $scope->type, $registered[$group] );
+
+				if ( ! current_user_can( $capability, $scope->id ) ) {
+					unset( $values[$group] );
+					$this->skipped[] = sprintf( __( 'You are not allowed to change the `%s` settings, so they were left as they are.', 'md' ), $group );
+				}
 			}
+		}
 
 		return $values;
 	}
@@ -217,9 +226,9 @@ class md_save {
 	}
 
 	/**
-	 * Traverses down as many array keys as needed to validate fields.
-	 * Detects when groups/builder fields are defined and handles cloneable
-	 * field scenarios, otherwise replace values outright.
+	 * Merge saved values over the stored ones, field by field, down through nested
+	 * groups and repeatable items. Code stays as stored for anyone who can't
+	 * edit it.
 	 *
 	 * @since 6.0
 	 */
@@ -228,9 +237,16 @@ class md_save {
 		foreach ( $save as $key => $value ) {
 			$field = isset( $fields_schema[$key] ) ? $fields_schema[$key] : null;
 			$type = is_array( $field ) && isset( $field['type'] ) ? $field['type'] : null;
+			$current = $old[$key] ?? null;
+			$code_options = $field['code_options'] ?? array();
+			$is_code = $type === 'code' || in_array( $value, $code_options, true ) || in_array( $current, $code_options, true );
 
-			if ( $this->is_locked( $key, $field, $value, $old[$key] ?? null ) )
+			if ( $is_code && ! md_can_edit_code() ) {
+				if ( $value !== $current && ( $value || $current ) )
+					$this->skipped[] = sprintf( __( '`%s` holds code or turns it on or off, which needs an administrator who can add unfiltered HTML. It was left as it is.', 'md' ), $key );
+
 				continue;
+			}
 
 			if ( in_array( $type, array( 'group', 'builder' ), true ) && is_array( $value ) ) {
 				$item_schema = isset( $field['fields'] ) ? $field['fields'] : array();
@@ -266,32 +282,6 @@ class md_save {
 		}
 
 		return $old;
-	}
-
-	/**
-	 * Raw code is executable, so only an administrator who can add unfiltered HTML
-	 * changes a code field, or a select option that switches code on or off.
-	 *
-	 * @since 6.2.4
-	 */
-
-	private function is_locked( $key, $field, $value, $old ) {
-		$locked = false;
-		$code = $field['code_options'] ?? array();
-		$is_code = ( $field['type'] ?? '' ) === 'code';
-
-		if ( ( $is_code || $code ) && ( ! current_user_can( 'manage_options' ) || ! current_user_can( 'unfiltered_html' ) ) ) {
-			if ( $is_code ) {
-				$locked = true;
-
-				if ( $value !== $old && ! $this->is_empty_value( $value ) )
-					$this->skipped[] = sprintf( __( '`%s` is code, which needs an administrator who can add unfiltered HTML. It was left as it is.', 'md' ), $key );
-			}
-			elseif ( $code && ( in_array( $value, $code, true ) || in_array( $old, $code, true ) ) )
-				$locked = true;
-		}
-
-		return $locked;
 	}
 
 	/**
@@ -476,14 +466,13 @@ class md_save {
 	 * @since 6.2
 	 */
 
-	private function write( $scope, $option, $new, $groups ) {
+	private function write( $scope, $option, $new, $targets ) {
 		if ( ! $scope->is_meta() ) {
 			update_option( $option, apply_filters( "md_save_{$option}", $new ) );
 			return;
 		}
 
-		if ( $scope->has_standalone() )
-			$new = $scope->write_standalone_meta( $new, $groups );
+		$new = $scope->write_standalone_meta( $new, $targets );
 
 		$new = $this->prune_empty( $new );
 

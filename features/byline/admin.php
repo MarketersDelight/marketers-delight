@@ -141,7 +141,7 @@ class md_byline extends md_api {
 			'title' => array( 'type' => 'text' ),
 			'position' => array(
 				'type' => 'select',
-				'options' => array( 'entry_top', 'before_title', 'inside_title', 'after_title', 'byline_aside', 'before_content', 'after_content', 'entry_footer' )
+				'options' => array_keys( $this->fields->data->byline_positions() )
 			),
 			'settings' => array(
 				'type' => 'checkbox',
@@ -434,13 +434,24 @@ class md_byline extends md_api {
 		$options['all'] = __( 'Show all', 'md' );
 
 		$this->fields->field( array( 'builder', $group, 'term' ), array(
+			'col' => true,
 			'default' => $row['term'] ?? '',
 			'empty_label' => __( 'Use default category', 'md' ),
-			'wrap_classes' => 'mb-third',
 			'options' => $options
 		) );
 
+		$this->fields->field( array( 'builder', $group, 'style' ), array(
+			'col' => true,
+			'default' => $style,
+			'empty_label' => __( 'Show links', 'md' ),
+			'options' => array(
+				'icon' => __( 'Show with icon', 'md' ),
+				'tag' => __( 'Show as tags', 'md' )
+			)
+		) );
+
 		$this->fields->field( array( 'builder', $group, 'limit' ), array(
+			'col' => true,
 			'description' => __( 'Defaults to 3. Enter 0 to show all tags on archives.', 'md' ),
 			'placeholder' => 3,
 			'wrap_classes' => 'mb-third'
@@ -448,19 +459,8 @@ class md_byline extends md_api {
 
 		$this->fields->field( array( 'builder', $group, 'settings' ), array(
 			'label' => __( 'Only show', 'md' ),
-			'wrap_classes' => 'mb-third',
 			'options' => array(
 				'first' => __( 'Only show first category', 'md' )
-			)
-		) );
-
-		$this->fields->field( array( 'builder', $group, 'style' ), array(
-			'default' => $style,
-			'wrap_classes' => 'mb-third',
-			'empty_label' => __( 'Show links', 'md' ),
-			'options' => array(
-				'icon' => __( 'Show with icon', 'md' ),
-				'tag' => __( 'Show as tags', 'md' )
 			)
 		) );
 	}
