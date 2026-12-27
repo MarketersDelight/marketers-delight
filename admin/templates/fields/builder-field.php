@@ -74,7 +74,7 @@
 
 				echo '<div class="md-builder-fields">';
 
-				call_user_func( $fields['admin_callback'], $group, $type, $this, $row );
+				call_user_func( $fields['admin_callback'], $group, $type, $this, $row, $fields );
 
 				echo '</div>';
 			?>
