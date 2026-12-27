@@ -408,7 +408,8 @@ class CssTest extends MD_TestCase {
 		$this->assertStringContainsString( 'var(--timeline-gap) + var(--timeline-dot-size) / 2', $timeline );
 		$this->assertStringContainsString( '--timeline-dot-size: var(--md-single);', $timeline );
 		$this->assertStringContainsString( '--timeline-rail-width: 4px;', $timeline );
-		$this->assertStringContainsString( '--timeline-offset: calc(var(--md-half) + var(--md-third));', $timeline );
+		$this->assertStringContainsString( '--timeline-gutter: var(--md-third);', $timeline );
+		$this->assertStringContainsString( '--timeline-offset: calc(var(--timeline-dot-size) + var(--timeline-gutter));', $timeline );
 		$this->assertStringContainsString( 'margin-inline-start: var(--timeline-offset);', $timeline );
 	}
 
