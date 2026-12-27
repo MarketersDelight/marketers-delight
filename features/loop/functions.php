@@ -735,7 +735,13 @@ function md_has_post_content() {
  */
 
 function md_the_content( $loop ) {
-	if ( $loop['content'] === 'hide' || ( ! get_the_content() && ! get_the_excerpt() && ! is_404() ) )
+	$has_text = get_the_content() || get_the_excerpt() || is_404();
+	$has_media = md_has_media( 'post', array(
+		'loop' => $loop,
+		'show_image' => array( 'left', 'right', 'center' )
+	) );
+
+	if ( $loop['content'] === 'hide' || ( ! $has_text && ! $has_media ) )
 		return;
 
 	$has_wrap = ! isset( $loop['is_slim'] );
